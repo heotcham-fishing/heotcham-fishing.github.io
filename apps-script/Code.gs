@@ -8,6 +8,7 @@
  *   { action:'applyTrip',        tripId, name }
  *   { action:'cancelTrip',       tripId, name }
  *   { action:'updateAttendance', tripId, name, attended }
+ *   { action:'editTrip',         tripId, trip:{ title, date, endDate, tide7, tide8, kind, port, boat, cost, cap, status, author, memo, mapUrl } }
  *   { action:'deleteTrip',       tripId }
  *   { action:'upsertMember',     member:{ name, role, status, joinDate, memo }, createOnly?:true }
  *   { action:'deleteMember',     name }
@@ -92,6 +93,8 @@ function handleAction(body) {
     cancelTrip(ctx, body.tripId, body.name);
   } else if (action === 'updateAttendance') {
     updateAttendance(ctx, body.tripId, body.name, body.attended !== false);
+  } else if (action === 'editTrip') {
+    editTrip(ctx, body.tripId || (body.trip && body.trip.id), body.trip || body);
   } else if (action === 'deleteTrip') {
     deleteTrip(ctx, body.tripId);
   } else if (action === 'upsertMember') {
@@ -364,6 +367,67 @@ function updateAttendance(ctx, tripId, name, attended) {
   });
 }
 
+// 기존 출조의 내용을 고친다. 넘어온 값만 바꾸고, 나머지는 시트에 있던 값을 그대로 둔다.
+// 출조일·출조명이 바뀌면 참가자 명단의 같은 출조ID 행들도 함께 고친다.
+function editTrip(ctx, tripId, trip) {
+  tripId = str(tripId);
+  if (!tripId) throw new Error('출조ID가 필요합니다');
+  var tripRow = findTripRow(ctx.trips, tripId);
+  if (tripRow < 0) throw new Error('출조를 찾을 수 없습니다: ' + tripId);
+
+  var before = readTripRowFull(ctx.trips, tripRow);
+
+  var title = trip.title !== undefined ? str(trip.title) : before.title;
+  if (!title) throw new Error('출조명이 필요합니다');
+  var dateStr = trip.date !== undefined ? toDateStr(trip.date) : before.date;
+  if (!dateStr) throw new Error('출조일이 필요합니다');
+
+  var values = [
+    tripId,
+    dateStr,
+    trip.endDate !== undefined ? toDateStr(trip.endDate) : before.endDate,
+    trip.tide7 !== undefined ? str(trip.tide7) : before.tide7,
+    trip.tide8 !== undefined ? str(trip.tide8) : before.tide8,
+    trip.kind !== undefined && str(trip.kind) ? str(trip.kind) : before.kind,
+    title,
+    trip.status !== undefined ? (statusLabel(trip.status) || before.statusRaw) : before.statusRaw,
+    trip.author !== undefined ? str(trip.author) : before.author,
+    trip.port !== undefined ? str(trip.port) : before.port,
+    trip.boat !== undefined ? str(trip.boat) : before.boat,
+    trip.cost !== undefined ? costValue(trip.cost) : before.cost,
+    trip.cap !== undefined ? (num(trip.cap) || '') : before.cap,
+    before.confCount,
+    before.waitCount,
+    before.remain,
+    trip.memo !== undefined ? str(trip.memo) : before.memo,
+    ''
+  ];
+
+  // 카카오맵 링크: 직접 넘겨 주면 그것을, 아니면 주소가 바뀌었을 때만 새로 만든다.
+  var mapUrl = '';
+  if (trip.mapUrl !== undefined) mapUrl = str(trip.mapUrl);
+  else if (trip.map !== undefined) mapUrl = str(trip.map);
+  else if (values[C_TRIP.port] !== before.port || values[C_TRIP.boat] !== before.boat || title !== before.title) {
+    mapUrl = mapUrlOf({ port: values[C_TRIP.port], boat: values[C_TRIP.boat], title: title });
+  } else {
+    mapUrl = before.mapUrl;
+  }
+  values[C_TRIP.map] = mapUrl;
+
+  ctx.trips.getRange(tripRow, 1, 1, values.length).setValues([values]);
+
+  // 출조일·출조명이 바뀌면 참가자 명단도 맞춘다.
+  if (dateStr !== before.date || title !== before.title) {
+    readRows(ctx.parts).forEach(function (r) {
+      if (str(r.values[C_PART.tripId]) !== tripId) return;
+      ctx.parts.getRange(r.row, C_PART.date + 1, 1, 2).setValues([[dateStr, title]]);
+    });
+  }
+
+  // 확정/대기/잔여를 명단 기준으로 다시 맞춘다.
+  refreshTripCounts(ctx, tripRow);
+}
+
 function deleteTrip(ctx, tripId) {
   tripId = str(tripId);
   if (!tripId) throw new Error('출조ID가 필요합니다');
@@ -432,6 +496,30 @@ function readTripRow(sheet, row) {
     title: str(v[C_TRIP.title]),
     status: str(v[C_TRIP.status]),
     cap: num(v[C_TRIP.cap])
+  };
+}
+
+function readTripRowFull(sheet, row) {
+  var v = sheet.getRange(row, 1, 1, TRIP_HEADERS.length).getValues()[0];
+  return {
+    id: str(v[C_TRIP.id]),
+    date: toDateStr(v[C_TRIP.date]),
+    endDate: toDateStr(v[C_TRIP.endDate]),
+    tide7: str(v[C_TRIP.tide7]),
+    tide8: str(v[C_TRIP.tide8]),
+    kind: str(v[C_TRIP.kind]) || '출조',
+    title: str(v[C_TRIP.title]),
+    statusRaw: str(v[C_TRIP.status]) || '모집중',
+    author: str(v[C_TRIP.author]),
+    port: str(v[C_TRIP.port]),
+    boat: str(v[C_TRIP.boat]),
+    cost: costValue(v[C_TRIP.cost]),
+    cap: num(v[C_TRIP.cap]),
+    confCount: num(v[C_TRIP.confCount]),
+    waitCount: num(v[C_TRIP.waitCount]),
+    remain: v[C_TRIP.remain],
+    memo: str(v[C_TRIP.memo]),
+    mapUrl: str(v[C_TRIP.map])
   };
 }
 

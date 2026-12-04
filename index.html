@@ -805,7 +805,8 @@ function openTripModal(id) {
     ${conf.length ? conf.map(n => `<div class="rank-row" style="margin-bottom:6px;"><span>${escapeHtml(n)}</span><button class="btn-soft" style="padding:4px 8px; font-size:12px;" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(n)}')">${att.includes(n)?'✅ 참석완료':'참석 체크'}</button></div>`).join('') : '<div style="font-size:13px; color:var(--muted);">확정 신청자가 없습니다.</div>'}
     <h4 style="margin:12px 0 8px;">대기 명단 (${wait.length}명)</h4>
     ${wait.length ? wait.map((n,i) => `<div class="rank-row" style="margin-bottom:6px;"><span>대기 ${i+1} · ${escapeHtml(n)}</span></div>`).join('') : '<div style="font-size:13px; color:var(--muted);">대기자가 없습니다.</div>'}
-    <button class="btn-danger" style="width:100%; margin-top:16px;" onclick="deleteTrip('${escapeJs(t.id)}')">출조 삭제</button>
+    <button class="btn-primary" style="width:100%; margin-top:16px;" onclick="openTripEdit('${escapeJs(t.id)}')">✏️ 출조 수정</button>
+    <button class="btn-danger" style="width:100%; margin-top:8px;" onclick="deleteTrip('${escapeJs(t.id)}')">출조 삭제</button>
   `;
   document.getElementById('tripModal').classList.add('open');
 }
@@ -834,6 +835,115 @@ async function toggleAttended(id, name) {
     console.warn(e);
   } finally {
     attendanceBusy = false;
+  }
+}
+// 출조 수정 폼 (상세 모달 안에서 바뀌어 열린다)
+function openTripEdit(id) {
+  const t = loadStore().trips.find(x => x.id === id); if (!t) return;
+  document.getElementById('modalTripTitle').textContent = '출조 수정';
+  const status = t.status === 'full' ? 'full' : (t.status === 'pre' ? 'pre' : 'open');
+  document.getElementById('modalTripBody').innerHTML = `
+    <form onsubmit="saveTripEdit(event)">
+      <input type="hidden" id="eTripId" value="${escapeHtml(t.id)}">
+      <label class="field-label">출조명 *</label>
+      <input id="eTitle" type="text" value="${escapeHtml(t.title)}" required>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">출조일 *</label>
+          <input id="eDate" type="date" value="${escapeHtml(t.date)}" required>
+        </div>
+        <div>
+          <label class="field-label">종료일 (연박시)</label>
+          <input id="eEndDate" type="date" value="${escapeHtml(t.endDate)}">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">7물때식</label>
+          <input id="eTide7" type="text" value="${escapeHtml(t.tide7)}" placeholder="예: 3물">
+        </div>
+        <div>
+          <label class="field-label">8물때식</label>
+          <input id="eTide8" type="text" value="${escapeHtml(t.tide8)}" placeholder="예: 4물">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">출항지</label>
+          <input id="ePort" type="text" value="${escapeHtml(t.port)}" placeholder="예: 오천항">
+        </div>
+        <div>
+          <label class="field-label">선사 / 장소</label>
+          <input id="eBoat" type="text" value="${escapeHtml(t.boat)}" placeholder="예: 아일랜드호">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">선비 (원)</label>
+          <input id="eCost" type="number" min="0" step="1000" value="${escapeHtml(t.cost)}">
+        </div>
+        <div>
+          <label class="field-label">정원 (명)</label>
+          <input id="eCap" type="number" min="0" value="${t.cap === '' || t.cap === null || t.cap === undefined ? '' : escapeHtml(t.cap)}">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">모집 상태</label>
+          <select id="eStatus">
+            <option value="open"${status === 'open' ? ' selected' : ''}>모집중</option>
+            <option value="pre"${status === 'pre' ? ' selected' : ''}>모집전</option>
+            <option value="full"${status === 'full' ? ' selected' : ''}>마감</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">등록자</label>
+          <input id="eAuthor" type="text" value="${escapeHtml(t.author)}" placeholder="닉네임">
+        </div>
+      </div>
+      <label class="field-label">비고</label>
+      <textarea id="eMemo" rows="3" placeholder="안내사항 입력">${escapeHtml(t.memo)}</textarea>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="submit" class="btn-primary" style="flex:1;">수정 저장</button>
+        <button type="button" class="btn-soft" onclick="openTripModal('${escapeJs(t.id)}')">취소</button>
+      </div>
+    </form>
+  `;
+  document.getElementById('tripModal').classList.add('open');
+}
+async function saveTripEdit(e) {
+  e.preventDefault();
+  const id = document.getElementById('eTripId').value;
+  const trip = {
+    title: document.getElementById('eTitle').value.trim(),
+    date: document.getElementById('eDate').value,
+    endDate: document.getElementById('eEndDate').value,
+    tide7: document.getElementById('eTide7').value.trim(),
+    tide8: document.getElementById('eTide8').value.trim(),
+    port: document.getElementById('ePort').value.trim(),
+    boat: document.getElementById('eBoat').value.trim(),
+    cost: document.getElementById('eCost').value.trim(),
+    cap: Number(document.getElementById('eCap').value || 0),
+    status: document.getElementById('eStatus').value,
+    author: document.getElementById('eAuthor').value.trim(),
+    memo: document.getElementById('eMemo').value.trim()
+  };
+  if (!trip.title || !trip.date) { showToast('출조명과 출조일을 입력해 주세요'); return; }
+  const snap = snapshotStore();
+  const s = loadStore();
+  const t = s.trips.find(x => x.id === id);
+  if (!t) return;
+  Object.assign(t, trip);
+  saveStore(s); renderAll();
+  try {
+    const json = await apiPost('editTrip', { tripId: id, trip: trip });
+    applyServerData(json);
+    showToast('출조 정보가 수정되었습니다');
+    openTripModal(id);
+  } catch (err) {
+    restoreStore(snap);
+    showToast('출조 수정 실패 — 시트에 저장되지 않았습니다');
+    console.warn(err);
   }
 }
 async function deleteTrip(id) {
