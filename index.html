@@ -809,11 +809,17 @@ function openTripModal(id) {
   `;
   document.getElementById('tripModal').classList.add('open');
 }
+let attendanceBusy = false;
 async function toggleAttended(id, name) {
+  // 처리 중 중복 클릭(스크롤 중 오른쪽 버튼 오터치 포함)을 막는 잠금
+  if (attendanceBusy) return;
   const s = loadStore(); const t = s.trips.find(x => x.id === id); if (!t) return;
   t.attended = t.attended || [];
   const willAttend = !t.attended.includes(name);
+  // 누르자마자 바뀌지 않도록 확인창을 먼저 띄운다
+  if (!confirm(`${name} 님을 ${willAttend ? '참석완료' : '참석 취소'} 처리할까요?`)) return;
   const snap = snapshotStore();
+  attendanceBusy = true;
   t.attended = willAttend ? [...t.attended, name] : t.attended.filter(n => n !== name);
   saveStore(s); openTripModal(id); renderKings();
   try {
@@ -822,9 +828,12 @@ async function toggleAttended(id, name) {
     openTripModal(id);
   } catch (e) {
     restoreStore(snap);
+    renderKings();
     openTripModal(id);
     showToast('참석 체크 저장 실패 — 시트에 반영되지 않았습니다');
     console.warn(e);
+  } finally {
+    attendanceBusy = false;
   }
 }
 async function deleteTrip(id) {
