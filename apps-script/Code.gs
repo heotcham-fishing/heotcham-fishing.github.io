@@ -149,18 +149,19 @@ function readAll() {
   // 참가자 명단 -> tripId 별 확정/대기/참석
   var byTrip = {};
   partRows.forEach(function (p) {
-    var tripId = str(p[C_PART.tripId]);
+    var v = p.values;
+    var tripId = str(v[C_PART.tripId]);
     if (!tripId) return;
     if (!byTrip[tripId]) byTrip[tripId] = { conf: [], wait: [], att: [] };
-    var name = str(p[C_PART.name]);
+    var name = str(v[C_PART.name]);
     if (!name) return;
     var bucket = byTrip[tripId];
-    if (str(p[C_PART.type]).indexOf('대기') >= 0) {
+    if (str(v[C_PART.type]).indexOf('대기') >= 0) {
       if (bucket.wait.indexOf(name) < 0) bucket.wait.push(name);
     } else {
       if (bucket.conf.indexOf(name) < 0) bucket.conf.push(name);
     }
-    if (isChecked(p[C_PART.attended]) && bucket.att.indexOf(name) < 0) {
+    if (isChecked(v[C_PART.attended]) && bucket.att.indexOf(name) < 0) {
       bucket.att.push(name);
     }
   });
@@ -216,16 +217,17 @@ function readAll() {
   });
 
   var members = memberRows.filter(function (r) {
-    return !!str(r[C_MEM.name]);
+    return !!str(r.values[C_MEM.name]);
   }).map(function (r) {
-    var name = str(r[C_MEM.name]);
+    var v = r.values;
+    var name = str(v[C_MEM.name]);
     return {
       id: 'm_' + name,
       name: name,
-      role: str(r[C_MEM.role]) || '일반회원',
-      status: str(r[C_MEM.status]) || '활성',
-      joinDate: toDateStr(r[C_MEM.joinDate]),
-      memo: str(r[C_MEM.memo])
+      role: str(v[C_MEM.role]) || '일반회원',
+      status: str(v[C_MEM.status]) || '활성',
+      joinDate: toDateStr(v[C_MEM.joinDate]),
+      memo: str(v[C_MEM.memo])
     };
   });
 
@@ -257,6 +259,7 @@ function ensureTripIds(sheet, tripRows) {
     var datePart = toDateStr(r.values[C_TRIP.date]).replace(/[^0-9]/g, '') || 'nodate';
     var candidate = 't_' + datePart + '_' + (r.row);
     need.push([r.row, candidate]);
+    r.values[C_TRIP.id] = candidate;
   });
   if (!need.length) return;
   need.forEach(function (pair) {
