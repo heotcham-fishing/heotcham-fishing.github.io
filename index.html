@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎣 헛챔질러 · Fishing Club · 출조 통합 관리</title>
+<style>
+  :root {
+    --bg: #eef4f7;
+    --card: #ffffff;
+    --card-soft: #e8f1f5;
+    --navy-deep: #0b2d39;
+    --navy: #104252;
+    --teal: #0f5f73;
+    --text: #132933;
+    --muted: #5d7480;
+    --border: #d7e4ea;
+    --pill-bg: #e4eef2;
+    --pill-text: #1b4250;
+    --badge-open-bg: #dff2f7;
+    --badge-open-text: #0f5f73;
+    --badge-full-bg: #fde8e8;
+    --badge-full-text: #b42318;
+    --badge-pre-bg: #f1f5f9;
+    --badge-pre-text: #475569;
+    --shadow: 0 4px 16px rgba(14, 61, 77, 0.08);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+    font-size: 15px; line-height: 1.45;
+  }
+  .app-header {
+    background: linear-gradient(135deg, var(--navy-deep), var(--navy));
+    color: #fff;
+    padding: 18px 16px 20px;
+  }
+  .app-header-inner, .container {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  .brand-title {
+    font-size: 22px; font-weight: 800; margin: 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .brand-sub {
+    font-size: 12px; color: rgba(255,255,255,0.78); margin-top: 3px;
+  }
+  .container {
+    padding: 14px 14px 36px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .user-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .user-name { font-size: 17px; font-weight: 800; }
+  .user-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .user-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-soft {
+    background: var(--pill-bg); color: var(--pill-text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .btn-primary {
+    background: var(--teal); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn-danger {
+    background: #fee2e2; color: #b91c1c;
+    border: none; border-radius: 10px;
+    padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .stat-box {
+    background: var(--card-soft); border-radius: 14px;
+    padding: 12px 8px; text-align: center; cursor: pointer;
+  }
+  .stat-num { font-size: 22px; font-weight: 800; }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .top-king-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;
+  }
+  .top-king-title { font-size: 16px; font-weight: 800; margin: 0; }
+  .top-king-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .rank-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .rank-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card-soft); padding: 10px 12px; border-radius: 12px; font-size: 14px;
+  }
+  .rank-pill {
+    background: var(--badge-open-bg); color: var(--badge-open-text);
+    font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 999px;
+  }
+  .nav-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-tab {
+    background: var(--pill-bg); color: var(--pill-text);
+    border: none; border-radius: 12px; padding: 10px 14px;
+    font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    flex: 1 1 auto; text-align: center; min-width: 80px;
+  }
+  .nav-tab.active { background: var(--teal); color: #fff; }
+  .section-title { font-size: 18px; font-weight: 800; margin: 0 0 12px; }
+  .filter-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+  select, input, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    font-family: inherit; font-size: 14px;
+  }
+  label.field-label {
+    display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px;
+  }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 480px) { .form-grid-2 { grid-template-columns: 1fr; } }
+  .trip-list { display: flex; flex-direction: column; gap: 14px; }
+  .trip-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .trip-date-box {
+    background: var(--card-soft); border-radius: 14px; padding: 12px; text-align: center;
+  }
+  .trip-date-main { font-size: 16px; font-weight: 800; }
+  .trip-tide { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+  .trip-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .trip-title { font-size: 18px; font-weight: 800; margin: 0; }
+  .status-badge {
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .status-open { background: var(--badge-open-bg); color: var(--badge-open-text); }
+  .status-full { background: var(--badge-full-bg); color: var(--badge-full-text); }
+  .status-pre { background: var(--badge-pre-bg); color: var(--badge-pre-text); }
+  .trip-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+  .trip-memo { font-size: 13px; color: var(--text); margin-top: 2px; }
+  .trip-actions { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; }
+  @media (max-width: 390px) { .trip-actions { grid-template-columns: 1fr; } }
+  .member-card {
+    background: var(--card-soft); border-radius: 14px; padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .member-name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .member-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .empty-state {
+    text-align: center; padding: 34px 16px; color: var(--muted);
+    background: var(--card-soft); border-radius: 16px;
+  }
+  .empty-state strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 6px; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(8, 20, 28, 0.55);
+    display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    background: #fff; border-radius: 20px; width: 100%; max-width: 560px;
+    max-height: 85vh; overflow-y: auto; padding: 18px 16px 24px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.3);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    background: var(--navy-deep); color: #fff; padding: 10px 16px;
+    border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-header-inner">
+    <h1 class="brand-title">🎣 헛챔질러</h1>
+    <div class="brand-sub">Fishing Clubs · 출조 통합 관리</div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="card">
+    <div class="user-bar">
+      <div>
+        <div class="user-name" id="currentUserName">게스트 님</div>
+        <div class="user-role" id="currentUserRole">일반 회원</div>
+      </div>
+      <div class="user-actions">
+        <button class="btn-soft" onclick="refreshData()">↻ 데이터 새로고침</button>
+        <button class="btn-soft" onclick="switchTab('account')">로그인 / 계정</button>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box" onclick="switchTab('trips')">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">전체 일정 보기 ›</div>
+      </div>
+      <div class="stat-box" onclick="switchTab('my')">
+        <div class="stat-num" id="statMyConf">0</div>
+        <div class="stat-label">내 신청 보기 ›</div>
+      </div>
+      <div class="stat-box" onclick="switchTab('my')">
+        <div class="stat-num" id="statMyWait">0</div>
+        <div class="stat-label">내 대기 보기 ›</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="top-king-head">
+      <div>
+        <h2 class="top-king-title" id="kingSummaryTitle">🏆 헛챔질러 2026년 출조왕 TOP 10</h2>
+        <div class="top-king-sub">연도 출조 기준 · 출조 하루당 1회 집계 · 실제 참가 기준</div>
+      </div>
+      <button class="btn-soft" onclick="switchTab('kings')">전체 순위 보기</button>
+    </div>
+    <label class="field-label" style="margin-top:6px;">조회 연도</label>
+    <select id="kingSummaryYear" onchange="renderKings()" style="margin-bottom:8px;">
+      <option value="2026">2026년</option>
+      <option value="2027">2027년</option>
+    </select>
+    <div id="kingSummaryList"></div>
+  </section>
+
+  <nav class="nav-grid">
+    <button class="nav-tab active" data-tab="trips" onclick="switchTab('trips')">출조 일정</button>
+    <button class="nav-tab" data-tab="register" onclick="switchTab('register')">출조 등록</button>
+    <button class="nav-tab" data-tab="my" onclick="switchTab('my')">내 신청</button>
+    <button class="nav-tab" data-tab="kings" onclick="switchTab('kings')">🏆 출조왕</button>
+    <button class="nav-tab" data-tab="rules" onclick="switchTab('rules')">📜 회칙</button>
+    <button class="nav-tab" data-tab="account" onclick="switchTab('account')">계정</button>
+    <button class="nav-tab" data-tab="members" onclick="switchTab('members')">전체 명부</button>
+  </nav>
+
+  <section id="tab-trips" class="card">
+    <h2 class="section-title">출조 일정</h2>
+    <label class="field-label" style="margin-top:0;">월별 일정 검색</label>
+    <div class="filter-row">
+      <select id="filterMonth" onchange="renderTrips()">
+        <option value="all">전체 월</option>
+      </select>
+      <button class="btn-soft" onclick="document.getElementById('filterMonth').value='all'; renderTrips();">전체 월</button>
+    </div>
+    <label class="field-label">모집 상태별 검색</label>
+    <select id="filterStatus" onchange="renderTrips()" style="margin-bottom:10px;">
+      <option value="all">전체 모집 상태</option>
+      <option value="open">모집중</option>
+      <option value="full">마감</option>
+      <option value="pre">모집전</option>
+    </select>
+    <div style="font-size:13px; color:var(--muted); margin-bottom:12px;" id="tripCountText">검색 결과 0건</div>
+    <div id="tripList" class="trip-list"></div>
+  </section>
+
+  <section id="tab-register" class="card hidden">
+    <h2 class="section-title">출조 등록</h2>
+    <form id="tripForm" onsubmit="saveNewTrip(event)">
+      <label class="field-label">출조명 *</label>
+      <input id="fTitle" type="text" placeholder="예: 아일랜드 열기" required>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">출조일 *</label>
+          <input id="fDate" type="date" required>
+        </div>
+        <div>
+          <label class="field-label">종료일 (연박시)</label>
+          <input id="fEndDate" type="date">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">7물때식</label>
+          <input id="fTide7" type="text" placeholder="예: 3물">
+        </div>
+        <div>
+          <label class="field-label">8물때식</label>
+          <input id="fTide8" type="text" placeholder="예: 4물">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">출항지</label>
+          <input id="fPort" type="text" placeholder="예: 오천항">
+        </div>
+        <div>
+          <label class="field-label">선사 / 장소</label>
+          <input id="fBoat" type="text" placeholder="예: 아일랜드호">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">선비 (원)</label>
+          <input id="fCost" type="number" min="0" step="1000" placeholder="예: 120000">
+        </div>
+        <div>
+          <label class="field-label">정원 (명)</label>
+          <input id="fCap" type="number" min="0" placeholder="예: 21">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">모집 상태</label>
+          <select id="fStatus">
+            <option value="open">모집중</option>
+            <option value="pre">모집전</option>
+            <option value="full">마감</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">등록자</label>
+          <input id="fAuthor" type="text" placeholder="닉네임">
+        </div>
+      </div>
+      <label class="field-label">비고</label>
+      <textarea id="fMemo" rows="2" placeholder="안내사항 입력"></textarea>
+      <button type="submit" class="btn-primary" style="margin-top:14px; width:100%;">출조 등록하기</button>
+    </form>
+  </section>
+
+  <section id="tab-my" class="card hidden">
+    <h2 class="section-title">내 신청</h2>
+    <div id="myTripList" class="trip-list"></div>
+  </section>
+
+  <section id="tab-kings" class="card hidden">
+    <div class="top-king-head">
+      <h2 class="section-title" style="margin:0;">🏆 출조왕 전체 순위</h2>
+      <select id="kingYearSelect" style="width:auto;" onchange="renderKings()">
+        <option value="2026">2026년</option>
+        <option value="2027">2027년</option>
+        <option value="all">전체</option>
+      </select>
+    </div>
+    <div id="kingFullList"></div>
+  </section>
+
+  <section id="tab-rules" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 class="section-title" style="margin:0;">📜 회칙</h2>
+      <button class="btn-soft" onclick="toggleRulesEdit()">수정</button>
+    </div>
+    <div id="rulesView" style="white-space:pre-wrap; font-size:14px; line-height:1.6;"></div>
+    <div id="rulesEditBox" class="hidden">
+      <textarea id="rulesInput" rows="10" placeholder="회칙을 입력하세요."></textarea>
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="btn-primary" onclick="saveRules()">저장</button>
+        <button class="btn-soft" onclick="toggleRulesEdit(false)">취소</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-account" class="card hidden">
+    <h2 class="section-title">계정 및 시트 연동</h2>
+    <label class="field-label">닉네임</label>
+    <input id="accName" type="text" placeholder="예: 이정연 82 평택">
+    <label class="field-label">등급</label>
+    <select id="accRole">
+      <option value="일반 회원">일반 회원</option>
+      <option value="운영진">운영진</option>
+      <option value="부매니저">부매니저</option>
+      <option value="매니저">매니저</option>
+    </select>
+    <label class="field-label">구글 시트 Apps Script 웹앱 URL (선택)</label>
+    <input id="accApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    <button class="btn-primary" style="margin-top:14px; width:100%;" onclick="saveAccount()">저장하기</button>
+  </section>
+
+  <section id="tab-members" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+      <h2 class="section-title" style="margin:0;">전체 회원 명부</h2>
+      <button class="btn-primary" onclick="openMemberModal()">+ 회원 추가</button>
+    </div>
+    <label class="field-label">닉네임 검색</label>
+    <input id="memberSearch" type="text" placeholder="닉네임으로 명부 검색" oninput="renderMembers()" style="margin-bottom:8px;">
+    <div style="font-size:13px; color:var(--muted); margin-bottom:12px;" id="memberCountText">전체 0명 · 표시 0명</div>
+    <div id="memberList" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="tripModal" onclick="if(event.target===this) closeModal('tripModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:18px;" id="modalTripTitle">출조 상세</h3>
+      <button class="btn-soft" onclick="closeModal('tripModal')">닫기</button>
+    </div>
+    <div id="modalTripBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="memberModal" onclick="if(event.target===this) closeModal('memberModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:18px;">회원 추가</h3>
+      <button class="btn-soft" onclick="closeModal('memberModal')">닫기</button>
+    </div>
+    <form onsubmit="saveNewMember(event)">
+      <label class="field-label">닉네임 *</label>
+      <input id="mName" type="text" placeholder="예: 홍길동85" required>
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label">역할</label>
+          <select id="mRole">
+            <option value="일반회원">일반회원</option>
+            <option value="운영진">운영진</option>
+            <option value="부매니저">부매니저</option>
+            <option value="매니저">매니저</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">상태</label>
+          <select id="mStatus">
+            <option value="활성">활성</option>
+            <option value="가입 대기">가입 대기</option>
+          </select>
+        </div>
+      </div>
+      <label class="field-label">가입일</label>
+      <input id="mJoinDate" type="date">
+      <button type="submit" class="btn-primary" style="margin-top:14px; width:100%;">명부에 추가</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WEEKDAYS = ['일','월','화','수','목','금','토'];
+const STORE_KEY = 'hc_web_store_v1';
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { trips: [], members: [], rules: '' };
+}
+function saveStore(data) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+}
+function getProfile() {
+  return {
+    name: localStorage.getItem('hc_user_name') || '게스트',
+    role: localStorage.getItem('hc_user_role') || '일반 회원',
+    apiUrl: localStorage.getItem('hc_api_url') || ''
+  };
+}
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => el.classList.remove('show'), 2200);
+}
+async function refreshData() {
+  const p = getProfile();
+  if (p.apiUrl) {
+    try {
+      const res = await fetch(p.apiUrl + '?action=getAll');
+      const json = await res.json();
+      if (json && Array.isArray(json.trips)) {
+        const s = loadStore();
+        s.trips = json.trips;
+        if (Array.isArray(json.members)) s.members = json.members;
+        saveStore(s);
+      }
+    } catch (e) {}
+  }
+  renderAll();
+  showToast('새로고침 완료');
+}
+function saveAccount() {
+  const name = document.getElementById('accName').value.trim() || '게스트';
+  const role = document.getElementById('accRole').value;
+  const apiUrl = document.getElementById('accApiUrl').value.trim();
+  localStorage.setItem('hc_user_name', name);
+  localStorage.setItem('hc_user_role', role);
+  localStorage.setItem('hc_api_url', apiUrl);
+  renderAll();
+  showToast('저장되었습니다');
+  switchTab('trips');
+}
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  ['trips','register','my','kings','rules','account','members'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+  });
+  if (tab === 'account') {
+    const p = getProfile();
+    document.getElementById('accName').value = p.name === '게스트' ? '' : p.name;
+    document.getElementById('accRole').value = p.role;
+    document.getElementById('accApiUrl').value = p.apiUrl;
+  }
+  if (tab === 'register') {
+    const p = getProfile();
+    if (!document.getElementById('fAuthor').value && p.name !== '게스트') {
+      document.getElementById('fAuthor').value = p.name;
+    }
+  }
+}
+function formatKoreanDate(s) {
+  if (!s) return '';
+  const d = new Date(s + 'T00:00:00');
+  if (isNaN(d)) return s;
+  return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 (${WEEKDAYS[d.getDay()]})`;
+}
+function formatCost(c) {
+  if (c === '' || c === null || c === undefined) return '미정';
+  const n = Number(c);
+  return isNaN(n) ? c : n.toLocaleString('ko-KR') + '원';
+}
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeJs(s) {
+  return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+function renderHeaderAndStats() {
+  const p = getProfile();
+  document.getElementById('currentUserName').textContent = p.name + ' 님';
+  document.getElementById('currentUserRole').textContent = p.role;
+  const s = loadStore();
+  let myConf = 0, myWait = 0;
+  const months = new Set();
+  s.trips.forEach(t => {
+    if (t.date && t.date.length >= 7) months.add(t.date.slice(0, 7));
+    if ((t.confirmed || []).includes(p.name)) myConf++;
+    if ((t.waitlist || []).includes(p.name)) myWait++;
+  });
+  document.getElementById('statTotal').textContent = s.trips.length;
+  document.getElementById('statMyConf').textContent = myConf;
+  document.getElementById('statMyWait').textContent = myWait;
+  const sel = document.getElementById('filterMonth');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="all">전체 월</option>';
+  Array.from(months).sort().forEach(m => {
+    const [y, mm] = m.split('-');
+    const o = document.createElement('option');
+    o.value = m; o.textContent = `${y}년 ${Number(mm)}월`;
+    sel.appendChild(o);
+  });
+  if (Array.from(months).includes(prev)) sel.value = prev;
+}
+function statusBadge(t) {
+  const c = (t.confirmed || []).length, cap = Number(t.cap || 0);
+  if (t.status === 'pre') return '<span class="status-badge status-pre">모집전</span>';
+  if (t.status === 'full' || (cap > 0 && c >= cap)) return '<span class="status-badge status-full">마감</span>';
+  return '<span class="status-badge status-open">모집중</span>';
+}
+function buildTripCard(t) {
+  const me = getProfile().name;
+  const conf = t.confirmed || [], wait = t.waitlist || [], cap = Number(t.cap || 0);
+  const isFull = t.status === 'full' || (cap > 0 && conf.length >= cap);
+  const inConf = conf.includes(me), inWait = wait.includes(me);
+  const btnText = inConf ? '신청 취소' : (inWait ? '대기 취소' : (isFull ? '대기 신청' : '신청하기'));
+  const dateHtml = t.endDate ? `${formatKoreanDate(t.date)}<br>↓<br>${formatKoreanDate(t.endDate)}` : formatKoreanDate(t.date);
+  const tides = [t.tide7 ? `7물때식: ${t.tide7}` : '', t.tide8 ? `8물때식: ${t.tide8}` : ''].filter(Boolean).join(' · ');
+  const mapUrl = `https://map.kakao.com/link/search/${encodeURIComponent(t.port || t.boat || t.title || '낚시')}`;
+  const summary = [t.boat, formatCost(t.cost), cap > 0 ? `${conf.length}/${cap}명` : `${conf.length}명`, `대기 ${wait.length}건`].filter(Boolean).join(' · ');
+  return `
+    <article class="trip-card">
+      <div class="trip-date-box">
+        <div class="trip-date-main">${dateHtml}</div>
+        ${tides ? `<div class="trip-tide">${escapeHtml(tides)}</div>` : ''}
+      </div>
+      <div class="trip-head">
+        <h3 class="trip-title">${escapeHtml(t.title)}</h3>
+        ${statusBadge(t)}
+      </div>
+      <div class="trip-meta">
+        <div>등록자: ${escapeHtml(t.author || '-')}</div>
+        <div>출항지: ${escapeHtml(t.port || '-')}</div>
+        <div>${escapeHtml(summary)}</div>
+        ${t.memo ? `<div class="trip-memo">${escapeHtml(t.memo)}</div>` : ''}
+      </div>
+      <div class="trip-actions">
+        <a class="btn-primary" href="${mapUrl}" target="_blank" rel="noopener">카카오맵 보기</a>
+        <button class="btn-soft" onclick="openTripModal('${t.id}')">상세 보기 · 신청자 명단</button>
+        <button class="${(inConf || inWait) ? 'btn-danger' : 'btn-primary'}" onclick="toggleApply('${t.id}')">${btnText}</button>
+      </div>
+    </article>
+  `;
+}
+function toggleApply(id) {
+  const me = getProfile().name;
+  if (me === '게스트') { showToast('먼저 [계정]에서 닉네임을 설정해 주세요'); switchTab('account'); return; }
+  const s = loadStore();
+  const t = s.trips.find(x => x.id === id);
+  if (!t) return;
+  t.confirmed = t.confirmed || []; t.waitlist = t.waitlist || [];
+  if (t.confirmed.includes(me)) {
+    t.confirmed = t.confirmed.filter(n => n !== me);
+    showToast('신청이 취소되었습니다');
+  } else if (t.waitlist.includes(me)) {
+    t.waitlist = t.waitlist.filter(n => n !== me);
+    showToast('대기가 취소되었습니다');
+  } else {
+    const cap = Number(t.cap || 0);
+    if (t.status === 'full' || (cap > 0 && t.confirmed.length >= cap)) {
+      t.waitlist.push(me); showToast('대기 신청되었습니다');
+    } else {
+      t.confirmed.push(me); showToast('신청이 완료되었습니다');
+    }
+  }
+  saveStore(s); renderAll();
+}
+function renderTrips() {
+  const s = loadStore();
+  const m = document.getElementById('filterMonth').value;
+  const st = document.getElementById('filterStatus').value;
+  const list = s.trips.filter(t => {
+    if (m !== 'all' && !(t.date || '').startsWith(m)) return false;
+    const cap = Number(t.cap || 0);
+    const full = t.status === 'full' || (cap > 0 && (t.confirmed || []).length >= cap);
+    const eff = t.status === 'pre' ? 'pre' : (full ? 'full' : 'open');
+    return st === 'all' || eff === st;
+  }).sort((a,b) => (a.date || '').localeCompare(b.date || ''));
+  document.getElementById('tripCountText').textContent = `검색 결과 ${list.length}건`;
+  document.getElementById('tripList').innerHTML = list.length
+    ? list.map(buildTripCard).join('')
+    : `<div class="empty-state"><strong>등록된 출조 일정이 없습니다</strong>상단 '출조 등록'에서 일정을 추가해 주세요.</div>`;
+}
+function renderMyTrips() {
+  const me = getProfile().name;
+  const list = loadStore().trips.filter(t => (t.confirmed || []).includes(me) || (t.waitlist || []).includes(me));
+  document.getElementById('myTripList').innerHTML = list.length
+    ? list.map(buildTripCard).join('')
+    : `<div class="empty-state"><strong>신청한 출조가 없습니다</strong></div>`;
+}
+function computeKings(year) {
+  const counts = {}, seen = new Set();
+  loadStore().trips.forEach(t => {
+    if (year !== 'all' && !(t.date || '').startsWith(year)) return;
+    (t.attended || []).forEach(n => {
+      const k = `${t.date}__${n}`;
+      if (!seen.has(k)) { seen.add(k); counts[n] = (counts[n] || 0) + 1; }
+    });
+  });
+  return Object.entries(counts).map(([name, count]) => ({ name, count }))
+    .sort((a,b) => b.count - a.count || a.name.localeCompare(b.name, 'ko'));
+}
+function renderKings() {
+  const sy = document.getElementById('kingSummaryYear').value;
+  document.getElementById('kingSummaryTitle').textContent = `🏆 헛챔질러 ${sy}년 출조왕 TOP 10`;
+  const sl = computeKings(sy).slice(0, 10);
+  document.getElementById('kingSummaryList').innerHTML = sl.length
+    ? `<div class="rank-list">${sl.map((r,i) => `<div class="rank-row"><strong>${i+1}위 · ${escapeHtml(r.name)}</strong><span class="rank-pill">${r.count}회</span></div>`).join('')}</div>`
+    : `<div style="font-size:13px; color:var(--muted); padding:4px 0;">집계 대상 신청 없음</div>`;
+  const fy = document.getElementById('kingYearSelect').value;
+  const fl = computeKings(fy);
+  document.getElementById('kingFullList').innerHTML = fl.length
+    ? `<div class="rank-list">${fl.map((r,i) => `<div class="rank-row"><strong>${i+1}위 · ${escapeHtml(r.name)}</strong><span class="rank-pill">${r.count}회</span></div>`).join('')}</div>`
+    : `<div class="empty-state"><strong>집계된 출조 기록이 없습니다</strong></div>`;
+}
+function renderRules() {
+  const r = loadStore().rules || '';
+  document.getElementById('rulesView').textContent = r || '등록된 회칙이 없습니다. [수정]을 눌러 입력해 주세요.';
+}
+function toggleRulesEdit(force) {
+  const box = document.getElementById('rulesEditBox'), view = document.getElementById('rulesView');
+  const show = force !== undefined ? force : box.classList.contains('hidden');
+  box.classList.toggle('hidden', !show); view.classList.toggle('hidden', show);
+  if (show) document.getElementById('rulesInput').value = loadStore().rules || '';
+}
+function saveRules() {
+  const s = loadStore(); s.rules = document.getElementById('rulesInput').value.trim(); saveStore(s);
+  toggleRulesEdit(false); renderRules(); showToast('회칙 저장 완료');
+}
+function renderMembers() {
+  const q = (document.getElementById('memberSearch').value || '').trim().toLowerCase();
+  const all = loadStore().members.slice().sort((a,b) => (a.name || '').localeCompare(b.name || '', 'ko'));
+  const fl = q ? all.filter(m => (m.name || '').toLowerCase().includes(q)) : all;
+  document.getElementById('memberCountText').textContent = `전체 ${all.length}명 · 표시 ${fl.length}명`;
+  document.getElementById('memberList').innerHTML = fl.length
+    ? fl.map(m => `
+      <div class="member-card">
+        <div>
+          <div class="member-name"><span>${escapeHtml(m.name)}</span><span class="status-badge ${m.status==='활성'?'status-open':'status-pre'}">${escapeHtml(m.status)}</span></div>
+          <div class="member-sub">${escapeHtml(m.role)}${m.joinDate ? ' · 가입일 ' + escapeHtml(m.joinDate) : ''}</div>
+        </div>
+        <button class="btn-soft" style="padding:6px 10px; font-size:12px;" onclick="deleteMember('${m.id}')">삭제</button>
+      </div>`).join('')
+    : `<div class="empty-state"><strong>등록된 회원이 없습니다</strong></div>`;
+}
+function saveNewTrip(e) {
+  e.preventDefault();
+  const s = loadStore();
+  s.trips.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,5),
+    title: document.getElementById('fTitle').value.trim(),
+    date: document.getElementById('fDate').value,
+    endDate: document.getElementById('fEndDate').value,
+    tide7: document.getElementById('fTide7').value.trim(),
+    tide8: document.getElementById('fTide8').value.trim(),
+    port: document.getElementById('fPort').value.trim(),
+    boat: document.getElementById('fBoat').value.trim(),
+    cost: document.getElementById('fCost').value.trim(),
+    cap: Number(document.getElementById('fCap').value || 0),
+    status: document.getElementById('fStatus').value,
+    author: document.getElementById('fAuthor').value.trim() || getProfile().name,
+    memo: document.getElementById('fMemo').value.trim(),
+    confirmed: [], waitlist: [], attended: []
+  });
+  saveStore(s); e.target.reset(); renderAll(); switchTab('trips'); showToast('출조가 등록되었습니다');
+}
+function openTripModal(id) {
+  const t = loadStore().trips.find(x => x.id === id); if (!t) return;
+  document.getElementById('modalTripTitle').textContent = t.title;
+  const conf = t.confirmed || [], wait = t.waitlist || [], att = t.attended || [];
+  document.getElementById('modalTripBody').innerHTML = `
+    <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
+    <h4 style="margin:8px 0;">확정 명단 (${conf.length}명)</h4>
+    ${conf.length ? conf.map(n => `<div class="rank-row" style="margin-bottom:6px;"><span>${escapeHtml(n)}</span><button class="btn-soft" style="padding:4px 8px; font-size:12px;" onclick="toggleAttended('${t.id}','${escapeJs(n)}')">${att.includes(n)?'✅ 참석완료':'참석 체크'}</button></div>`).join('') : '<div style="font-size:13px; color:var(--muted);">확정 신청자가 없습니다.</div>'}
+    <h4 style="margin:12px 0 8px;">대기 명단 (${wait.length}명)</h4>
+    ${wait.length ? wait.map((n,i) => `<div class="rank-row" style="margin-bottom:6px;"><span>대기 ${i+1} · ${escapeHtml(n)}</span></div>`).join('') : '<div style="font-size:13px; color:var(--muted);">대기자가 없습니다.</div>'}
+    <button class="btn-danger" style="width:100%; margin-top:16px;" onclick="deleteTrip('${t.id}')">출조 삭제</button>
+  `;
+  document.getElementById('tripModal').classList.add('open');
+}
+function toggleAttended(id, name) {
+  const s = loadStore(); const t = s.trips.find(x => x.id === id); if (!t) return;
+  t.attended = t.attended || [];
+  t.attended = t.attended.includes(name) ? t.attended.filter(n => n !== name) : [...t.attended, name];
+  saveStore(s); openTripModal(id); renderKings();
+}
+function deleteTrip(id) {
+  const s = loadStore(); s.trips = s.trips.filter(x => x.id !== id); saveStore(s);
+  closeModal('tripModal'); renderAll(); showToast('삭제되었습니다');
+}
+function openMemberModal() { document.getElementById('memberModal').classList.add('open'); }
+function saveNewMember(e) {
+  e.preventDefault();
+  const s = loadStore();
+  s.members.push({
+    id: Date.now().toString(36),
+    name: document.getElementById('mName').value.trim(),
+    role: document.getElementById('mRole').value,
+    status: document.getElementById('mStatus').value,
+    joinDate: document.getElementById('mJoinDate').value
+  });
+  saveStore(s); e.target.reset(); closeModal('memberModal'); renderMembers(); showToast('회원이 추가되었습니다');
+}
+function deleteMember(id) {
+  const s = loadStore(); s.members = s.members.filter(x => x.id !== id); saveStore(s);
+  renderMembers(); showToast('회원이 삭제되었습니다');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function renderAll() { renderHeaderAndStats(); renderKings(); renderTrips(); renderMyTrips(); renderRules(); renderMembers(); }
+renderAll();
+</script>
+</body>
+</html>
