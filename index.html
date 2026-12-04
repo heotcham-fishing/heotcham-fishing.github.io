@@ -458,7 +458,7 @@ function getProfile() {
     apiUrl: getApiUrl()
   };
 }
-// 저장된 URL이 있으면 그 값을, 없으면(처음 접속한 기기 또는 비워 둔 경우) 기본 연동 주소를 사용
+// 저장된 URL이 있으면 그 값, 없으면(처음 접속한 기기 또는 비워 둔 경우) 기본 연동 주소를 사용
 function getApiUrl() {
   const saved = (localStorage.getItem('hc_api_url') || '').trim();
   return saved || DEFAULT_API_URL;
@@ -468,7 +468,35 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(window._tt);
-  window._tt = setTimeout(() => el.classList.remove('show'), 2200);
+  window._tt = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function snapshotStore() {
+  return JSON.stringify(loadStore());
+}
+function restoreStore(snap) {
+  try { saveStore(JSON.parse(snap)); } catch (e) {}
+  renderAll();
+}
+function applyServerData(json) {
+  const s = loadStore();
+  if (Array.isArray(json.trips)) s.trips = json.trips;
+  if (Array.isArray(json.members)) s.members = json.members;
+  saveStore(s);
+  renderAll();
+}
+// 시트(Apps Script)로 쓰기 요청. text/plain 이어야 CORS preflight 없이 전송된다.
+async function apiPost(action, data) {
+  const url = getApiUrl();
+  if (!url) throw new Error('연동 주소가 없습니다');
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action: action }, data || {}))
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const json = await res.json();
+  if (!json || json.ok === false) throw new Error((json && json.error) || '시트 저장 실패');
+  return json;
 }
 async function syncFromSheet() {
   const apiUrl = getApiUrl();
@@ -477,12 +505,8 @@ async function syncFromSheet() {
     const res = await fetch(apiUrl + '?action=getAll', { cache: 'no-store' });
     if (!res.ok) return false;
     const json = await res.json();
-    if (json && Array.isArray(json.trips)) {
-      const s = loadStore();
-      s.trips = json.trips;
-      if (Array.isArray(json.members)) s.members = json.members;
-      saveStore(s);
-      renderAll();
+    if (json && json.ok !== false && Array.isArray(json.trips)) {
+      applyServerData(json);
       return true;
     }
   } catch (e) {
@@ -495,7 +519,7 @@ async function refreshData() {
   renderAll();
   showToast(ok ? '새로고침 완료' : '시트 연동에 실패했습니다 (저장된 데이터 표시 중)');
 }
-function saveAccount() {
+async function saveAccount() {
   const name = document.getElementById('accName').value.trim() || '게스트';
   const role = document.getElementById('accRole').value;
   const apiUrl = document.getElementById('accApiUrl').value.trim();
@@ -509,6 +533,15 @@ function saveAccount() {
   renderAll();
   showToast('저장되었습니다');
   switchTab('trips');
+  // 닉네임이 새로 정해졌으면 전체 회원 명부에도 등록 (이미 있으면 건드리지 않음)
+  if (name && name !== '게스트') {
+    try {
+      const json = await apiPost('upsertMember', { member: { name: name, role: role.replace(/ /g, '') }, createOnly: true });
+      applyServerData(json);
+    } catch (e) {
+      console.warn('회원 명부 반영 실패:', e);
+    }
+  }
   syncFromSheet();
 }
 function switchTab(tab) {
@@ -544,7 +577,10 @@ function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function escapeJs(s) {
-  return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  var bs = String.fromCharCode(92);
+  return String(s || '').split(bs).join(bs + bs).split("'").join(bs + "'");
+}
+  return 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 function renderHeaderAndStats() {
   const p = getProfile();
@@ -586,7 +622,7 @@ function buildTripCard(t) {
   const btnText = inConf ? '신청 취소' : (inWait ? '대기 취소' : (isFull ? '대기 신청' : '신청하기'));
   const dateHtml = t.endDate ? `${formatKoreanDate(t.date)}<br>↓<br>${formatKoreanDate(t.endDate)}` : formatKoreanDate(t.date);
   const tides = [t.tide7 ? `7물때식: ${t.tide7}` : '', t.tide8 ? `8물때식: ${t.tide8}` : ''].filter(Boolean).join(' · ');
-  const mapUrl = `https://map.kakao.com/link/search/${encodeURIComponent(t.port || t.boat || t.title || '낚시')}`;
+  const mapUrl = t.mapUrl || `https://map.kakao.com/link/search/${encodeURIComponent(t.port || t.boat || t.title || '낚시')}`;
   const summary = [t.boat, formatCost(t.cost), cap > 0 ? `${conf.length}/${cap}명` : `${conf.length}명`, `대기 ${wait.length}건`].filter(Boolean).join(' · ');
   return `
     <article class="trip-card">
@@ -606,34 +642,46 @@ function buildTripCard(t) {
       </div>
       <div class="trip-actions">
         <a class="btn-primary" href="${mapUrl}" target="_blank" rel="noopener">카카오맵 보기</a>
-        <button class="btn-soft" onclick="openTripModal('${t.id}')">상세 보기 · 신청자 명단</button>
-        <button class="${(inConf || inWait) ? 'btn-danger' : 'btn-primary'}" onclick="toggleApply('${t.id}')">${btnText}</button>
+        <button class="btn-soft" onclick="openTripModal('${escapeJs(t.id)}')">상세 보기 · 신청자 명단</button>
+        <button class="${(inConf || inWait) ? 'btn-danger' : 'btn-primary'}" onclick="toggleApply('${escapeJs(t.id)}')">${btnText}</button>
       </div>
     </article>
   `;
 }
-function toggleApply(id) {
+async function toggleApply(id) {
   const me = getProfile().name;
   if (me === '게스트') { showToast('먼저 [계정]에서 닉네임을 설정해 주세요'); switchTab('account'); return; }
   const s = loadStore();
   const t = s.trips.find(x => x.id === id);
   if (!t) return;
   t.confirmed = t.confirmed || []; t.waitlist = t.waitlist || [];
+  const snap = snapshotStore();
+  let action, msg;
   if (t.confirmed.includes(me)) {
     t.confirmed = t.confirmed.filter(n => n !== me);
-    showToast('신청이 취소되었습니다');
+    action = 'cancelTrip'; msg = '신청이 취소되었습니다';
   } else if (t.waitlist.includes(me)) {
     t.waitlist = t.waitlist.filter(n => n !== me);
-    showToast('대기가 취소되었습니다');
+    action = 'cancelTrip'; msg = '대기가 취소되었습니다';
   } else {
     const cap = Number(t.cap || 0);
     if (t.status === 'full' || (cap > 0 && t.confirmed.length >= cap)) {
-      t.waitlist.push(me); showToast('대기 신청되었습니다');
+      t.waitlist.push(me); msg = '대기 신청되었습니다';
     } else {
-      t.confirmed.push(me); showToast('신청이 완료되었습니다');
+      t.confirmed.push(me); msg = '신청이 완료되었습니다';
     }
+    action = 'applyTrip';
   }
   saveStore(s); renderAll();
+  try {
+    const json = await apiPost(action, { tripId: id, name: me });
+    applyServerData(json);
+    showToast(msg);
+  } catch (e) {
+    restoreStore(snap);
+    showToast('시트 저장 실패 — 잠시 후 다시 시도해 주세요');
+    console.warn(e);
+  }
 }
 function renderTrips() {
   const s = loadStore();
@@ -709,15 +757,15 @@ function renderMembers() {
           <div class="member-name"><span>${escapeHtml(m.name)}</span><span class="status-badge ${m.status==='활성'?'status-open':'status-pre'}">${escapeHtml(m.status)}</span></div>
           <div class="member-sub">${escapeHtml(m.role)}${m.joinDate ? ' · 가입일 ' + escapeHtml(m.joinDate) : ''}</div>
         </div>
-        <button class="btn-soft" style="padding:6px 10px; font-size:12px;" onclick="deleteMember('${m.id}')">삭제</button>
+        <button class="btn-soft" style="padding:6px 10px; font-size:12px;" onclick="deleteMember('${escapeJs(m.name)}')">삭제</button>
       </div>`).join('')
     : `<div class="empty-state"><strong>등록된 회원이 없습니다</strong></div>`;
 }
-function saveNewTrip(e) {
+async function saveNewTrip(e) {
   e.preventDefault();
   const s = loadStore();
-  s.trips.push({
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2,5),
+  const trip = {
+    id: newId(),
     title: document.getElementById('fTitle').value.trim(),
     date: document.getElementById('fDate').value,
     endDate: document.getElementById('fEndDate').value,
@@ -731,8 +779,20 @@ function saveNewTrip(e) {
     author: document.getElementById('fAuthor').value.trim() || getProfile().name,
     memo: document.getElementById('fMemo').value.trim(),
     confirmed: [], waitlist: [], attended: []
-  });
-  saveStore(s); e.target.reset(); renderAll(); switchTab('trips'); showToast('출조가 등록되었습니다');
+  };
+  const snap = snapshotStore();
+  s.trips.push(trip); saveStore(s); renderAll();
+  try {
+    const json = await apiPost('addTrip', { trip: trip });
+    applyServerData(json);
+    e.target.reset();
+    switchTab('trips');
+    showToast('출조가 등록되었습니다');
+  } catch (err) {
+    restoreStore(snap);
+    showToast('출조 등록 실패 — 시트에 저장되지 않았습니다');
+    console.warn(err);
+  }
 }
 function openTripModal(id) {
   const t = loadStore().trips.find(x => x.id === id); if (!t) return;
@@ -741,44 +801,91 @@ function openTripModal(id) {
   document.getElementById('modalTripBody').innerHTML = `
     <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
     <h4 style="margin:8px 0;">확정 명단 (${conf.length}명)</h4>
-    ${conf.length ? conf.map(n => `<div class="rank-row" style="margin-bottom:6px;"><span>${escapeHtml(n)}</span><button class="btn-soft" style="padding:4px 8px; font-size:12px;" onclick="toggleAttended('${t.id}','${escapeJs(n)}')">${att.includes(n)?'✅ 참석완료':'참석 체크'}</button></div>`).join('') : '<div style="font-size:13px; color:var(--muted);">확정 신청자가 없습니다.</div>'}
+    ${conf.length ? conf.map(n => `<div class="rank-row" style="margin-bottom:6px;"><span>${escapeHtml(n)}</span><button class="btn-soft" style="padding:4px 8px; font-size:12px;" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(n)}')">${att.includes(n)?'✅ 참석완료':'참석 체크'}</button></div>`).join('') : '<div style="font-size:13px; color:var(--muted);">확정 신청자가 없습니다.</div>'}
     <h4 style="margin:12px 0 8px;">대기 명단 (${wait.length}명)</h4>
     ${wait.length ? wait.map((n,i) => `<div class="rank-row" style="margin-bottom:6px;"><span>대기 ${i+1} · ${escapeHtml(n)}</span></div>`).join('') : '<div style="font-size:13px; color:var(--muted);">대기자가 없습니다.</div>'}
-    <button class="btn-danger" style="width:100%; margin-top:16px;" onclick="deleteTrip('${t.id}')">출조 삭제</button>
+    <button class="btn-danger" style="width:100%; margin-top:16px;" onclick="deleteTrip('${escapeJs(t.id)}')">출조 삭제</button>
   `;
   document.getElementById('tripModal').classList.add('open');
 }
-function toggleAttended(id, name) {
+async function toggleAttended(id, name) {
   const s = loadStore(); const t = s.trips.find(x => x.id === id); if (!t) return;
   t.attended = t.attended || [];
-  t.attended = t.attended.includes(name) ? t.attended.filter(n => n !== name) : [...t.attended, name];
+  const willAttend = !t.attended.includes(name);
+  const snap = snapshotStore();
+  t.attended = willAttend ? [...t.attended, name] : t.attended.filter(n => n !== name);
   saveStore(s); openTripModal(id); renderKings();
+  try {
+    const json = await apiPost('updateAttendance', { tripId: id, name: name, attended: willAttend });
+    applyServerData(json);
+    openTripModal(id);
+  } catch (e) {
+    restoreStore(snap);
+    openTripModal(id);
+    showToast('참석 체크 저장 실패 — 시트에 반영되지 않았습니다');
+    console.warn(e);
+  }
 }
-function deleteTrip(id) {
+async function deleteTrip(id) {
+  if (!confirm('이 출조와 참가자 명단을 시트에서도 삭제합니다. 계속할까요?')) return;
+  const snap = snapshotStore();
   const s = loadStore(); s.trips = s.trips.filter(x => x.id !== id); saveStore(s);
-  closeModal('tripModal'); renderAll(); showToast('삭제되었습니다');
+  closeModal('tripModal'); renderAll();
+  try {
+    const json = await apiPost('deleteTrip', { tripId: id });
+    applyServerData(json);
+    showToast('삭제되었습니다');
+  } catch (e) {
+    restoreStore(snap);
+    showToast('출조 삭제 실패 — 시트에서 지워지지 않았습니다');
+    console.warn(e);
+  }
 }
 function openMemberModal() { document.getElementById('memberModal').classList.add('open'); }
-function saveNewMember(e) {
+async function saveNewMember(e) {
   e.preventDefault();
-  const s = loadStore();
-  s.members.push({
-    id: Date.now().toString(36),
+  const member = {
     name: document.getElementById('mName').value.trim(),
     role: document.getElementById('mRole').value,
     status: document.getElementById('mStatus').value,
     joinDate: document.getElementById('mJoinDate').value
-  });
-  saveStore(s); e.target.reset(); closeModal('memberModal'); renderMembers(); showToast('회원이 추가되었습니다');
+  };
+  if (!member.name) return;
+  const snap = snapshotStore();
+  const s = loadStore();
+  s.members.push(Object.assign({ id: 'm_' + member.name }, member));
+  saveStore(s); renderMembers();
+  try {
+    const json = await apiPost('upsertMember', { member: member });
+    applyServerData(json);
+    e.target.reset();
+    closeModal('memberModal');
+    showToast('회원이 추가되었습니다');
+  } catch (err) {
+    restoreStore(snap);
+    showToast('회원 추가 실패 — 시트에 저장되지 않았습니다');
+    console.warn(err);
+  }
 }
-function deleteMember(id) {
-  const s = loadStore(); s.members = s.members.filter(x => x.id !== id); saveStore(s);
-  renderMembers(); showToast('회원이 삭제되었습니다');
+async function deleteMember(name) {
+  if (!confirm(name + ' 님을 전체 회원 명부에서 삭제할까요?')) return;
+  const snap = snapshotStore();
+  const s = loadStore(); s.members = s.members.filter(x => x.name !== name); saveStore(s);
+  renderMembers();
+  try {
+    const json = await apiPost('deleteMember', { name: name });
+    applyServerData(json);
+    showToast('회원이 삭제되었습니다');
+  } catch (e) {
+    restoreStore(snap);
+    showToast('회원 삭제 실패 — 시트에서 지워지지 않았습니다');
+    console.warn(e);
+  }
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function renderAll() { renderHeaderAndStats(); renderKings(); renderTrips(); renderMyTrips(); renderRules(); renderMembers(); }
 renderAll();
-// 첫 접속(로컬 저장 데이터 없음)이면 기본 연동 주소로 시트 데이터를 자동으로 불러온다
+// 첫 접속(로컬 저장 데이터 없음)이거나 저장된 데이터가 비어 있으면 시트에서 불러온다
 if (!localStorage.getItem(STORE_KEY)) {
   syncFromSheet();
 }
