@@ -580,6 +580,7 @@ function escapeJs(s) {
   var bs = String.fromCharCode(92);
   return String(s || '').split(bs).join(bs + bs).split("'").join(bs + "'");
 }
+function newId() {
   return 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 function renderHeaderAndStats() {
