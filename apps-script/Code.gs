@@ -494,7 +494,7 @@ function str(v) {
 
 function num(v) {
   if (v === null || v === undefined || v === '') return 0;
-  var n = Number(String(v).replace(/[^0-9.\-]/g, ''));
+  var n = Number(String(v).replace(/[^0-9.-]/g, ''));
   return isNaN(n) ? 0 : n;
 }
 
@@ -509,7 +509,7 @@ function toDateStr(v) {
   if (v === null || v === undefined || v === '') return '';
   if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
   var s = String(v).trim();
-  var m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  var m = s.match(/^([0-9]{4})[-./]([0-9]{1,2})[-./]([0-9]{1,2})/);
   if (m) {
     return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
   }
@@ -545,7 +545,7 @@ function isChecked(v) {
 function normalizeRole(v) {
   var s = str(v);
   if (!s) return '일반회원';
-  s = s.replace(/\s+/g, '');
+  s = s.replace(/ /g, '');
   if (s === '일반회원') return '일반회원';
   return s;
 }
