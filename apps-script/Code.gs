@@ -1,47 +1,560 @@
-// 헛챔질러 통합 출조 일정표 (Google Sheets <-> GitHub Pages) 연동용 Apps Script
-// 시트 ID: 1cO4Si_g42tIHqTEuzKM4om4AUdfNvqGC9SMyLzl0jl4
-// 사용법: 스프레드시트 메뉴 [확장 프로그램] -> [Apps Script]에 붙여넣고
-// [배포] -> [새 배포] -> 유형: 웹 앱(액세스 권한: 모든 사용자)으로 배포한 URL을
-// 웹사이트 [계정] 탭의 '구글 시트 Apps Script 웹앱 URL'에 입력합니다.
+/**
+ * 헛챔질러 통합 출조 일정표 — Google Sheets ↔ GitHub Pages 양방향 연동
+ * 시트: 1cO4Si_g42tIHqTEuzKM4om4AUdfNvqGC9SMyLzl0jl4
+ *
+ * GET  ?action=getAll  -> { ok, trips, members, updatedAt }
+ * POST (Content-Type: text/plain, 본문 JSON)
+ *   { action:'addTrip',          trip:{ id?, title, date, endDate, tide7, tide8, kind, port, boat, cost, cap, status, author, memo } }
+ *   { action:'applyTrip',        tripId, name }
+ *   { action:'cancelTrip',       tripId, name }
+ *   { action:'updateAttendance', tripId, name, attended }
+ *   { action:'deleteTrip',       tripId }
+ *   { action:'upsertMember',     member:{ name, role, status, joinDate, memo }, createOnly?:true }
+ *   { action:'deleteMember',     name }
+ * 모든 응답은 최신 데이터 { ok:true, trips, members } 를 함께 돌려줍니다.
+ */
 
 const SPREADSHEET_ID = '1cO4Si_g42tIHqTEuzKM4om4AUdfNvqGC9SMyLzl0jl4';
+const TZ = 'Asia/Seoul';
+
+const SHEET_TRIPS = '통합 일정표';
+const SHEET_PARTS = '참가자 명단';
+const SHEET_MEMBERS = '전체 회원 명부';
+
+const TRIP_HEADERS = ['출조ID', '출조일', '종료일(연박시)', '7물때식', '8물때식', '구분', '출조명', '상태', '등록자', '출항지', '선사·장소', '선비(원)', '정원', '확정', '대기', '잔여', '비고', '카카오맵 링크'];
+const PART_HEADERS = ['출조ID', '출조일', '출조명', '닉네임', '구분(확정/대기)', '입금상태', '참석여부', '신청일시', '비고'];
+const MEMBER_HEADERS = ['닉네임', '역할', '상태', '가입일', '비고'];
+
+// 열 위치(0부터)
+const C_TRIP = { id: 0, date: 1, endDate: 2, tide7: 3, tide8: 4, kind: 5, title: 6, status: 7, author: 8, port: 9, boat: 10, cost: 11, cap: 12, confCount: 13, waitCount: 14, remain: 15, memo: 16, map: 17 };
+const C_PART = { tripId: 0, date: 1, title: 2, name: 3, type: 4, paid: 5, attended: 6, appliedAt: 7, memo: 8 };
+const C_MEM = { name: 0, role: 1, status: 2, joinDate: 3, memo: 4 };
+
+/* ------------------------------------------------------------------ */
+/* 진입점                                                              */
+/* ------------------------------------------------------------------ */
 
 function doGet(e) {
-  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const tripSheet = ss.getSheetByName('통합 일정표');
-  const memberSheet = ss.getSheetByName('전체 회원 명부');
+  try {
+    var payload = withLock(function () { return readAll(); });
+    return jsonOut(payload);
+  } catch (err) {
+    return jsonOut({ ok: false, error: errText(err) });
+  }
+}
 
-  const tripRows = tripSheet ? tripSheet.getDataRange().getValues().slice(1) : [];
-  const memberRows = memberSheet ? memberSheet.getDataRange().getValues().slice(1) : [];
+function doPost(e) {
+  try {
+    var body = {};
+    if (e && e.postData && e.postData.contents) {
+      body = JSON.parse(e.postData.contents);
+    }
+    var payload = withLock(function () { return handleAction(body); });
+    return jsonOut(payload);
+  } catch (err) {
+    return jsonOut({ ok: false, error: errText(err) });
+  }
+}
 
-  const trips = tripRows.filter(r => r[6]).map(r => ({
-    id: String(r[0] || ''),
-    date: String(r[1] || ''),
-    endDate: String(r[2] || ''),
-    tide7: String(r[3] || ''),
-    tide8: String(r[4] || ''),
-    title: String(r[6] || ''),
-    status: r[7] === '마감' ? 'full' : (r[7] === '모집전' ? 'pre' : 'open'),
-    author: String(r[8] || ''),
-    port: String(r[9] || ''),
-    boat: String(r[10] || ''),
-    cost: r[11] || '',
-    cap: Number(r[12] || 0),
-    memo: String(r[16] || ''),
-    confirmed: [],
-    waitlist: [],
-    attended: []
-  }));
-
-  const members = memberRows.filter(r => r[0]).map((r, i) => ({
-    id: 'm_' + i,
-    name: String(r[0] || ''),
-    role: String(r[1] || '일반회원'),
-    status: String(r[2] || '활성'),
-    joinDate: String(r[3] || '')
-  }));
-
+function jsonOut(obj) {
   return ContentService
-    .createTextOutput(JSON.stringify({ ok: true, trips, members }))
+    .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function errText(err) {
+  return String((err && err.message) || err || 'unknown error');
+}
+
+function withLock(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    return fn();
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 요청 처리                                                           */
+/* ------------------------------------------------------------------ */
+
+function handleAction(body) {
+  var action = String(body.action || 'getAll');
+  var ctx = openContext();
+
+  if (action === 'addTrip') {
+    addTrip(ctx, body.trip || body);
+  } else if (action === 'applyTrip') {
+    applyTrip(ctx, body.tripId, body.name);
+  } else if (action === 'cancelTrip') {
+    cancelTrip(ctx, body.tripId, body.name);
+  } else if (action === 'updateAttendance') {
+    updateAttendance(ctx, body.tripId, body.name, body.attended !== false);
+  } else if (action === 'deleteTrip') {
+    deleteTrip(ctx, body.tripId);
+  } else if (action === 'upsertMember') {
+    upsertMember(ctx, body.member || body, !!body.createOnly);
+  } else if (action === 'deleteMember') {
+    deleteMember(ctx, body.name || (body.member && body.member.name));
+  } else if (action !== 'getAll') {
+    throw new Error('알 수 없는 action: ' + action);
+  }
+
+  var out = readAll();
+  out.action = action;
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* 시트 열기 / 헤더 보장                                               */
+/* ------------------------------------------------------------------ */
+
+function openContext() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  return {
+    ss: ss,
+    trips: getOrCreateSheet(ss, SHEET_TRIPS, TRIP_HEADERS),
+    parts: getOrCreateSheet(ss, SHEET_PARTS, PART_HEADERS),
+    members: getOrCreateSheet(ss, SHEET_MEMBERS, MEMBER_HEADERS)
+  };
+}
+
+function getOrCreateSheet(ss, name, headers) {
+  var sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/* ------------------------------------------------------------------ */
+/* 읽기                                                                */
+/* ------------------------------------------------------------------ */
+
+function readAll() {
+  var ctx = openContext();
+
+  var tripRows = readRows(ctx.trips);
+  ensureTripIds(ctx.trips, tripRows);
+
+  var partRows = readRows(ctx.parts);
+  var memberRows = readRows(ctx.members);
+
+  // 참가자 명단 -> tripId 별 확정/대기/참석
+  var byTrip = {};
+  partRows.forEach(function (p) {
+    var tripId = str(p[C_PART.tripId]);
+    if (!tripId) return;
+    if (!byTrip[tripId]) byTrip[tripId] = { conf: [], wait: [], att: [] };
+    var name = str(p[C_PART.name]);
+    if (!name) return;
+    var bucket = byTrip[tripId];
+    if (str(p[C_PART.type]).indexOf('대기') >= 0) {
+      if (bucket.wait.indexOf(name) < 0) bucket.wait.push(name);
+    } else {
+      if (bucket.conf.indexOf(name) < 0) bucket.conf.push(name);
+    }
+    if (isChecked(p[C_PART.attended]) && bucket.att.indexOf(name) < 0) {
+      bucket.att.push(name);
+    }
+  });
+
+  var trips = [];
+  var countFixes = [];
+  tripRows.forEach(function (row) {
+    var title = str(row.values[C_TRIP.title]);
+    var id = str(row.values[C_TRIP.id]);
+    if (!title && !id) return;
+    if (!title) return;
+
+    var bucket = byTrip[id] || { conf: [], wait: [], att: [] };
+    var cap = num(row.values[C_TRIP.cap]);
+    var remain = cap > 0 ? Math.max(0, cap - bucket.conf.length) : '';
+
+    trips.push({
+      id: id,
+      date: toDateStr(row.values[C_TRIP.date]),
+      endDate: toDateStr(row.values[C_TRIP.endDate]),
+      tide7: str(row.values[C_TRIP.tide7]),
+      tide8: str(row.values[C_TRIP.tide8]),
+      kind: str(row.values[C_TRIP.kind]) || '출조',
+      title: title,
+      status: statusCode(row.values[C_TRIP.status]),
+      statusRaw: str(row.values[C_TRIP.status]) || '모집중',
+      author: str(row.values[C_TRIP.author]),
+      port: str(row.values[C_TRIP.port]),
+      boat: str(row.values[C_TRIP.boat]),
+      cost: costValue(row.values[C_TRIP.cost]),
+      cap: cap,
+      memo: str(row.values[C_TRIP.memo]),
+      mapUrl: str(row.values[C_TRIP.map]),
+      confirmed: bucket.conf,
+      waitlist: bucket.wait,
+      attended: bucket.att
+    });
+
+    // 일정표의 확정/대기/잔여 집계가 명단과 어긋나면 맞춰 준다
+    var currentRemain = row.values[C_TRIP.remain];
+    var currentRemainStr = (currentRemain === '' || currentRemain === null || currentRemain === undefined)
+      ? '' : String(num(currentRemain));
+    var newRemainStr = remain === '' ? '' : String(remain);
+    if (num(row.values[C_TRIP.confCount]) !== bucket.conf.length ||
+      num(row.values[C_TRIP.waitCount]) !== bucket.wait.length ||
+      currentRemainStr !== newRemainStr) {
+      countFixes.push([row.row, bucket.conf.length, bucket.wait.length, remain]);
+    }
+  });
+
+  countFixes.forEach(function (fix) {
+    ctx.trips.getRange(fix[0], C_TRIP.confCount + 1, 1, 3).setValues([[fix[1], fix[2], fix[3]]]);
+  });
+
+  var members = memberRows.filter(function (r) {
+    return !!str(r[C_MEM.name]);
+  }).map(function (r) {
+    var name = str(r[C_MEM.name]);
+    return {
+      id: 'm_' + name,
+      name: name,
+      role: str(r[C_MEM.role]) || '일반회원',
+      status: str(r[C_MEM.status]) || '활성',
+      joinDate: toDateStr(r[C_MEM.joinDate]),
+      memo: str(r[C_MEM.memo])
+    };
+  });
+
+  return {
+    ok: true,
+    trips: trips,
+    members: members,
+    updatedAt: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss')
+  };
+}
+
+function readRows(sheet) {
+  var last = sheet.getLastRow();
+  if (last < 2) return [];
+  var values = sheet.getRange(2, 1, last - 1, sheet.getLastColumn() || 1).getValues();
+  var out = [];
+  for (var i = 0; i < values.length; i++) {
+    out.push({ row: i + 2, values: values[i] });
+  }
+  return out;
+}
+
+// 출조ID가 비어 있는 기존 행에는 영구 ID를 채워 넣는다(한 번만 쓰면 이후 고정).
+function ensureTripIds(sheet, tripRows) {
+  var need = [];
+  tripRows.forEach(function (r, i) {
+    if (!str(r.values[C_TRIP.title])) return;
+    if (str(r.values[C_TRIP.id])) return;
+    var datePart = toDateStr(r.values[C_TRIP.date]).replace(/[^0-9]/g, '') || 'nodate';
+    var candidate = 't_' + datePart + '_' + (r.row);
+    need.push([r.row, candidate]);
+  });
+  if (!need.length) return;
+  need.forEach(function (pair) {
+    sheet.getRange(pair[0], C_TRIP.id + 1).setValue(pair[1]);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* 쓰기 동작                                                           */
+/* ------------------------------------------------------------------ */
+
+function addTrip(ctx, trip) {
+  var title = str(trip.title);
+  if (!title) throw new Error('출조명이 필요합니다');
+  var dateStr = toDateStr(trip.date);
+  if (!dateStr) throw new Error('출조일이 필요합니다');
+
+  var id = str(trip.id) || newId();
+  var existingRow = findTripRow(ctx.trips, id);
+  var values = [
+    id,
+    dateStr,
+    toDateStr(trip.endDate),
+    str(trip.tide7),
+    str(trip.tide8),
+    str(trip.kind) || '출조',
+    title,
+    statusLabel(trip.status) || '모집중',
+    str(trip.author),
+    str(trip.port),
+    str(trip.boat),
+    costValue(trip.cost),
+    num(trip.cap) || '',
+    0,
+    0,
+    '',
+    str(trip.memo),
+    mapUrlOf(trip)
+  ];
+
+  if (existingRow > 0) {
+    ctx.trips.getRange(existingRow, 1, 1, values.length).setValues([values]);
+    refreshTripCounts(ctx, existingRow);
+    return;
+  }
+
+  var insertAt = findInsertRow(ctx.trips, dateStr);
+  ctx.trips.insertRowBefore(insertAt);
+  ctx.trips.getRange(insertAt, 1, 1, values.length).setValues([values]);
+  refreshTripCounts(ctx, insertAt);
+}
+
+function applyTrip(ctx, tripId, name) {
+  tripId = str(tripId);
+  name = str(name);
+  if (!tripId || !name) throw new Error('출조ID와 닉네임이 필요합니다');
+
+  var tripRow = findTripRow(ctx.trips, tripId);
+  if (tripRow < 0) throw new Error('출조를 찾을 수 없습니다: ' + tripId);
+
+  if (findParticipantRows(ctx.parts, tripId, name).length) return; // 이미 신청됨
+
+  var trip = readTripRow(ctx.trips, tripRow);
+  var confCount = countParticipants(ctx.parts, tripId, 'conf');
+  var isFull = trip.status === '마감' || (trip.cap > 0 && confCount >= trip.cap);
+  var type = isFull ? '대기' : '확정';
+
+  ctx.parts.appendRow([
+    tripId,
+    trip.date,
+    trip.title,
+    name,
+    type,
+    '',
+    '',
+    nowStamp(),
+    ''
+  ]);
+  refreshTripCounts(ctx, tripRow);
+}
+
+function cancelTrip(ctx, tripId, name) {
+  tripId = str(tripId);
+  name = str(name);
+  if (!tripId || !name) throw new Error('출조ID와 닉네임이 필요합니다');
+  var rows = findParticipantRows(ctx.parts, tripId, name);
+  for (var i = rows.length - 1; i >= 0; i--) {
+    ctx.parts.deleteRow(rows[i]);
+  }
+  var tripRow = findTripRow(ctx.trips, tripId);
+  if (tripRow > 0) refreshTripCounts(ctx, tripRow);
+}
+
+function updateAttendance(ctx, tripId, name, attended) {
+  tripId = str(tripId);
+  name = str(name);
+  if (!tripId || !name) throw new Error('출조ID와 닉네임이 필요합니다');
+  var rows = findParticipantRows(ctx.parts, tripId, name);
+  if (!rows.length) throw new Error('명단에 없는 참가자입니다: ' + name);
+  rows.forEach(function (row) {
+    ctx.parts.getRange(row, C_PART.attended + 1).setValue(attended ? 'O' : '');
+  });
+}
+
+function deleteTrip(ctx, tripId) {
+  tripId = str(tripId);
+  if (!tripId) throw new Error('출조ID가 필요합니다');
+  var partRows = [];
+  readRows(ctx.parts).forEach(function (r) {
+    if (str(r.values[C_PART.tripId]) === tripId) partRows.push(r.row);
+  });
+  for (var i = partRows.length - 1; i >= 0; i--) {
+    ctx.parts.deleteRow(partRows[i]);
+  }
+  var tripRow = findTripRow(ctx.trips, tripId);
+  if (tripRow > 0) ctx.trips.deleteRow(tripRow);
+}
+
+function upsertMember(ctx, member, createOnly) {
+  var name = str(member.name);
+  if (!name) throw new Error('닉네임이 필요합니다');
+  var row = findMemberRow(ctx.members, name);
+  if (row > 0) {
+    if (createOnly) return;
+    var current = ctx.members.getRange(row, 1, 1, MEMBER_HEADERS.length).getValues()[0];
+    ctx.members.getRange(row, 1, 1, MEMBER_HEADERS.length).setValues([[
+      name,
+      str(member.role) || str(current[C_MEM.role]) || '일반회원',
+      str(member.status) || str(current[C_MEM.status]) || '활성',
+      member.joinDate !== undefined && member.joinDate !== '' ? toDateStr(member.joinDate) : str(current[C_MEM.joinDate]),
+      member.memo !== undefined ? str(member.memo) : str(current[C_MEM.memo])
+    ]]);
+    return;
+  }
+  ctx.members.appendRow([
+    name,
+    normalizeRole(member.role),
+    str(member.status) || '활성',
+    member.joinDate ? toDateStr(member.joinDate) : toDateStr(new Date()),
+    str(member.memo)
+  ]);
+}
+
+function deleteMember(ctx, name) {
+  name = str(name);
+  if (!name) throw new Error('닉네임이 필요합니다');
+  var row = findMemberRow(ctx.members, name);
+  if (row > 0) ctx.members.deleteRow(row);
+}
+
+/* ------------------------------------------------------------------ */
+/* 조회 도우미                                                         */
+/* ------------------------------------------------------------------ */
+
+function findTripRow(sheet, tripId) {
+  var last = sheet.getLastRow();
+  if (last < 2) return -1;
+  var ids = sheet.getRange(2, C_TRIP.id + 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (str(ids[i][0]) === tripId) return i + 2;
+  }
+  return -1;
+}
+
+function readTripRow(sheet, row) {
+  var v = sheet.getRange(row, 1, 1, TRIP_HEADERS.length).getValues()[0];
+  return {
+    id: str(v[C_TRIP.id]),
+    date: toDateStr(v[C_TRIP.date]),
+    title: str(v[C_TRIP.title]),
+    status: str(v[C_TRIP.status]),
+    cap: num(v[C_TRIP.cap])
+  };
+}
+
+function findInsertRow(sheet, dateStr) {
+  var last = sheet.getLastRow();
+  if (last < 2) return 2;
+  var dates = sheet.getRange(2, C_TRIP.date + 1, last - 1, 1).getValues();
+  for (var i = 0; i < dates.length; i++) {
+    var d = toDateStr(dates[i][0]);
+    if (!str(sheet.getRange(i + 2, C_TRIP.title + 1).getValue())) return i + 2; // 빈 행 재사용
+    if (d && d > dateStr) return i + 2;
+  }
+  return last + 1;
+}
+
+function findParticipantRows(sheet, tripId, name) {
+  var rows = [];
+  readRows(sheet).forEach(function (r) {
+    if (str(r.values[C_PART.tripId]) === tripId && str(r.values[C_PART.name]) === name) {
+      rows.push(r.row);
+    }
+  });
+  return rows;
+}
+
+function countParticipants(sheet, tripId, type) {
+  var n = 0;
+  readRows(sheet).forEach(function (r) {
+    if (str(r.values[C_PART.tripId]) !== tripId) return;
+    var isWait = str(r.values[C_PART.type]).indexOf('대기') >= 0;
+    if (type === 'wait' ? isWait : !isWait) n++;
+  });
+  return n;
+}
+
+function findMemberRow(sheet, name) {
+  var last = sheet.getLastRow();
+  if (last < 2) return -1;
+  var names = sheet.getRange(2, C_MEM.name + 1, last - 1, 1).getValues();
+  for (var i = 0; i < names.length; i++) {
+    if (str(names[i][0]) === name) return i + 2;
+  }
+  return -1;
+}
+
+function refreshTripCounts(ctx, tripRow) {
+  var trip = readTripRow(ctx.trips, tripRow);
+  var conf = countParticipants(ctx.parts, trip.id, 'conf');
+  var wait = countParticipants(ctx.parts, trip.id, 'wait');
+  var remain = trip.cap > 0 ? Math.max(0, trip.cap - conf) : '';
+  ctx.trips.getRange(tripRow, C_TRIP.confCount + 1, 1, 3).setValues([[conf, wait, remain]]);
+}
+
+/* ------------------------------------------------------------------ */
+/* 값 변환                                                             */
+/* ------------------------------------------------------------------ */
+
+function str(v) {
+  if (v === null || v === undefined) return '';
+  if (v instanceof Date) return toDateStr(v);
+  return String(v).trim();
+}
+
+function num(v) {
+  if (v === null || v === undefined || v === '') return 0;
+  var n = Number(String(v).replace(/[^0-9.\-]/g, ''));
+  return isNaN(n) ? 0 : n;
+}
+
+function costValue(v) {
+  if (v === null || v === undefined || v === '') return '';
+  var n = num(v);
+  if (n > 0) return n;
+  return str(v);
+}
+
+function toDateStr(v) {
+  if (v === null || v === undefined || v === '') return '';
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  var s = String(v).trim();
+  var m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  if (m) {
+    return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  }
+  return s;
+}
+
+function nowStamp() {
+  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+}
+
+function statusCode(v) {
+  var s = str(v);
+  if (s === '모집전') return 'pre';
+  if (s === '마감') return 'full';
+  return 'open';
+}
+
+function statusLabel(v) {
+  var s = str(v);
+  if (s === 'pre' || s === '모집전') return '모집전';
+  if (s === 'full' || s === '마감') return '마감';
+  if (s === 'open' || s === '모집중') return '모집중';
+  return s;
+}
+
+function isChecked(v) {
+  if (v === true) return true;
+  if (v === false || v === null || v === undefined) return false;
+  var s = String(v).trim().toUpperCase();
+  return ['O', 'Y', 'YES', 'TRUE', '1', '✅', '참석', '참석완료', '예'].indexOf(s) >= 0;
+}
+
+function normalizeRole(v) {
+  var s = str(v);
+  if (!s) return '일반회원';
+  s = s.replace(/\s+/g, '');
+  if (s === '일반회원') return '일반회원';
+  return s;
+}
+
+function mapUrlOf(trip) {
+  var q = str(trip.port) || str(trip.boat) || str(trip.title) || '낚시';
+  return 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
+}
+
+function newId() {
+  return 't_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmmss') + '_' + Math.floor(Math.random() * 9000 + 1000);
 }
