@@ -294,14 +294,13 @@
     position: relative; border-radius: 16px; overflow: hidden;
     background: #fff; border: 1px solid var(--border); margin-bottom: 14px;
   }
-  .hat-figure img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 46%; }
+  .hat-figure img { width: 100%; height: auto; display: block; }
   .hat-caption {
-    position: absolute; left: 0; right: 0; bottom: 0;
-    padding: 18px 14px 10px;
-    background: linear-gradient(transparent, rgba(6, 24, 31, 0.88));
-    color: #fff; font-size: 12px; line-height: 1.5;
+    padding: 10px 13px 11px;
+    background: var(--card-soft); border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; line-height: 1.55;
   }
-  .hat-caption strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .hat-caption strong { display: block; font-size: 13.5px; color: var(--text); margin-bottom: 3px; }
   .price-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .price-table th {
     text-align: left; font-size: 11.5px; font-weight: 800; color: var(--muted);
@@ -505,13 +504,13 @@
 
     <div class="goods-block">
       <div class="goods-sub">가격 한눈에 보기</div>
-      <div class="hat-figure">
+      <figure class="hat-figure" style="margin:0 0 14px;">
         <img src="assets/hat-design.jpg" alt="하드 볼캡 블랙 시안 — 정면 헛챔질러 자수, 측면 No Bite No Life">
-        <div class="hat-caption">
+        <figcaption class="hat-caption">
           <strong>하드 볼캡 · 블랙</strong>
           정면 ‘헛챔질러’ 볼륨 3D 자수 · 측면 ‘No Bite No Life’ 자수 · S / M (후면 스트랩으로 조절)
-        </div>
-      </div>
+        </figcaption>
+      </figure>
 
       <table class="price-table">
         <thead>
