@@ -451,10 +451,22 @@ function loadStore() {
 function saveStore(data) {
   localStorage.setItem(STORE_KEY, JSON.stringify(data));
 }
+function readCookie(k) {
+  const m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+function writeCookie(k, v) {
+  try { document.cookie = k + '=' + encodeURIComponent(v) + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
+}
 function getProfile() {
+  const name = localStorage.getItem('hc_user_name') || readCookie('hc_user_name') || '게스트';
+  const role = localStorage.getItem('hc_user_role') || readCookie('hc_user_role') || '일반 회원';
+  if (name !== '게스트' && !localStorage.getItem('hc_user_name')) {
+    try { localStorage.setItem('hc_user_name', name); localStorage.setItem('hc_user_role', role); } catch (e) {}
+  }
   return {
-    name: localStorage.getItem('hc_user_name') || '게스트',
-    role: localStorage.getItem('hc_user_role') || '일반 회원',
+    name: name,
+    role: role,
     apiUrl: getApiUrl()
   };
 }
@@ -525,6 +537,8 @@ async function saveAccount() {
   const apiUrl = document.getElementById('accApiUrl').value.trim();
   localStorage.setItem('hc_user_name', name);
   localStorage.setItem('hc_user_role', role);
+  writeCookie('hc_user_name', name);
+  writeCookie('hc_user_role', role);
   if (apiUrl) {
     localStorage.setItem('hc_api_url', apiUrl);
   } else {
@@ -1005,10 +1019,8 @@ async function deleteMember(name) {
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function renderAll() { renderHeaderAndStats(); renderKings(); renderTrips(); renderMyTrips(); renderRules(); renderMembers(); }
 renderAll();
-// 첫 접속(로컬 저장 데이터 없음)이거나 저장된 데이터가 비어 있으면 시트에서 불러온다
-if (!localStorage.getItem(STORE_KEY)) {
-  syncFromSheet();
-}
+// 첫 접속이면 즉시 불러오고, 이미 캐시가 있어도 백그라운드에서 최신 시트 데이터로 갱신한다
+syncFromSheet();
 </script>
 </body>
 </html>
