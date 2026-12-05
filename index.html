@@ -285,6 +285,70 @@
   }
   .toast.show { opacity: 1; }
   .hidden { display: none !important; }
+
+  /* 팀복·굿즈 */
+  .goods-block { margin-top: 16px; }
+  .goods-block:first-of-type { margin-top: 0; }
+  .goods-sub { font-size: 13.5px; font-weight: 800; color: var(--navy); margin: 0 0 8px; }
+  .hat-figure {
+    position: relative; border-radius: 16px; overflow: hidden;
+    background: #fff; border: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .hat-figure img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 46%; }
+  .hat-caption {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 18px 14px 10px;
+    background: linear-gradient(transparent, rgba(6, 24, 31, 0.88));
+    color: #fff; font-size: 12px; line-height: 1.5;
+  }
+  .hat-caption strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .price-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .price-table th {
+    text-align: left; font-size: 11.5px; font-weight: 800; color: var(--muted);
+    padding: 4px 6px 7px; border-bottom: 1px solid var(--border);
+  }
+  .price-table th.right { text-align: right; }
+  .price-table td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
+  .price-table td.right { text-align: right; font-weight: 800; white-space: nowrap; }
+  .price-table td b { font-weight: 800; }
+  .price-table tr:last-child td { border-bottom: none; }
+  .price-note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    background: var(--card-soft); border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 10px; font-size: 12.5px; font-weight: 700; color: var(--text);
+  }
+  .chip span { color: var(--muted); font-weight: 700; margin-left: 4px; }
+  .goods-calc {
+    background: linear-gradient(135deg, var(--navy-deep), var(--navy)); color: #fff;
+    border-radius: 16px; padding: 14px 16px; margin-top: 16px;
+  }
+  .goods-calc-lines { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: rgba(255,255,255,0.8); }
+  .goods-calc-lines div { display: flex; justify-content: space-between; gap: 10px; }
+  .goods-calc-total {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.18);
+    font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.85);
+  }
+  .goods-calc-total strong { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+  .goods-item {
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+    background: #fff;
+  }
+  .goods-item.my { border-color: var(--teal); background: #f3fbfd; }
+  .goods-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .goods-item-title { font-size: 15px; font-weight: 800; }
+  .goods-item-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .goods-item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .goods-item-price { font-size: 17px; font-weight: 800; }
+  .pay-badge { font-size: 11.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+  .pay-done { background: #dcfce7; color: #166534; }
+  .pay-wait { background: #fee2e2; color: #b42318; }
+  .goods-item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .goods-summary { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .goods-stat { background: var(--card-soft); border-radius: 12px; padding: 9px 12px; font-size: 12px; color: var(--muted); }
+  .goods-stat b { display: block; font-size: 16px; color: var(--text); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -344,6 +408,7 @@
     <button class="nav-tab active" data-tab="trips" onclick="switchTab('trips')">출조 일정</button>
     <button class="nav-tab" data-tab="register" onclick="switchTab('register')">출조 등록</button>
     <button class="nav-tab" data-tab="my" onclick="switchTab('my')">내 신청</button>
+    <button class="nav-tab" data-tab="goods" onclick="switchTab('goods')">👕 팀복·굿즈</button>
     <button class="nav-tab" data-tab="kings" onclick="switchTab('kings')">🏆 출조왕</button>
     <button class="nav-tab" data-tab="rules" onclick="switchTab('rules')">📜 회칙</button>
     <button class="nav-tab" data-tab="account" onclick="switchTab('account')">계정</button>
@@ -433,6 +498,120 @@
   <section id="tab-my" class="card hidden">
     <h2 class="section-title">내 신청</h2>
     <div id="myTripList" class="trip-list"></div>
+  </section>
+
+  <section id="tab-goods" class="card hidden">
+    <h2 class="section-title">👕 팀복·굿즈</h2>
+
+    <div class="goods-block">
+      <div class="goods-sub">가격 한눈에 보기</div>
+      <div class="hat-figure">
+        <img src="assets/hat-design.jpg" alt="하드 볼캡 블랙 시안 — 정면 헛챔질러 자수, 측면 No Bite No Life">
+        <div class="hat-caption">
+          <strong>하드 볼캡 · 블랙</strong>
+          정면 ‘헛챔질러’ 볼륨 3D 자수 · 측면 ‘No Bite No Life’ 자수 · S / M (후면 스트랩으로 조절)
+        </div>
+      </div>
+
+      <table class="price-table">
+        <thead>
+          <tr><th>품목</th><th>사이즈</th><th class="right">1벌</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><b>긴팔티</b></td><td>90 ~ 130</td><td class="right">45,000원</td></tr>
+          <tr><td><b>반팔티</b></td><td>90 ~ 130</td><td class="right">42,000원</td></tr>
+          <tr><td><b>하드 볼캡</b> (블랙)</td><td>S · M</td><td class="right">24,640원</td></tr>
+        </tbody>
+      </table>
+      <div class="price-note">모두 VAT 포함 금액입니다.</div>
+
+      <div class="goods-sub" style="margin-top:16px;">사이즈 추가금 <span style="font-weight:600;color:var(--muted);font-size:12px;">· 1벌당</span></div>
+      <div class="chip-row">
+        <div class="chip">90~110<span>0원</span></div>
+        <div class="chip">115<span>+8,000원</span></div>
+        <div class="chip">120·125<span>+13,000원</span></div>
+        <div class="chip">130<span>+16,000원</span></div>
+      </div>
+
+      <div class="goods-sub" style="margin-top:16px;">개인 이니셜 <span style="font-weight:600;color:var(--muted);font-size:12px;">· 1벌당</span></div>
+      <div class="chip-row">
+        <div class="chip">없음<span>0원</span></div>
+        <div class="chip">1개 (가슴 또는 등)<span>+5,000원</span></div>
+        <div class="chip">2개 (가슴+등)<span>+10,000원</span></div>
+      </div>
+
+      <div class="goods-sub" style="margin-top:16px;">수령 방법</div>
+      <div class="chip-row">
+        <div class="chip">현장수령<span>0원</span></div>
+        <div class="chip">개별배송 (티)<span>+3,500원</span></div>
+        <div class="chip">개별배송 (모자)<span>+3,300원</span></div>
+      </div>
+      <div class="price-note">개별배송비는 배송지 1곳당 한 번 붙습니다. 단체티는 세금계산서 또는 현금영수증을 반드시 발행합니다.</div>
+    </div>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;">
+
+    <form id="goodsForm" onsubmit="submitGoodsOrder(event)">
+      <div class="goods-sub">팀복·모자 신청하기</div>
+
+      <label class="field-label" for="gName" style="margin-top:6px;">이름</label>
+      <input id="gName" type="text" list="nameOptions" placeholder="예: 이정연 82 평택" required>
+
+      <label class="field-label" for="gPhone">연락처</label>
+      <input id="gPhone" type="tel" inputmode="tel" placeholder="010-0000-0000">
+
+      <label class="field-label" for="gItem">품목</label>
+      <select id="gItem" onchange="onGoodsItemChange()">
+        <option value="긴팔티">긴팔티 · 45,000원</option>
+        <option value="반팔티">반팔티 · 42,000원</option>
+        <option value="하드볼캡(블랙)">하드 볼캡 (블랙) · 24,640원</option>
+      </select>
+
+      <div class="form-grid-2">
+        <div>
+          <label class="field-label" for="gSize">사이즈</label>
+          <select id="gSize" onchange="updateGoodsPreview()"></select>
+        </div>
+        <div>
+          <label class="field-label" for="gQty">수량</label>
+          <input id="gQty" type="number" min="1" max="50" step="1" value="1" onchange="updateGoodsPreview()" oninput="updateGoodsPreview()">
+        </div>
+      </div>
+
+      <div id="gInitialField">
+        <label class="field-label" for="gInitial">개인 이니셜 <span style="font-weight:600; color:var(--muted); font-size:12px;">· 1벌당</span></label>
+        <select id="gInitial" onchange="updateGoodsPreview()">
+          <option value="없음">없음 · 0원</option>
+          <option value="1개">1개 (가슴 또는 등) · +5,000원</option>
+          <option value="2개">2개 (가슴+등) · +10,000원</option>
+        </select>
+      </div>
+
+      <label class="field-label" for="gDelivery">수령 방법</label>
+      <select id="gDelivery" onchange="onGoodsDeliveryChange()">
+        <option value="현장수령">현장수령 · 0원</option>
+        <option value="개별배송">개별배송 · 티 3,500원 / 모자 3,300원</option>
+      </select>
+
+      <div id="gAddressField" class="hidden">
+        <label class="field-label" for="gAddress">배송주소</label>
+        <input id="gAddress" type="text" placeholder="받으실 분 주소 (건물·동·호수까지)">
+      </div>
+
+      <label class="field-label" for="gMemo">비고 (선택)</label>
+      <input id="gMemo" type="text" placeholder="예: 이름 자수 위치, 요청사항">
+
+      <div class="goods-calc" id="goodsCalcBox"></div>
+      <button type="submit" class="btn-primary btn-block" style="margin-top:14px;">신청하기</button>
+    </form>
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:20px 0;">
+
+    <div class="goods-block">
+      <div class="goods-sub">신청 현황</div>
+      <div id="goodsSummary" class="goods-summary"></div>
+      <div id="goodsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
   </section>
 
   <section id="tab-kings" class="card hidden">
@@ -565,7 +744,7 @@ function loadStore() {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) {}
-  return { trips: [], members: [], rules: '' };
+  return { trips: [], members: [], rules: '', goods: [] };
 }
 function saveStore(data) {
   localStorage.setItem(STORE_KEY, JSON.stringify(data));
@@ -671,6 +850,7 @@ async function syncFromSheet() {
 }
 async function refreshData() {
   const ok = await syncFromSheet();
+  syncGoods(true);
   renderAll();
   showToast(ok ? '새로고침 완료' : '시트 연동에 실패했습니다 (저장된 데이터 표시 중)');
 }
@@ -742,11 +922,12 @@ function updateAccountHint() {
 
 function switchTab(tab) {
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ['trips','register','my','kings','rules','account','members'].forEach(t => {
+  ['trips','register','my','kings','rules','account','members','goods'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
   });
   if (tab === 'account') renderAccount();
   if (tab === 'register') renderRegisterHeader();
+  if (tab === 'goods') { renderGoodsSizeOptions(); updateGoodsPreview(); renderGoods(); syncGoods(true); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1359,6 +1540,242 @@ async function deleteMember(name) {
     console.warn(e);
   }
 }
+/* ---------------- 팀복·굿즈 ---------------- */
+const GOODS_TEE_SIZES = ['90','95','100','105','110','115','120','125','130'];
+const GOODS_PRICE = { '긴팔티': 45000, '반팔티': 42000, '하드볼캡(블랙)': 24640 };
+const GOODS_SIZE_ADD = { '90': 0, '95': 0, '100': 0, '105': 0, '110': 0, '115': 8000, '120': 13000, '125': 13000, '130': 16000 };
+const GOODS_INITIAL_ADD = { '없음': 0, '1개': 5000, '2개': 10000 };
+const GOODS_SHIP_TEE = 3500;
+const GOODS_SHIP_HAT = 3300;
+let GOODS_ORDERS = loadStore().goods || [];
+
+function money(n) { return (Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+function isGoodsAdmin() { return ['운영진', '부매니저', '매니저'].indexOf(getProfile().role) >= 0; }
+function isHatOrder(item) { return item === '하드볼캡(블랙)'; }
+
+function goodsCalc(o) {
+  const qty = Math.min(50, Math.max(1, Number(o.qty) || 1));
+  const hat = isHatOrder(o.item);
+  const unit = GOODS_PRICE[o.item] || 0;
+  const sizeUnit = hat ? 0 : (GOODS_SIZE_ADD[o.size] || 0);
+  const initUnit = hat ? 0 : (GOODS_INITIAL_ADD[o.initial] || 0);
+  const ship = o.delivery === '개별배송' ? (hat ? GOODS_SHIP_HAT : GOODS_SHIP_TEE) : 0;
+  const base = unit * qty;
+  const sizeAdd = sizeUnit * qty;
+  const initAdd = initUnit * qty;
+  return { qty, unit, base, sizeAdd, initAdd, ship, total: base + sizeAdd + initAdd + ship };
+}
+
+function applyGoodsData(json) {
+  if (!json || json.ok === false || !Array.isArray(json.orders)) return false;
+  GOODS_ORDERS = json.orders;
+  const s = loadStore();
+  s.goods = json.orders;
+  saveStore(s);
+  renderGoods();
+  return true;
+}
+
+async function syncGoods(silent) {
+  const apiUrl = getApiUrl();
+  if (!apiUrl) return false;
+  try {
+    const res = await fetch(apiUrl + (apiUrl.indexOf('?') >= 0 ? '&' : '?') + 'action=getGoods', { cache: 'no-store' });
+    if (!res.ok) return false;
+    const json = await res.json();
+    if (applyGoodsData(json)) return true;
+  } catch (e) {
+    if (!silent) console.warn('팀복·굿즈 연동 실패:', e);
+  }
+  return false;
+}
+
+function renderGoodsSizeOptions() {
+  const itemEl = document.getElementById('gItem');
+  const sel = document.getElementById('gSize');
+  if (!itemEl || !sel) return;
+  const item = itemEl.value;
+  const prev = sel.value;
+  const sizes = isHatOrder(item) ? ['S', 'M'] : GOODS_TEE_SIZES;
+  sel.innerHTML = sizes.map(s => `<option value="${s}">${s}</option>`).join('');
+  if (sizes.indexOf(prev) >= 0) sel.value = prev;
+  const initField = document.getElementById('gInitialField');
+  if (initField) initField.classList.toggle('hidden', isHatOrder(item));
+}
+
+function onGoodsItemChange() {
+  renderGoodsSizeOptions();
+  updateGoodsPreview();
+}
+
+function onGoodsDeliveryChange() {
+  const ship = document.getElementById('gDelivery').value === '개별배송';
+  document.getElementById('gAddressField').classList.toggle('hidden', !ship);
+  if (ship) document.getElementById('gAddress').focus();
+  updateGoodsPreview();
+}
+
+function readGoodsForm() {
+  const item = document.getElementById('gItem').value;
+  return {
+    item: item,
+    size: document.getElementById('gSize').value,
+    qty: Math.min(50, Math.max(1, Number(document.getElementById('gQty').value) || 1)),
+    initial: isHatOrder(item) ? '없음' : document.getElementById('gInitial').value,
+    delivery: document.getElementById('gDelivery').value
+  };
+}
+
+function updateGoodsPreview() {
+  const box = document.getElementById('goodsCalcBox');
+  if (!box) return;
+  const c = goodsCalc(readGoodsForm());
+  const rows = [`<div><span>기본 ${money(c.unit)} × ${c.qty}</span><span>${money(c.base)}</span></div>`];
+  if (c.sizeAdd) rows.push(`<div><span>사이즈 추가금</span><span>+${money(c.sizeAdd)}</span></div>`);
+  if (c.initAdd) rows.push(`<div><span>이니셜 추가금</span><span>+${money(c.initAdd)}</span></div>`);
+  if (c.ship) rows.push(`<div><span>개별배송비</span><span>+${money(c.ship)}</span></div>`);
+  box.innerHTML = `<div class="goods-calc-lines">${rows.join('')}</div>
+    <div class="goods-calc-total"><span>예상 금액</span><strong>${money(c.total)}</strong></div>`;
+}
+
+function goodsItemHtml(o, me, admin) {
+  const mine = !!me && o.name === me;
+  const bits = [];
+  if (!isHatOrder(o.item) && o.initial && o.initial !== '없음') bits.push('이니셜 ' + o.initial);
+  bits.push(o.delivery || '현장수령');
+  if (o.address) bits.push(o.address);
+  bits.push(o.name);
+  if (o.at) bits.push(o.at);
+  const delBtn = (mine || admin)
+    ? `<button class="btn-danger" style="padding:7px 11px;" onclick="removeGoodsOrder('${escapeJs(o.id)}')">${mine ? '신청 취소' : '삭제'}</button>`
+    : '';
+  const paidBtn = admin
+    ? `<button class="btn-soft" style="padding:7px 11px;" onclick="toggleGoodsPaid('${escapeJs(o.id)}')">${o.paid ? '↩ 미입금' : '입금 확인'}</button>`
+    : '';
+  return `<article class="goods-item${mine ? ' my' : ''}">
+    <div class="goods-item-head">
+      <div>
+        <div class="goods-item-title">${escapeHtml(o.item)} · ${escapeHtml(o.size)} · ${o.qty}벌${mine ? ' <span style="font-size:11.5px; color:var(--teal); font-weight:800;">내 신청</span>' : ''}</div>
+        <div class="goods-item-sub">${bits.map(escapeHtml).join(' · ')}${o.memo ? ' · ' + escapeHtml(o.memo) : ''}</div>
+      </div>
+      <span class="pay-badge ${o.paid ? 'pay-done' : 'pay-wait'}">${o.paid ? '입금완료' : '미입금'}</span>
+    </div>
+    <div class="goods-item-foot">
+      <div class="goods-item-price">${money(o.total)}</div>
+      <div class="goods-item-actions">${paidBtn}${delBtn}</div>
+    </div>
+  </article>`;
+}
+
+function renderGoods() {
+  const list = document.getElementById('goodsList');
+  if (!list) return;
+  const sumBox = document.getElementById('goodsSummary');
+  const me = profileName();
+  const admin = isGoodsAdmin();
+  const orders = (GOODS_ORDERS || []).slice().sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+
+  const sum = { count: 0, qty: 0, amount: 0, paid: 0 };
+  const per = {};
+  orders.forEach(o => {
+    const q = Number(o.qty) || 0;
+    sum.count += 1;
+    sum.qty += q;
+    sum.amount += Number(o.total) || 0;
+    if (o.paid) sum.paid += Number(o.total) || 0;
+    const k = (o.item || '-') + '|' + (o.size || '-');
+    if (!per[k]) per[k] = { item: o.item, size: o.size, qty: 0 };
+    per[k].qty += q;
+  });
+  const chips = Object.keys(per).sort().map(k => {
+    const p = per[k];
+    return `<div class="chip">${escapeHtml(p.item)} ${escapeHtml(p.size)}<span>${p.qty}벌</span></div>`;
+  }).join('');
+
+  if (sumBox) {
+    sumBox.innerHTML = `
+      <div class="goods-stat">신청<b>${sum.count}건</b></div>
+      <div class="goods-stat">수량<b>${sum.qty}개</b></div>
+      <div class="goods-stat">합계<b>${money(sum.amount)}</b></div>
+      <div class="goods-stat">입금완료<b>${money(sum.paid)}</b></div>`;
+  }
+
+  list.innerHTML = orders.length
+    ? `<div class="chip-row" style="margin-bottom:4px;">${chips}</div>` + orders.map(o => goodsItemHtml(o, me, admin)).join('')
+    : `<div class="empty-state"><strong>아직 신청이 없습니다</strong>위에서 첫 신청을 남겨 주세요.</div>`;
+
+  const nameEl = document.getElementById('gName');
+  if (nameEl && !nameEl.value && me) nameEl.value = me;
+  renderGoodsSizeOptions();
+  updateGoodsPreview();
+}
+
+async function submitGoodsOrder(e) {
+  e.preventDefault();
+  const me = profileName();
+  const name = document.getElementById('gName').value.trim();
+  if (!name) { showToast('이름을 입력해 주세요'); return; }
+  const f = readGoodsForm();
+  const address = document.getElementById('gAddress').value.trim();
+  if (f.delivery === '개별배송' && !address) { showToast('배송주소를 입력해 주세요'); document.getElementById('gAddress').focus(); return; }
+  const order = {
+    name: name,
+    phone: document.getElementById('gPhone').value.trim(),
+    item: f.item,
+    size: f.size,
+    qty: f.qty,
+    initial: f.initial,
+    delivery: f.delivery,
+    address: f.delivery === '개별배송' ? address : '',
+    memo: document.getElementById('gMemo').value.trim()
+  };
+  const calc = goodsCalc(order);
+  try {
+    const json = await apiPost('addGoodsOrder', { order: order });
+    applyGoodsData(json);
+    document.getElementById('gPhone').value = '';
+    document.getElementById('gAddress').value = '';
+    document.getElementById('gMemo').value = '';
+    document.getElementById('gQty').value = 1;
+    document.getElementById('gDelivery').value = '현장수령';
+    document.getElementById('gAddressField').classList.add('hidden');
+    if (me) document.getElementById('gName').value = me;
+    renderGoods();
+    showToast('신청이 접수되었습니다 · ' + money(calc.total));
+  } catch (err) {
+    console.warn(err);
+    showToast('신청을 저장하지 못했습니다 — 잠시 후 다시 시도해 주세요');
+  }
+}
+
+async function removeGoodsOrder(id) {
+  const o = (GOODS_ORDERS || []).find(x => x.id === id);
+  if (!o) return;
+  if (!confirm(`${o.name} 님의 ${o.item} ${o.size} ${o.qty}벌 신청을 취소할까요?`)) return;
+  try {
+    const json = await apiPost('deleteGoodsOrder', { orderId: id });
+    applyGoodsData(json);
+    showToast('신청이 취소되었습니다');
+  } catch (err) {
+    console.warn(err);
+    showToast('취소하지 못했습니다 — 잠시 후 다시 시도해 주세요');
+  }
+}
+
+async function toggleGoodsPaid(id) {
+  const o = (GOODS_ORDERS || []).find(x => x.id === id);
+  if (!o) return;
+  if (!isGoodsAdmin()) { showToast('입금 확인은 운영진만 할 수 있습니다'); return; }
+  try {
+    const json = await apiPost('updateGoodsPaid', { orderId: id, paid: !o.paid });
+    applyGoodsData(json);
+    showToast(o.paid ? '미입금으로 되돌렸습니다' : '입금완료로 표시했습니다');
+  } catch (err) {
+    console.warn(err);
+    showToast('입금 상태를 바꾸지 못했습니다');
+  }
+}
+
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function renderAll() {
   renderHeaderAndStats();
@@ -1370,11 +1787,13 @@ function renderAll() {
   renderNameOptions();
   renderRegisterHeader();
   renderAccount();
+  renderGoods();
 }
 ensureMemberId();
 renderAll();
 // 첫 접속이면 즉시 불러오고, 이미 캐시가 있어도 백그라운드에서 최신 시트 데이터로 갱신한다
 syncFromSheet();
+syncGoods(true);
 </script>
 </body>
 </html>

@@ -13,9 +13,17 @@
  *   { action:'upsertMember',     member:{ name, role, status, joinDate, memo }, createOnly?:true }
  *   { action:'deleteMember',     name }
  * 모든 응답은 최신 데이터 { ok:true, trips, members } 를 함께 돌려줍니다.
+ *
+ * 단체티·모자 신청은 별도 시트(GOODS_SHEET_ID)를 씁니다.
+ * GET  ?action=getGoods -> { ok, orders, summary, updatedAt }
+ * POST { action:'addGoodsOrder',    order:{ id?, name, phone, item, size, qty, initial, delivery, address, memo } }
+ *      { action:'deleteGoodsOrder', orderId }
+ *      { action:'updateGoodsPaid',  orderId, paid:true|false }
+ * 위 세 action 의 응답도 { ok, orders, summary, updatedAt } 입니다.
  */
 
 const SPREADSHEET_ID = '1cO4Si_g42tIHqTEuzKM4om4AUdfNvqGC9SMyLzl0jl4';
+const GOODS_SHEET_ID = '1p67UDmMXgishRDPVpGcldOVUf8NqFaUnxsD20USpDAg'; // 헛챔질러 단체티·모자 신청표
 const TZ = 'Asia/Seoul';
 
 const SHEET_TRIPS = '통합 일정표';
@@ -37,6 +45,10 @@ const C_MEM = { name: 0, role: 1, status: 2, joinDate: 3, memo: 4 };
 
 function doGet(e) {
   try {
+    var action = String((e && e.parameter && e.parameter.action) || '').trim();
+    if (action === 'getGoods') {
+      return jsonOut(withLock(function () { return readGoodsAll(); }));
+    }
     var payload = withLock(function () { return readAll(); });
     return jsonOut(payload);
   } catch (err) {
@@ -83,6 +95,24 @@ function withLock(fn) {
 
 function handleAction(body) {
   var action = String(body.action || 'getAll');
+
+  // 단체티·모자 신청은 별도 시트만 열어 처리한다 (출조 시트는 건드리지 않음)
+  if (action === 'addGoodsOrder') {
+    addGoodsOrder(body.order || body);
+    return readGoodsAll(action);
+  }
+  if (action === 'deleteGoodsOrder') {
+    deleteGoodsOrder(body.orderId || body.id);
+    return readGoodsAll(action);
+  }
+  if (action === 'updateGoodsPaid') {
+    updateGoodsPaid(body.orderId || body.id, body.paid);
+    return readGoodsAll(action);
+  }
+  if (action === 'getGoods') {
+    return readGoodsAll(action);
+  }
+
   var ctx = openContext();
 
   if (action === 'addTrip') {
@@ -648,4 +678,259 @@ function mapUrlOf(trip) {
 
 function newId() {
   return 't_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmmss') + '_' + Math.floor(Math.random() * 9000 + 1000);
+}
+
+/* ================================================================== */
+/* 단체티·모자 신청 (별도 시트)                                        */
+/* ================================================================== */
+
+const SHEET_GOODS = '신청 현황';
+
+const GOODS_HEADERS = ['신청ID', '신청일시', '이름', '연락처', '품목', '사이즈', '수량', '이니셜',
+  '수령방법', '배송주소', '기본단가', '사이즈추가금', '이니셜추가금', '배송비',
+  '합계금액', '입금상태', '비고'];
+
+// 열 위치(0부터) — 시트 '신청 현황' 머리말과 같은 순서
+const C_GOODS = {
+  id: 0, at: 1, name: 2, phone: 3, item: 4, size: 5, qty: 6, initial: 7,
+  delivery: 8, address: 9, unit: 10, sizeAdd: 11, initAdd: 12, ship: 13,
+  total: 14, paid: 15, memo: 16
+};
+
+const GOODS_HAT = '하드볼캡(블랙)';
+const GOODS_PRICE = { '긴팔티': 45000, '반팔티': 42000, '하드볼캡(블랙)': 24640 };
+const GOODS_SIZE_ADD = { '90': 0, '95': 0, '100': 0, '105': 0, '110': 0, '115': 8000, '120': 13000, '125': 13000, '130': 16000 };
+const GOODS_INITIAL_ADD = { '없음': 0, '1개': 5000, '2개': 10000 };
+const GOODS_SHIP = 3500;     // 단체티 개별배송 (배송지당)
+const GOODS_SHIP_HAT = 3300; // 단체모자 개별배송
+
+// 신청일시: 시트가 날짜로 바꿔 저장했어도 'yyyy-MM-dd HH:mm' 로 돌려준다
+function goodsStamp(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm');
+  return str(v);
+}
+
+function openGoodsSheet() {
+  var ss = SpreadsheetApp.openById(GOODS_SHEET_ID);
+  var sheet = ss.getSheetByName(SHEET_GOODS);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_GOODS, 0);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, GOODS_HEADERS.length).setValues([GOODS_HEADERS]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function readGoodsAll(action) {
+  var sheet = openGoodsSheet();
+  var orders = [];
+  readRows(sheet).forEach(function (row) {
+    var v = row.values;
+    var name = str(v[C_GOODS.name]);
+    var id = str(v[C_GOODS.id]);
+    if (!name && !id) return;
+    if (!id) {
+      id = 'g_' + row.row;
+      sheet.getRange(row.row, C_GOODS.id + 1).setValue(id);
+    }
+    var item = normalizeItem(v[C_GOODS.item]);
+    var qty = num(v[C_GOODS.qty]) || 1;
+    orders.push({
+      id: id,
+      at: goodsStamp(v[C_GOODS.at]),
+      name: name,
+      phone: str(v[C_GOODS.phone]),
+      item: item || str(v[C_GOODS.item]),
+      size: str(v[C_GOODS.size]),
+      qty: qty,
+      initial: str(v[C_GOODS.initial]) || '없음',
+      delivery: str(v[C_GOODS.delivery]) || '현장수령',
+      address: str(v[C_GOODS.address]),
+      unitPrice: num(v[C_GOODS.unit]),
+      sizeAdd: num(v[C_GOODS.sizeAdd]),
+      initialAdd: num(v[C_GOODS.initAdd]),
+      shipFee: num(v[C_GOODS.ship]),
+      total: num(v[C_GOODS.total]),
+      paid: str(v[C_GOODS.paid]) === '입금완료',
+      paidRaw: str(v[C_GOODS.paid]) || '미입금',
+      memo: str(v[C_GOODS.memo])
+    });
+  });
+
+  var summary = { count: 0, qty: 0, amount: 0, paidAmount: 0, unpaidAmount: 0 };
+  orders.forEach(function (o) {
+    summary.count += 1;
+    summary.qty += o.qty;
+    summary.amount += o.total;
+    if (o.paid) summary.paidAmount += o.total;
+    else summary.unpaidAmount += o.total;
+  });
+
+  return {
+    ok: true,
+    orders: orders,
+    summary: summary,
+    action: action || 'getGoods',
+    updatedAt: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss')
+  };
+}
+
+function addGoodsOrder(order) {
+  var sheet = openGoodsSheet();
+  var name = str(order.name);
+  if (!name) throw new Error('이름이 필요합니다');
+  var phone = str(order.phone);
+
+  var item = normalizeItem(order.item);
+  if (!GOODS_PRICE[item]) throw new Error('품목을 확인해 주세요: ' + str(order.item));
+
+  var size = normalizeSize(item, order.size);
+  if (!size) throw new Error(item === GOODS_HAT ? '모자 사이즈는 S 또는 M 입니다' : '사이즈를 확인해 주세요');
+
+  var qty = Math.floor(num(order.qty)) || 1;
+  if (qty < 1) qty = 1;
+  if (qty > 50) qty = 50;
+
+  var initial = item === GOODS_HAT ? '없음' : normalizeInitial(order.initial);
+  var delivery = str(order.delivery) === '개별배송' ? '개별배송' : '현장수령';
+  var address = delivery === '개별배송' ? str(order.address) : '';
+  if (delivery === '개별배송' && !address) throw new Error('배송주소를 입력해 주세요');
+
+  var calc = goodsAmounts(item, size, qty, initial, delivery);
+  var id = str(order.id) || newGoodsId();
+  var memo = str(order.memo);
+
+  var row = findGoodsRow(sheet, id);
+  if (row > 0) {
+    var before = sheet.getRange(row, 1, 1, GOODS_HEADERS.length).getValues()[0];
+    sheet.getRange(row, 1, 1, GOODS_HEADERS.length).setValues([[
+      id,
+      str(before[C_GOODS.at]) || nowStamp(),
+      name,
+      phone,
+      item,
+      size,
+      qty,
+      initial,
+      delivery,
+      address,
+      calc.unit,
+      calc.sizeAdd,
+      calc.initAdd,
+      calc.ship,
+      goodsTotalFormula(row),
+      str(before[C_GOODS.paid]) || '미입금',
+      memo
+    ]]);
+    return;
+  }
+
+  var insertAt = sheet.getLastRow() + 1;
+  sheet.getRange(insertAt, 1, 1, GOODS_HEADERS.length).setValues([[
+    id,
+    nowStamp(),
+    name,
+    phone,
+    item,
+    size,
+    qty,
+    initial,
+    delivery,
+    address,
+    calc.unit,
+    calc.sizeAdd,
+    calc.initAdd,
+    calc.ship,
+    goodsTotalFormula(insertAt),
+    '미입금',
+    memo
+  ]]);
+}
+
+// 합계금액은 시트에서도 바로 보이도록 수식으로 넣는다: 수량×기본단가 + 사이즈추가금 + 이니셜추가금 + 배송비
+function goodsTotalFormula(row) {
+  return '=IF($G' + row + '="","",$G' + row + '*$K' + row + '+$L' + row + '+$M' + row + '+$N' + row + ')';
+}
+
+function deleteGoodsOrder(orderId) {
+  var id = str(orderId);
+  if (!id) throw new Error('신청ID가 필요합니다');
+  var sheet = openGoodsSheet();
+  var row = findGoodsRow(sheet, id);
+  if (row < 0) throw new Error('신청을 찾을 수 없습니다: ' + id);
+  sheet.deleteRow(row);
+}
+
+function updateGoodsPaid(orderId, paid) {
+  var id = str(orderId);
+  if (!id) throw new Error('신청ID가 필요합니다');
+  var sheet = openGoodsSheet();
+  var row = findGoodsRow(sheet, id);
+  if (row < 0) throw new Error('신청을 찾을 수 없습니다: ' + id);
+  var on = !(paid === false || str(paid) === '미입금' || str(paid) === 'false' || str(paid) === '0');
+  sheet.getRange(row, C_GOODS.paid + 1).setValue(on ? '입금완료' : '미입금');
+}
+
+function findGoodsRow(sheet, orderId) {
+  var last = sheet.getLastRow();
+  if (last < 2) return -1;
+  var ids = sheet.getRange(2, C_GOODS.id + 1, last - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (str(ids[i][0]) === orderId) return i + 2;
+  }
+  return -1;
+}
+
+function goodsAmounts(item, size, qty, initial, delivery) {
+  var isHat = item === GOODS_HAT;
+  var unit = GOODS_PRICE[item] || 0;
+  var sizeUnit = isHat ? 0 : (GOODS_SIZE_ADD[size] || 0);
+  var initUnit = isHat ? 0 : (GOODS_INITIAL_ADD[initial] || 0);
+  var ship = delivery === '개별배송' ? (isHat ? GOODS_SHIP_HAT : GOODS_SHIP) : 0;
+  var base = unit * qty;
+  var sizeAdd = sizeUnit * qty;
+  var initAdd = initUnit * qty;
+  return {
+    unit: unit,
+    sizeUnit: sizeUnit,
+    initUnit: initUnit,
+    sizeAdd: sizeAdd,
+    initAdd: initAdd,
+    ship: ship,
+    total: base + sizeAdd + initAdd + ship
+  };
+}
+
+function normalizeItem(v) {
+  var s = str(v).replace(/\s+/g, '');
+  if (!s) return '';
+  if (s.indexOf('모자') >= 0 || s.indexOf('볼캡') >= 0) return GOODS_HAT;
+  if (s.indexOf('긴팔') >= 0) return '긴팔티';
+  if (s.indexOf('반팔') >= 0) return '반팔티';
+  return s;
+}
+
+function normalizeSize(item, v) {
+  var s = str(v).toUpperCase().replace(/[\s()]/g, '');
+  if (item === GOODS_HAT) {
+    if (s === 'S' || s === 'M') return s;
+    return '';
+  }
+  var n = s.replace(/[^0-9]/g, '');
+  if (!n) return '';
+  return GOODS_SIZE_ADD.hasOwnProperty(n) ? n : '';
+}
+
+function normalizeInitial(v) {
+  var s = str(v).replace(/\s+/g, '');
+  if (!s || s === '0' || s === '없음') return '없음';
+  if (s === '2' || s === '2개' || s === '가슴+등' || s === '가슴등') return '2개';
+  if (s === '1' || s === '1개' || s === '가슴' || s === '등') return '1개';
+  return '없음';
+}
+
+function newGoodsId() {
+  return 'g_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmmss') + '_' + Math.floor(Math.random() * 9000 + 1000);
 }
