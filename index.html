@@ -301,6 +301,38 @@
     color: var(--muted); font-size: 12px; line-height: 1.55;
   }
   .hat-caption strong { display: block; font-size: 13.5px; color: var(--text); margin-bottom: 3px; }
+  .goods-sub .sub-note { font-weight: 600; color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .design-strip {
+    display: flex; gap: 10px; margin: 0 0 4px; padding-bottom: 6px;
+    overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  }
+  .design-card {
+    flex: 0 0 76%; margin: 0; scroll-snap-align: start; cursor: zoom-in;
+    border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: #fff;
+  }
+  .design-card img { display: block; width: 100%; height: auto; background: #fff; }
+  .design-card figcaption {
+    padding: 9px 12px 10px; background: var(--card-soft); border-top: 1px solid var(--border);
+    font-size: 11.5px; line-height: 1.5; color: var(--muted);
+  }
+  .design-card figcaption strong { display: block; font-size: 13px; color: var(--text); margin-bottom: 2px; }
+  @media (min-width: 660px) {
+    .design-strip { overflow: visible; }
+    .design-card { flex: 1 1 0; }
+  }
+  .design-modal {
+    position: fixed; inset: 0; z-index: 600; display: none; flex-direction: column;
+    align-items: center; justify-content: center; background: rgba(8, 20, 28, 0.95);
+    padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+  }
+  .design-modal.show { display: flex; }
+  .design-modal img { max-width: 100%; max-height: 82vh; border-radius: 12px; background: #fff; }
+  .design-modal-cap { color: #e8f1f5; font-size: 12.5px; margin-top: 10px; text-align: center; }
+  .design-modal-close {
+    position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 12px;
+    width: 38px; height: 38px; border: none; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18); color: #fff; font-size: 20px; line-height: 1; cursor: pointer;
+  }
   .price-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .price-table th {
     text-align: left; font-size: 11.5px; font-weight: 800; color: var(--muted);
@@ -503,15 +535,32 @@
     <h2 class="section-title">👕 팀복·굿즈</h2>
 
     <div class="goods-block">
-      <div class="goods-sub">가격 한눈에 보기</div>
-      <figure class="hat-figure" style="margin:0 0 14px;">
-        <img src="assets/hat-design.jpg" alt="하드 볼캡 블랙 시안 — 정면 헛챔질러 자수, 측면 No Bite No Life">
-        <figcaption class="hat-caption">
-          <strong>하드 볼캡 · 블랙</strong>
-          정면 ‘헛챔질러’ 볼륨 3D 자수 · 측면 ‘No Bite No Life’ 자수 · S / M (후면 스트랩으로 조절)
-        </figcaption>
-      </figure>
+      <div class="goods-sub">최종 시안 <span class="sub-note">· 누르면 크게 볼 수 있어요</span></div>
+      <div class="design-strip">
+        <figure class="design-card" role="button" tabindex="0" onclick="openDesign('assets/long-sleeve-design.jpg','긴팔 라운드티 최종 시안')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDesign('assets/long-sleeve-design.jpg','긴팔 라운드티 최종 시안');}">
+          <img src="assets/long-sleeve-design.jpg" alt="긴팔 라운드티 최종 시안 — 앞면 가슴 로고와 소매 자수, 뒷면 헛챔질러 엠블럼" loading="lazy">
+          <figcaption>
+            <strong>긴팔 라운드티</strong>
+            앞면 가슴 로고 · 소매 자수 / 뒷면 ‘헛챔질러’ 엠블럼
+          </figcaption>
+        </figure>
+        <figure class="design-card" role="button" tabindex="0" onclick="openDesign('assets/short-sleeve-design.jpg','반팔 라운드티 최종 시안')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDesign('assets/short-sleeve-design.jpg','반팔 라운드티 최종 시안');}">
+          <img src="assets/short-sleeve-design.jpg" alt="반팔 라운드티 최종 시안 — 앞면 가슴 로고와 소매 자수, 뒷면 헛챔질러 엠블럼" loading="lazy">
+          <figcaption>
+            <strong>반팔 라운드티</strong>
+            앞면 가슴 로고 · 소매 자수 / 뒷면 ‘헛챔질러’ 엠블럼
+          </figcaption>
+        </figure>
+        <figure class="design-card" role="button" tabindex="0" onclick="openDesign('assets/hat-design.jpg','하드 볼캡 · 블랙 최종 시안')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDesign('assets/hat-design.jpg','하드 볼캡 · 블랙 최종 시안');}">
+          <img src="assets/hat-design.jpg" alt="하드 볼캡 블랙 최종 시안 — 정면 헛챔질러 자수, 측면 No Bite No Life" loading="lazy">
+          <figcaption>
+            <strong>하드 볼캡 · 블랙</strong>
+            정면 3D 자수 · 측면 ‘No Bite No Life’ 자수 · S / M
+          </figcaption>
+        </figure>
+      </div>
 
+      <div class="goods-sub" style="margin-top:18px;">가격 한눈에 보기</div>
       <table class="price-table">
         <thead>
           <tr><th>품목</th><th>사이즈</th><th class="right">1벌</th></tr>
@@ -1540,6 +1589,24 @@ async function deleteMember(name) {
   }
 }
 /* ---------------- 팀복·굿즈 ---------------- */
+function openDesign(src, caption) {
+  const modal = document.getElementById('designModal');
+  if (!modal) return;
+  const img = modal.querySelector('img');
+  img.src = src;
+  img.alt = caption;
+  modal.querySelector('.design-modal-cap').textContent = caption;
+  modal.classList.add('show');
+}
+function closeDesign(event) {
+  const modal = document.getElementById('designModal');
+  if (!modal || !modal.classList.contains('show')) return;
+  if (event && event.currentTarget === modal && event.target !== modal) return;
+  modal.classList.remove('show');
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeDesign();
+});
 const GOODS_TEE_SIZES = ['90','95','100','105','110','115','120','125','130'];
 const GOODS_PRICE = { '긴팔티': 45000, '반팔티': 42000, '하드볼캡(블랙)': 25000 };
 const GOODS_SIZE_ADD = { '90': 0, '95': 0, '100': 0, '105': 0, '110': 0, '115': 8000, '120': 13000, '125': 13000, '130': 16000 };
@@ -1799,5 +1866,11 @@ renderAll();
 syncFromSheet();
 syncGoods(true);
 </script>
+
+<div id="designModal" class="design-modal" onclick="closeDesign(event)" role="dialog" aria-modal="true" aria-label="시안 크게 보기">
+  <button type="button" class="design-modal-close" onclick="closeDesign()" aria-label="닫기">×</button>
+  <img src="" alt="">
+  <div class="design-modal-cap"></div>
+</div>
 </body>
 </html>
