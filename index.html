@@ -219,7 +219,8 @@
     border-color: #dfe8ee;
     box-shadow: none;
   }
-  .member-id-text { font-size: 13px; color: var(--muted); word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .member-id-text { font-size: 13.5px; color: var(--muted); word-break: break-all; }
+  .member-id-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; letter-spacing: 0; }
   .admin-fold { padding: 0; overflow: hidden; }
   .admin-fold > summary {
     list-style: none; cursor: pointer;
@@ -493,7 +494,7 @@
     </div>
 
     <div class="card member-id-card">
-      <div class="member-id-text" id="memberIdText">회원번호: —</div>
+      <div class="member-id-text">회원번호: <span class="member-id-value" id="memberIdValue">—</span></div>
     </div>
 
     <details class="card admin-fold" id="adminFold">
@@ -723,7 +724,7 @@ function renderAccount() {
   document.getElementById('accName').value = p.name === '게스트' ? '' : p.name;
   document.getElementById('accRole').value = p.role;
   document.getElementById('accApiUrl').value = localStorage.getItem('hc_api_url') || '';
-  document.getElementById('memberIdText').textContent = '회원번호: ' + ensureMemberId();
+  document.getElementById('memberIdValue').textContent = ensureMemberId();
   updateAccountHint();
 }
 function knownNames() {
@@ -804,9 +805,10 @@ function updateTides() {
     if (note) note.textContent = '7·8물때는 출조 날짜의 음력일을 기준으로 계산합니다.';
     return;
   }
-  document.getElementById('fTide7').value = TIDE_7[ld - 1];
-  document.getElementById('fTide8').value = TIDE_8[ld - 1];
-  if (note) note.textContent = `음력 ${ld}일 기준으로 계산했습니다 · 7물때식 ${TIDE_7[ld - 1]} / 8물때식 ${TIDE_8[ld - 1]}`;
+  const dd = ((ld - 1) % 15) + 1; // 16일부터는 1~15일과 같은 물때가 되풀이된다
+  document.getElementById('fTide7').value = TIDE_7[dd - 1];
+  document.getElementById('fTide8').value = TIDE_8[dd - 1];
+  if (note) note.textContent = `음력 ${ld}일 기준으로 계산했습니다 · 7물때식 ${TIDE_7[dd - 1]} / 8물때식 ${TIDE_8[dd - 1]}`;
 }
 function onStartDateChange() {
   const s = document.getElementById('fDate').value;
