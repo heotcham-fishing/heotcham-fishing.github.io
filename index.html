@@ -1547,6 +1547,7 @@ const GOODS_INITIAL_ADD = { '없음': 0, '1개': 5000, '2개': 10000 };
 const GOODS_SHIP_TEE = 3500;
 const GOODS_SHIP_HAT = 3300;
 let GOODS_ORDERS = loadStore().goods || [];
+let goodsSubmitting = false;
 
 function money(n) { return (Number(n) || 0).toLocaleString('ko-KR') + '원'; }
 function isGoodsAdmin() { return ['운영진', '부매니저', '매니저'].indexOf(getProfile().role) >= 0; }
@@ -1711,6 +1712,7 @@ function renderGoods() {
 
 async function submitGoodsOrder(e) {
   e.preventDefault();
+  if (goodsSubmitting) return;   // 두 번 눌러 중복 신청되는 것을 막는다
   const me = profileName();
   const name = document.getElementById('gName').value.trim();
   if (!name) { showToast('이름을 입력해 주세요'); return; }
@@ -1729,6 +1731,7 @@ async function submitGoodsOrder(e) {
     memo: document.getElementById('gMemo').value.trim()
   };
   const calc = goodsCalc(order);
+  goodsSubmitting = true;
   try {
     const json = await apiPost('addGoodsOrder', { order: order });
     applyGoodsData(json);
@@ -1744,6 +1747,8 @@ async function submitGoodsOrder(e) {
   } catch (err) {
     console.warn(err);
     showToast('신청을 저장하지 못했습니다 — 잠시 후 다시 시도해 주세요');
+  } finally {
+    goodsSubmitting = false;
   }
 }
 
