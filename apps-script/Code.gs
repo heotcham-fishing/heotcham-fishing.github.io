@@ -105,6 +105,10 @@ function handleAction(body) {
     deleteGoodsOrder(body.orderId || body.id);
     return readGoodsAll(action);
   }
+  if (action === 'editGoodsOrder') {
+    editGoodsOrder(body.order || body);
+    return readGoodsAll(action);
+  }
   if (action === 'updateGoodsPaid') {
     updateGoodsPaid(body.orderId || body.id, body.paid);
     return readGoodsAll(action);
@@ -861,6 +865,34 @@ function deleteGoodsOrder(orderId) {
   var row = findGoodsRow(sheet, id);
   if (row < 0) throw new Error('신청을 찾을 수 없습니다: ' + id);
   sheet.deleteRow(row);
+}
+
+// 신청 내용 수정: 기존 행을 찾아 보낸 값으로 고치고, 단가는 지금 단가표(GOODS_PRICE)로 다시 계산한다
+function editGoodsOrder(o) {
+  var id = str(o.id || o.orderId);
+  if (!id) throw new Error('신청ID가 필요합니다');
+  var sheet = openGoodsSheet();
+  var row = findGoodsRow(sheet, id);
+  if (row < 0) throw new Error('신청을 찾을 수 없습니다: ' + id);
+  var old = sheet.getRange(row, 1, 1, GOODS_HEADERS.length).getValues()[0];
+  function px(v, d) { var s = str(v); return s === '' ? d : s; }
+  var name = px(o.name, str(old[C_GOODS.name]));
+  if (!name) throw new Error('이름이 필요합니다');
+  var item = normalizeItem(px(o.item, str(old[C_GOODS.item])));
+  if (!GOODS_PRICE[item]) throw new Error('품목을 확인해 주세요');
+  var size = normalizeSize(item, px(o.size, str(old[C_GOODS.size])));
+  if (!size) throw new Error(item === GOODS_HAT ? '모자 사이즈는 S 또는 M 입니다' : '사이즈를 확인해 주세요');
+  var qty = Math.min(50, Math.max(1, Math.floor(num(px(o.qty, old[C_GOODS.qty]))) || 1));
+  var initial = item === GOODS_HAT ? '없음' : normalizeInitial(px(o.initial, str(old[C_GOODS.initial])));
+  var delivery = str(px(o.delivery, str(old[C_GOODS.delivery]))) === '개별배송' ? '개별배송' : '현장수령';
+  var address = delivery === '개별배송' ? px(o.address, str(old[C_GOODS.address])) : '';
+  if (delivery === '개별배송' && !address) throw new Error('배송주소를 입력해 주세요');
+  var at = old[C_GOODS.at] instanceof Date ? Utilities.formatDate(old[C_GOODS.at], TZ, 'yyyy-MM-dd HH:mm:ss') : (str(old[C_GOODS.at]) || nowStamp());
+  var c = goodsAmounts(item, size, qty, initial, delivery);
+  sheet.getRange(row, 1, 1, GOODS_HEADERS.length).setValues([[id, at, name,
+    px(o.phone, str(old[C_GOODS.phone])), item, size, qty, initial, delivery, address,
+    c.unit, c.sizeAdd, c.initAdd, c.ship, goodsTotalFormula(row),
+    str(old[C_GOODS.paid]) || '미입금', o.memo === undefined ? str(old[C_GOODS.memo]) : str(o.memo)]]);
 }
 
 function updateGoodsPaid(orderId, paid) {

@@ -333,6 +333,30 @@
     width: 38px; height: 38px; border: none; border-radius: 50%;
     background: rgba(255, 255, 255, 0.18); color: #fff; font-size: 20px; line-height: 1; cursor: pointer;
   }
+  /* 신청 수정 시트 */
+  .ge-modal {
+    position: fixed; inset: 0; z-index: 620; display: none; align-items: flex-end;
+    justify-content: center; background: rgba(8, 20, 28, 0.5);
+  }
+  .ge-modal.show { display: flex; }
+  .ge-sheet {
+    width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+    background: var(--card); border-radius: 20px 20px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: var(--shadow);
+  }
+  @media (min-width: 640px) {
+    .ge-modal { align-items: center; }
+    .ge-sheet { border-radius: 20px; }
+  }
+  .ge-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .ge-head strong { font-size: 16px; }
+  .ge-close {
+    width: 34px; height: 34px; border: none; border-radius: 50%;
+    background: var(--card-soft); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .ge-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ge-foot { display: flex; gap: 8px; margin-top: 14px; }
+  .ge-foot > button { flex: 1; }
   .price-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .price-table th {
     text-align: left; font-size: 11.5px; font-weight: 800; color: var(--muted);
@@ -692,7 +716,7 @@
   <section id="tab-account" class="panel hidden">
     <div class="card">
       <h2 class="acc-card-title">헛챔질러 전용 닉네임</h2>
-      <div class="acc-card-sub">카카오톡·카페 닉네임과 별도로 사용합니다.</div>
+      <div class="acc-card-sub">카카오톡·카페 닉네임과 동일하게 사용합니다.</div>
       <input id="accName" type="text" list="nameOptions" placeholder="예: 이정연 82 평택" oninput="updateAccountHint()">
       <datalist id="nameOptions"></datalist>
       <div class="field-hint" id="accNameHint"></div>
@@ -1605,7 +1629,7 @@ function closeDesign(event) {
   modal.classList.remove('show');
 }
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') closeDesign();
+  if (e.key === 'Escape') { closeDesign(); closeGoodsEdit(); }
 });
 const GOODS_TEE_SIZES = ['90','95','100','105','110','115','120','125','130'];
 const GOODS_PRICE = { '긴팔티': 45000, '반팔티': 42000, '하드볼캡(블랙)': 25000 };
@@ -1707,12 +1731,16 @@ function updateGoodsPreview() {
 
 function goodsItemHtml(o, me, admin) {
   const mine = !!me && o.name === me;
+  const canSeePrivate = mine || admin;   // 연락처·배송주소는 본인과 운영진만 본다
   const bits = [];
   if (!isHatOrder(o.item) && o.initial && o.initial !== '없음') bits.push('이니셜 ' + o.initial);
   bits.push(o.delivery || '현장수령');
-  if (o.address) bits.push(o.address);
+  if (o.address) bits.push(canSeePrivate ? o.address : '배송주소는 운영진만 확인');
   bits.push(o.name);
   if (o.at) bits.push(o.at);
+  const editBtn = (mine || admin)
+    ? `<button class="btn-soft" style="padding:7px 11px;" onclick="openGoodsEdit('${escapeJs(o.id)}')">✏️ 수정</button>`
+    : '';
   const delBtn = (mine || admin)
     ? `<button class="btn-danger" style="padding:7px 11px;" onclick="removeGoodsOrder('${escapeJs(o.id)}')">${mine ? '신청 취소' : '삭제'}</button>`
     : '';
@@ -1729,7 +1757,7 @@ function goodsItemHtml(o, me, admin) {
     </div>
     <div class="goods-item-foot">
       <div class="goods-item-price">${money(o.total)}</div>
-      <div class="goods-item-actions">${paidBtn}${delBtn}</div>
+      <div class="goods-item-actions">${editBtn}${paidBtn}${delBtn}</div>
     </div>
   </article>`;
 }
@@ -1819,6 +1847,122 @@ async function submitGoodsOrder(e) {
   }
 }
 
+let goodsEditingId = null;
+
+function fillGoodsEditSizes(size) {
+  const item = document.getElementById('geItem').value;
+  const sel = document.getElementById('geSize');
+  const sizes = isHatOrder(item) ? ['S', 'M'] : GOODS_TEE_SIZES;
+  sel.innerHTML = sizes.map(s => `<option value="${s}">${s}</option>`).join('');
+  if (size && sizes.indexOf(size) >= 0) sel.value = size;
+}
+
+function openGoodsEdit(id) {
+  const o = (GOODS_ORDERS || []).find(x => x.id === id);
+  if (!o) { showToast('신청 정보를 찾지 못했습니다'); return; }
+  goodsEditingId = id;
+  document.getElementById('geName').value = o.name || '';
+  document.getElementById('gePhone').value = o.phone || '';
+  document.getElementById('geItem').value = o.item || '긴팔티';
+  fillGoodsEditSizes(o.size);
+  document.getElementById('geQty').value = o.qty || 1;
+  document.getElementById('geInitial').value = o.initial || '없음';
+  document.getElementById('geDelivery').value = o.delivery === '개별배송' ? '개별배송' : '현장수령';
+  document.getElementById('geAddress').value = o.address || '';
+  document.getElementById('geMemo').value = o.memo || '';
+  syncGoodsEditFields();
+  document.getElementById('goodsEditModal').classList.add('show');
+}
+
+function syncGoodsEditFields() {
+  const hat = isHatOrder(document.getElementById('geItem').value);
+  document.getElementById('geInitialField').classList.toggle('hidden', hat);
+  document.getElementById('geAddressField').classList.toggle('hidden', document.getElementById('geDelivery').value !== '개별배송');
+  updateGoodsEditPreview();
+}
+
+function onGoodsEditItemChange() {
+  fillGoodsEditSizes('');
+  syncGoodsEditFields();
+}
+
+function onGoodsEditDeliveryChange() {
+  syncGoodsEditFields();
+}
+
+function readGoodsEditForm() {
+  const item = document.getElementById('geItem').value;
+  return {
+    item: item,
+    size: document.getElementById('geSize').value,
+    qty: Math.min(50, Math.max(1, Number(document.getElementById('geQty').value) || 1)),
+    initial: isHatOrder(item) ? '없음' : document.getElementById('geInitial').value,
+    delivery: document.getElementById('geDelivery').value
+  };
+}
+
+function updateGoodsEditPreview() {
+  const box = document.getElementById('goodsEditCalcBox');
+  if (!box) return;
+  const c = goodsCalc(readGoodsEditForm());
+  const rows = [`<div><span>기본 ${money(c.unit)} × ${c.qty}</span><span>${money(c.base)}</span></div>`];
+  if (c.sizeAdd) rows.push(`<div><span>사이즈 추가금</span><span>+${money(c.sizeAdd)}</span></div>`);
+  if (c.initAdd) rows.push(`<div><span>이니셜 추가금</span><span>+${money(c.initAdd)}</span></div>`);
+  if (c.ship) rows.push(`<div><span>개별배송비</span><span>+${money(c.ship)}</span></div>`);
+  box.innerHTML = `<div class="goods-calc-lines">${rows.join('')}</div>
+    <div class="goods-calc-total"><span>수정 후 금액</span><strong>${money(c.total)}</strong></div>`;
+}
+
+function closeGoodsEdit() {
+  const m = document.getElementById('goodsEditModal');
+  if (m) m.classList.remove('show');
+  goodsEditingId = null;
+}
+
+function goodsEditBackdrop(event) {
+  if (event && event.target === event.currentTarget) closeGoodsEdit();
+}
+
+async function saveGoodsEdit(event) {
+  event.preventDefault();
+  if (!goodsEditingId) return;
+  const name = document.getElementById('geName').value.trim();
+  if (!name) { showToast('이름을 입력해 주세요'); return; }
+  const f = readGoodsEditForm();
+  const address = document.getElementById('geAddress').value.trim();
+  if (f.delivery === '개별배송' && !address) {
+    showToast('배송주소를 입력해 주세요');
+    document.getElementById('geAddress').focus();
+    return;
+  }
+  const order = {
+    id: goodsEditingId,
+    name: name,
+    phone: document.getElementById('gePhone').value.trim(),
+    item: f.item,
+    size: f.size,
+    qty: f.qty,
+    initial: f.initial,
+    delivery: f.delivery,
+    address: f.delivery === '개별배송' ? address : '',
+    memo: document.getElementById('geMemo').value.trim()
+  };
+  const btn = document.getElementById('geSaveBtn');
+  btn.disabled = true;
+  try {
+    const json = await apiPost('editGoodsOrder', { order: order });
+    if (!json || !Array.isArray(json.orders)) throw new Error('응답에 신청 목록이 없습니다');
+    applyGoodsData(json);
+    closeGoodsEdit();
+    showToast('신청 내용을 수정했습니다 · ' + money(goodsCalc(order).total));
+  } catch (err) {
+    console.warn(err);
+    showToast('수정을 저장하지 못했습니다 — ' + ((err && err.message) || '잠시 후 다시 시도해 주세요'));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 async function removeGoodsOrder(id) {
   const o = (GOODS_ORDERS || []).find(x => x.id === id);
   if (!o) return;
@@ -1866,6 +2010,70 @@ renderAll();
 syncFromSheet();
 syncGoods(true);
 </script>
+
+<div id="goodsEditModal" class="ge-modal" onclick="goodsEditBackdrop(event)">
+  <div class="ge-sheet" role="dialog" aria-modal="true" aria-label="신청 수정">
+    <div class="ge-head">
+      <strong>✏️ 신청 수정</strong>
+      <button type="button" class="ge-close" onclick="closeGoodsEdit()" aria-label="닫기">×</button>
+    </div>
+    <form id="goodsEditForm" onsubmit="saveGoodsEdit(event)">
+      <label class="field-label" for="geName">이름</label>
+      <input id="geName" type="text" required>
+
+      <label class="field-label" for="gePhone">연락처</label>
+      <input id="gePhone" type="tel" inputmode="tel" placeholder="01012345678">
+
+      <label class="field-label" for="geItem">품목</label>
+      <select id="geItem" onchange="onGoodsEditItemChange()">
+        <option value="긴팔티">긴팔티 · 45,000원</option>
+        <option value="반팔티">반팔티 · 42,000원</option>
+        <option value="하드볼캡(블랙)">하드 볼캡 (블랙) · 25,000원</option>
+      </select>
+
+      <div class="ge-row">
+        <div>
+          <label class="field-label" for="geSize">사이즈</label>
+          <select id="geSize" onchange="updateGoodsEditPreview()"></select>
+        </div>
+        <div>
+          <label class="field-label" for="geQty">수량</label>
+          <input id="geQty" type="number" min="1" max="50" value="1" oninput="updateGoodsEditPreview()">
+        </div>
+      </div>
+
+      <div id="geInitialField">
+        <label class="field-label" for="geInitial">이니셜</label>
+        <select id="geInitial" onchange="updateGoodsEditPreview()">
+          <option value="없음">없음 · 0원</option>
+          <option value="1개">1개 (가슴 또는 등) · 5,000원</option>
+          <option value="2개">2개 (가슴+등) · 10,000원</option>
+        </select>
+      </div>
+
+      <label class="field-label" for="geDelivery">수령방법</label>
+      <select id="geDelivery" onchange="onGoodsEditDeliveryChange()">
+        <option value="현장수령">현장수령 · 0원</option>
+        <option value="개별배송">개별배송 · 티 3,500원 / 모자 3,300원</option>
+      </select>
+
+      <div id="geAddressField">
+        <label class="field-label" for="geAddress">배송주소</label>
+        <input id="geAddress" type="text" placeholder="받으실 분 주소 (건물·동·호수까지)">
+      </div>
+
+      <label class="field-label" for="geMemo">비고</label>
+      <input id="geMemo" type="text" placeholder="예: 이름 자수 위치, 요청사항">
+
+      <div class="goods-calc" id="goodsEditCalcBox"></div>
+
+      <div class="ge-foot">
+        <button type="button" class="btn-soft" onclick="closeGoodsEdit()">취소</button>
+        <button type="submit" class="btn-primary" id="geSaveBtn">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div id="designModal" class="design-modal" onclick="closeDesign(event)" role="dialog" aria-modal="true" aria-label="시안 크게 보기">
   <button type="button" class="design-modal-close" onclick="closeDesign()" aria-label="닫기">×</button>
