@@ -387,20 +387,8 @@
       <label class="field-label" for="fEndDate">출조 종료일 (당일 출조는 시작일과 동일)</label>
       <input id="fEndDate" type="date" onchange="onEndDateChange()">
 
-      <div class="form-grid-2">
-        <div>
-          <label class="field-label" for="fTide7">7물때식</label>
-          <input id="fTide7" type="text" placeholder="예: 3물">
-        </div>
-        <div>
-          <label class="field-label" for="fTide8">8물때식</label>
-          <input id="fTide8" type="text" placeholder="예: 4물">
-        </div>
-      </div>
-      <div class="notice-box" style="margin-top:10px;">
-        물때는 출조 날짜를 기준으로 7물때식과 8물때식을 자동 계산합니다. 실제 조석(만조·간조) 정보와는 별개입니다.
-      </div>
-      <div class="field-hint" id="tideLunarNote">7·8물때는 출조 날짜의 음력일을 기준으로 계산합니다.</div>
+      <label class="field-label" for="fTide">물때와 날씨</label>
+      <input id="fTide" type="text" placeholder="예: 7물 · 맑음">
 
       <label class="field-label" for="fPlaceQuery">출조지·집결 장소 (필수)</label>
       <div class="search-row">
@@ -571,10 +559,6 @@ const WEEKDAYS = ['일','월','화','수','목','금','토'];
 const STORE_KEY = 'hc_web_store_v1';
 const MEMBER_KEY = 'hc_member_id';
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyi0y1-pmJB34xsOAFIqB3HvjvFxuqZSHl0yfu8xcE5mw7krUgfdSHcmckc7zLoZizr/exec';
-
-/* 7물때식(서해) · 8물때식(남해·동해) — 음력 1~15일 기준, 16일부터는 같은 순서가 반복된다 */
-const TIDE_7 = ['7물','8물','9물','10물','11물','12물','13물','조금','무시','1물','2물','3물','4물','5물','6물'];
-const TIDE_8 = ['8물','9물','10물','11물','12물','13물','14물','조금','1물','2물','3물','4물','5물','6물','7물'];
 
 function loadStore() {
   try {
@@ -778,43 +762,10 @@ function renderRegisterHeader() {
     box.innerHTML = '계정 탭에서 닉네임을 먼저 저장해 주세요. <button type="button" class="link-btn" onclick="switchTab(\'account\')">계정으로 이동</button>';
   }
 }
-function lunarDayOf(dateStr) {
-  if (!dateStr) return null;
-  const d = new Date(dateStr + 'T00:00:00');
-  if (isNaN(d)) return null;
-  try {
-    const fmt = new Intl.DateTimeFormat('ko-KR', { calendar: 'chinese', day: 'numeric' });
-    if (typeof fmt.formatToParts === 'function') {
-      const part = fmt.formatToParts(d).find(p => p.type === 'day');
-      if (part) {
-        const m = String(part.value).match(/\d+/);
-        if (m) return Number(m[0]);
-      }
-    }
-    const m2 = String(fmt.format(d)).match(/\d+/);
-    if (m2) return Number(m2[0]);
-  } catch (e) {}
-  return null;
-}
-function updateTides() {
-  const dateEl = document.getElementById('fDate');
-  const note = document.getElementById('tideLunarNote');
-  if (!dateEl) return;
-  const ld = lunarDayOf(dateEl.value);
-  if (!ld || ld < 1 || ld > 30) {
-    if (note) note.textContent = '7·8물때는 출조 날짜의 음력일을 기준으로 계산합니다.';
-    return;
-  }
-  const dd = ((ld - 1) % 15) + 1; // 16일부터는 1~15일과 같은 물때가 되풀이된다
-  document.getElementById('fTide7').value = TIDE_7[dd - 1];
-  document.getElementById('fTide8').value = TIDE_8[dd - 1];
-  if (note) note.textContent = `음력 ${ld}일 기준으로 계산했습니다 · 7물때식 ${TIDE_7[dd - 1]} / 8물때식 ${TIDE_8[dd - 1]}`;
-}
 function onStartDateChange() {
   const s = document.getElementById('fDate').value;
   const e = document.getElementById('fEndDate');
   if (s && (!e.value || e.value < s)) e.value = s;
-  updateTides();
 }
 function onEndDateChange() {
   const s = document.getElementById('fDate').value;
@@ -923,6 +874,9 @@ function formatCost(c) {
   const n = Number(c);
   return isNaN(n) ? c : n.toLocaleString('ko-KR') + '원';
 }
+function tideText(t) {
+  return [t && t.tide7, t && t.tide8].filter(Boolean).join(' / ');
+}
 function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -974,7 +928,7 @@ function buildTripCard(t) {
   const dateHtml = t.endDate && t.endDate !== t.date
     ? `${formatKoreanDate(t.date)}<br>↓<br>${formatKoreanDate(t.endDate)}`
     : formatKoreanDate(t.date);
-  const tides = [t.tide7 ? `7물때식: ${t.tide7}` : '', t.tide8 ? `8물때식: ${t.tide8}` : ''].filter(Boolean).join(' · ');
+  const tides = tideText(t);
   const mapUrl = t.mapUrl || `https://map.kakao.com/link/search/${encodeURIComponent(t.port || t.boat || t.title || '낚시')}`;
   const summary = [t.boat, formatCost(t.cost), cap > 0 ? `${conf.length}/${cap}명` : `${conf.length}명`, `대기 ${wait.length}건`].filter(Boolean).join(' · ');
   return `
@@ -1145,8 +1099,8 @@ async function saveNewTrip(e) {
     title: title,
     date: date,
     endDate: document.getElementById('fEndDate').value || date,
-    tide7: document.getElementById('fTide7').value.trim(),
-    tide8: document.getElementById('fTide8').value.trim(),
+    tide7: document.getElementById('fTide').value.trim(),
+    tide8: '',
     port: place,
     boat: document.getElementById('fBoat').value.trim(),
     cost: document.getElementById('fCost').value.trim(),
@@ -1268,16 +1222,8 @@ function openTripEdit(id) {
           <input id="eEndDate" type="date" value="${escapeHtml(t.endDate)}">
         </div>
       </div>
-      <div class="form-grid-2">
-        <div>
-          <label class="field-label">7물때식</label>
-          <input id="eTide7" type="text" value="${escapeHtml(t.tide7)}" placeholder="예: 3물">
-        </div>
-        <div>
-          <label class="field-label">8물때식</label>
-          <input id="eTide8" type="text" value="${escapeHtml(t.tide8)}" placeholder="예: 4물">
-        </div>
-      </div>
+      <label class="field-label">물때와 날씨</label>
+      <input id="eTide" type="text" value="${escapeHtml(tideText(t))}" placeholder="예: 7물 · 맑음">
       <div class="form-grid-2">
         <div>
           <label class="field-label">출항지</label>
@@ -1329,8 +1275,8 @@ async function saveTripEdit(e) {
     title: document.getElementById('eTitle').value.trim(),
     date: document.getElementById('eDate').value,
     endDate: document.getElementById('eEndDate').value,
-    tide7: document.getElementById('eTide7').value.trim(),
-    tide8: document.getElementById('eTide8').value.trim(),
+    tide7: document.getElementById('eTide').value.trim(),
+    tide8: '',
     port: document.getElementById('ePort').value.trim(),
     boat: document.getElementById('eBoat').value.trim(),
     cost: document.getElementById('eCost').value.trim(),
