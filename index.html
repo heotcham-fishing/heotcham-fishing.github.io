@@ -2,29 +2,34 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#123f4d">
 <title>🎣 헛챔질러 · Fishing Club · 출조 통합 관리</title>
 <style>
   :root {
-    --bg: #eef4f7;
+    --bg: #eef2f6;
     --card: #ffffff;
     --card-soft: #e8f1f5;
     --navy-deep: #0b2d39;
-    --navy: #104252;
-    --teal: #0f5f73;
-    --text: #132933;
-    --muted: #5d7480;
-    --border: #d7e4ea;
-    --pill-bg: #e4eef2;
-    --pill-text: #1b4250;
+    --navy: #123f4d;
+    --teal: #16697d;
+    --teal-dark: #115566;
+    --text: #14232b;
+    --muted: #63757f;
+    --border: #dbe5ec;
+    --pill-bg: #e7eef3;
+    --pill-text: #20424f;
     --badge-open-bg: #dff2f7;
     --badge-open-text: #0f5f73;
     --badge-full-bg: #fde8e8;
     --badge-full-text: #b42318;
     --badge-pre-bg: #f1f5f9;
     --badge-pre-text: #475569;
-    --shadow: 0 4px 16px rgba(14, 61, 77, 0.08);
-    --radius: 18px;
+    --beige: #fdf4e2;
+    --beige-line: #f0e3c8;
+    --beige-text: #7a6a4f;
+    --shadow: 0 4px 16px rgba(14, 61, 77, 0.07);
+    --radius: 20px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -32,6 +37,7 @@
     background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
     font-size: 15px; line-height: 1.45;
+    overflow-x: hidden;
   }
   .app-header {
     background: linear-gradient(135deg, var(--navy-deep), var(--navy));
@@ -50,16 +56,18 @@
     font-size: 12px; color: rgba(255,255,255,0.78); margin-top: 3px;
   }
   .container {
-    padding: 14px 14px 36px;
+    padding: 14px 14px calc(36px + env(safe-area-inset-bottom));
     display: flex; flex-direction: column; gap: 14px;
   }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
+    padding: 18px 16px;
     box-shadow: var(--shadow);
+    min-width: 0;
   }
+  .panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .user-bar {
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
@@ -74,13 +82,15 @@
   }
   .btn-primary {
     background: var(--teal); color: #fff;
-    border: none; border-radius: 10px;
-    padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    border: none; border-radius: 12px;
+    padding: 11px 16px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
     text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   }
+  .btn-primary:active { background: var(--teal-dark); }
+  .btn-block { width: 100%; }
   .btn-danger {
     background: #fee2e2; color: #b91c1c;
-    border: none; border-radius: 10px;
+    border: none; border-radius: 12px;
     padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
   }
   .stats-grid {
@@ -109,23 +119,117 @@
   .nav-grid { display: flex; flex-wrap: wrap; gap: 8px; }
   .nav-tab {
     background: var(--pill-bg); color: var(--pill-text);
-    border: none; border-radius: 12px; padding: 10px 14px;
+    border: none; border-radius: 12px; padding: 11px 14px;
     font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
     flex: 1 1 auto; text-align: center; min-width: 80px;
   }
   .nav-tab.active { background: var(--teal); color: #fff; }
-  .section-title { font-size: 18px; font-weight: 800; margin: 0 0 12px; }
+  .section-title { font-size: 20px; font-weight: 800; margin: 0 0 14px; letter-spacing: -0.2px; }
   .filter-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
   select, input, textarea {
-    width: 100%; padding: 10px 12px; border-radius: 12px;
+    width: 100%; padding: 12px 14px; border-radius: 12px;
     border: 1px solid var(--border); background: #fff; color: var(--text);
-    font-family: inherit; font-size: 14px;
+    font-family: inherit; font-size: 15px;
   }
+  input:focus, select:focus, textarea:focus { outline: 2px solid rgba(22,105,125,0.22); border-color: var(--teal); }
   label.field-label {
-    display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 4px;
+    display: block; font-size: 14px; font-weight: 800; color: var(--text); margin: 16px 0 6px;
+    letter-spacing: -0.1px;
   }
+  .field-hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
   .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   @media (max-width: 480px) { .form-grid-2 { grid-template-columns: 1fr; } }
+
+  /* 안내·읽기 전용 박스 */
+  .notice-box {
+    background: var(--beige);
+    border: 1px solid var(--beige-line);
+    border-radius: 14px;
+    padding: 14px 15px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--beige-text);
+    word-break: keep-all;
+  }
+  .readonly-box {
+    background: var(--beige);
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    word-break: break-all;
+  }
+  .readonly-box.empty { color: var(--muted); font-weight: 500; font-size: 14px; }
+  .readonly-box .link-btn {
+    background: none; border: none; padding: 0; margin-left: 4px;
+    color: var(--teal); font-weight: 800; font-size: 14px; font-family: inherit;
+    text-decoration: underline; cursor: pointer;
+  }
+
+  /* 장소 검색 */
+  .search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+  .btn-search {
+    background: var(--teal); color: #fff; border: none; border-radius: 12px;
+    padding: 0 14px; min-width: 72px;
+    font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .toggle-link {
+    background: none; border: none; padding: 10px 0 0; margin: 0;
+    color: var(--teal); font-size: 13.5px; font-weight: 700; font-family: inherit;
+    cursor: pointer; display: block; text-align: left;
+  }
+  .place-results {
+    display: flex; flex-direction: column; gap: 6px;
+    margin-top: 8px; max-height: 280px; overflow-y: auto;
+  }
+  .place-item {
+    display: flex; flex-direction: column; gap: 2px;
+    text-align: left; width: 100%;
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; cursor: pointer; font-family: inherit; color: var(--text);
+  }
+  .place-item strong { font-size: 14px; font-weight: 800; }
+  .place-item span { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .place-item:active { border-color: var(--teal); }
+  .place-empty, .place-loading { font-size: 12.5px; color: var(--muted); padding: 8px 2px; }
+  .pick-box {
+    margin-top: 10px;
+    background: #eef4f7;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+  .pick-box.picked { background: #e8f4f7; color: var(--text); display: flex; flex-direction: column; gap: 2px; }
+  .pick-box.picked strong { font-size: 15px; font-weight: 800; }
+  .pick-box.picked span { font-size: 12px; color: var(--muted); }
+
+  /* 계정 */
+  .acc-card-title { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: -0.2px; }
+  .acc-card-sub { font-size: 13.5px; color: var(--muted); margin: 6px 0 14px; }
+  .acc-role-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .acc-role-row label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .acc-role-row select { padding: 7px 10px; font-size: 13px; border-radius: 10px; }
+  .member-id-card {
+    padding: 13px 16px;
+    background: #eaf0f4;
+    border-color: #dfe8ee;
+    box-shadow: none;
+  }
+  .member-id-text { font-size: 13px; color: var(--muted); word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .admin-fold { padding: 0; overflow: hidden; }
+  .admin-fold > summary {
+    list-style: none; cursor: pointer;
+    padding: 15px 16px; font-size: 13.5px; font-weight: 700; color: var(--muted);
+  }
+  .admin-fold > summary::-webkit-details-marker { display: none; }
+  .admin-fold > summary::before { content: '▶ '; font-size: 10px; }
+  .admin-fold[open] > summary::before { content: '▼ '; }
+  .admin-fold .admin-body { padding: 0 16px 16px; }
+
   .trip-list { display: flex; flex-direction: column; gap: 14px; }
   .trip-card {
     background: var(--card); border: 1px solid var(--border);
@@ -167,15 +271,16 @@
   .modal-backdrop.open { display: flex; }
   .modal-sheet {
     background: #fff; border-radius: 20px; width: 100%; max-width: 560px;
-    max-height: 85vh; overflow-y: auto; padding: 18px 16px 24px;
+    max-height: 85vh; overflow-y: auto; padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
     box-shadow: 0 12px 36px rgba(0,0,0,0.3);
   }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .toast {
-    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--navy-deep); color: #fff; padding: 10px 16px;
     border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200;
     opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    max-width: 86vw; text-align: center;
   }
   .toast.show { opacity: 1; }
   .hidden { display: none !important; }
@@ -199,7 +304,7 @@
       </div>
       <div class="user-actions">
         <button class="btn-soft" onclick="refreshData()">↻ 데이터 새로고침</button>
-        <button class="btn-soft" onclick="switchTab('account')">로그인 / 계정</button>
+        <button class="btn-soft" onclick="switchTab('account')">계정</button>
       </div>
     </div>
     <div class="stats-grid">
@@ -266,66 +371,73 @@
 
   <section id="tab-register" class="card hidden">
     <h2 class="section-title">출조 등록</h2>
+
+    <div class="notice-box">
+      회원이 직접 출조 일정을 등록할 수 있습니다. 등록하면 즉시 모집 중인 일정에 표시됩니다. 등록자 본인 1명은 자동 확정되며, 동반 인원은 모집 정원 내에서 함께 확정할 수 있습니다. 등록 인원은 모집 정원에 포함됩니다. 선비 금액은 안내용이며 앱에서는 입금을 확인하지 않습니다.
+    </div>
+
     <form id="tripForm" onsubmit="saveNewTrip(event)">
-      <label class="field-label">출조명 *</label>
-      <input id="fTitle" type="text" placeholder="예: 아일랜드 열기" required>
+      <label class="field-label">출조 등록자 (로그인 계정 · 자동 입력)</label>
+      <div class="readonly-box" id="fAuthorBox">계정 탭에서 닉네임을 먼저 저장해 주세요.</div>
+
+      <label class="field-label" for="fDate">출조 시작일</label>
+      <input id="fDate" type="date" required onchange="onStartDateChange()">
+
+      <label class="field-label" for="fEndDate">출조 종료일 (당일 출조는 시작일과 동일)</label>
+      <input id="fEndDate" type="date" onchange="onEndDateChange()">
+
       <div class="form-grid-2">
         <div>
-          <label class="field-label">출조일 *</label>
-          <input id="fDate" type="date" required>
-        </div>
-        <div>
-          <label class="field-label">종료일 (연박시)</label>
-          <input id="fEndDate" type="date">
-        </div>
-      </div>
-      <div class="form-grid-2">
-        <div>
-          <label class="field-label">7물때식</label>
+          <label class="field-label" for="fTide7">7물때식</label>
           <input id="fTide7" type="text" placeholder="예: 3물">
         </div>
         <div>
-          <label class="field-label">8물때식</label>
+          <label class="field-label" for="fTide8">8물때식</label>
           <input id="fTide8" type="text" placeholder="예: 4물">
         </div>
       </div>
-      <div class="form-grid-2">
-        <div>
-          <label class="field-label">출항지</label>
-          <input id="fPort" type="text" placeholder="예: 오천항">
-        </div>
-        <div>
-          <label class="field-label">선사 / 장소</label>
-          <input id="fBoat" type="text" placeholder="예: 아일랜드호">
-        </div>
+      <div class="notice-box" style="margin-top:10px;">
+        물때는 출조 날짜를 기준으로 7물때식과 8물때식을 자동 계산합니다. 실제 조석(만조·간조) 정보와는 별개입니다.
       </div>
+      <div class="field-hint" id="tideLunarNote">7·8물때는 출조 날짜의 음력일을 기준으로 계산합니다.</div>
+
+      <label class="field-label" for="fPlaceQuery">출조지·집결 장소 (필수)</label>
+      <div class="search-row">
+        <input id="fPlaceQuery" type="text" placeholder="출조점·식당 상호, 건물명, 항구 또는 주소" autocomplete="off">
+        <button type="button" class="btn-search" onclick="searchPlace()">검색</button>
+      </div>
+      <button type="button" class="toggle-link" id="placeManualToggle" onclick="togglePlaceManual()">▶ 목록에 없는 장소 직접 입력</button>
+      <div id="placeManualBox" class="hidden" style="margin-top:8px;">
+        <input id="fPlaceManual" type="text" placeholder="예: 평택시 비전2로 25 ○○식당" oninput="onManualPlaceInput()">
+      </div>
+      <div id="placeResults" class="place-results hidden"></div>
+      <div id="placePick" class="pick-box">검색 결과를 선택하거나 출항지를 직접 입력해 주세요.</div>
+
+      <label class="field-label" for="fTitle">출조명 / 어종</label>
+      <input id="fTitle" type="text" placeholder="예: 방어 지깅 출조" required>
+
+      <label class="field-label" for="fBoat">선사 / 장소</label>
+      <input id="fBoat" type="text" placeholder="예: 아일랜드호">
+
       <div class="form-grid-2">
         <div>
-          <label class="field-label">선비 (원)</label>
+          <label class="field-label" for="fCost">선비 (원)</label>
           <input id="fCost" type="number" min="0" step="1000" placeholder="예: 120000">
         </div>
         <div>
-          <label class="field-label">정원 (명)</label>
+          <label class="field-label" for="fCap">정원 (명)</label>
           <input id="fCap" type="number" min="0" placeholder="예: 21">
         </div>
       </div>
-      <div class="form-grid-2">
-        <div>
-          <label class="field-label">모집 상태</label>
-          <select id="fStatus">
-            <option value="open">모집중</option>
-            <option value="pre">모집전</option>
-            <option value="full">마감</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-label">등록자</label>
-          <input id="fAuthor" type="text" placeholder="닉네임">
-        </div>
-      </div>
-      <label class="field-label">비고</label>
-      <textarea id="fMemo" rows="2" placeholder="안내사항 입력"></textarea>
-      <button type="submit" class="btn-primary" style="margin-top:14px; width:100%;">출조 등록하기</button>
+
+      <label class="field-label" for="fCompany">동반 인원</label>
+      <input id="fCompany" type="number" min="0" value="0" placeholder="0">
+      <div class="field-hint">동반 인원은 모집 정원 안에서 함께 확정됩니다. 정원을 넘으면 대기로 접수됩니다.</div>
+
+      <label class="field-label" for="fMemo">비고</label>
+      <textarea id="fMemo" rows="3" placeholder="집합 시간, 대여료 등 안내사항"></textarea>
+
+      <button type="submit" class="btn-primary btn-block" style="margin-top:18px;">출조 등록하기</button>
     </form>
   </section>
 
@@ -361,21 +473,38 @@
     </div>
   </section>
 
-  <section id="tab-account" class="card hidden">
-    <h2 class="section-title">계정 및 시트 연동</h2>
-    <label class="field-label">닉네임</label>
-    <input id="accName" type="text" placeholder="예: 이정연 82 평택">
-    <label class="field-label">등급</label>
-    <select id="accRole">
-      <option value="일반 회원">일반 회원</option>
-      <option value="운영진">운영진</option>
-      <option value="부매니저">부매니저</option>
-      <option value="매니저">매니저</option>
-    </select>
-    <label class="field-label">구글 시트 Apps Script 웹앱 URL (선택)</label>
-    <input id="accApiUrl" type="url" value="https://script.google.com/macros/s/AKfycbyi0y1-pmJB34xsOAFIqB3HvjvFxuqZSHl0yfu8xcE5mw7krUgfdSHcmckc7zLoZizr/exec" placeholder="https://script.google.com/macros/s/.../exec">
-    <div style="font-size:12px; color:var(--muted); margin-top:6px;">기본값이 미리 입력되어 있습니다. 비워 두면 기본 연동 주소로 연결되며, 다른 주소를 저장하면 그 주소가 우선합니다.</div>
-    <button class="btn-primary" style="margin-top:14px; width:100%;" onclick="saveAccount()">저장하기</button>
+  <section id="tab-account" class="panel hidden">
+    <div class="card">
+      <h2 class="acc-card-title">헛챔질러 전용 닉네임</h2>
+      <div class="acc-card-sub">카카오톡·카페 닉네임과 별도로 사용합니다.</div>
+      <input id="accName" type="text" list="nameOptions" placeholder="예: 이정연 82 평택" oninput="updateAccountHint()">
+      <datalist id="nameOptions"></datalist>
+      <div class="field-hint" id="accNameHint"></div>
+      <button class="btn-primary" style="margin-top:14px;" onclick="saveNickname()">닉네임 저장</button>
+      <div class="acc-role-row">
+        <label for="accRole">역할</label>
+        <select id="accRole">
+          <option value="일반 회원">일반 회원</option>
+          <option value="운영진">운영진</option>
+          <option value="부매니저">부매니저</option>
+          <option value="매니저">매니저</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card member-id-card">
+      <div class="member-id-text" id="memberIdText">회원번호: —</div>
+    </div>
+
+    <details class="card admin-fold" id="adminFold">
+      <summary>관리자 연동 설정</summary>
+      <div class="admin-body">
+        <label class="field-label" for="accApiUrl" style="margin-top:0;">구글 시트 Apps Script 웹앱 URL</label>
+        <input id="accApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+        <div class="field-hint">비워 두면 기본 연동 주소로 연결됩니다. 다른 주소를 저장하면 그 주소가 우선합니다.</div>
+        <button class="btn-soft" style="margin-top:12px;" onclick="saveAdminSettings()">연동 주소 저장</button>
+      </div>
+    </details>
   </section>
 
   <section id="tab-members" class="card hidden">
@@ -439,7 +568,12 @@
 <script>
 const WEEKDAYS = ['일','월','화','수','목','금','토'];
 const STORE_KEY = 'hc_web_store_v1';
+const MEMBER_KEY = 'hc_member_id';
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyi0y1-pmJB34xsOAFIqB3HvjvFxuqZSHl0yfu8xcE5mw7krUgfdSHcmckc7zLoZizr/exec';
+
+/* 7물때식(서해) · 8물때식(남해·동해) — 음력 1~15일 기준, 16일부터는 같은 순서가 반복된다 */
+const TIDE_7 = ['7물','8물','9물','10물','11물','12물','13물','조금','무시','1물','2물','3물','4물','5물','6물'];
+const TIDE_8 = ['8물','9물','10물','11물','12물','13물','14물','조금','1물','2물','3물','4물','5물','6물','7물'];
 
 function loadStore() {
   try {
@@ -470,6 +604,30 @@ function getProfile() {
     apiUrl: getApiUrl()
   };
 }
+function profileName() {
+  const n = getProfile().name;
+  return n === '게스트' ? '' : n;
+}
+/* 회원번호: 처음 한 번 만들고 로컬 저장 + 쿠키에 남겨 다시 열어도 같은 번호를 쓴다 */
+function ensureMemberId() {
+  let id = '';
+  try { id = localStorage.getItem(MEMBER_KEY) || ''; } catch (e) {}
+  if (!id) id = readCookie(MEMBER_KEY);
+  if (!id) {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      id = window.crypto.randomUUID();
+    } else {
+      id = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : ((r & 0x3) | 0x8);
+        return v.toString(16);
+      });
+    }
+  }
+  try { localStorage.setItem(MEMBER_KEY, id); } catch (e) {}
+  writeCookie(MEMBER_KEY, id);
+  return id;
+}
 // 저장된 URL이 있으면 그 값, 없으면(처음 접속한 기기 또는 비워 둔 경우) 기본 연동 주소를 사용
 function getApiUrl() {
   const saved = (localStorage.getItem('hc_api_url') || '').trim();
@@ -480,7 +638,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(window._tt);
-  window._tt = setTimeout(() => el.classList.remove('show'), 2600);
+  window._tt = setTimeout(() => el.classList.remove('show'), 2800);
 }
 function snapshotStore() {
   return JSON.stringify(loadStore());
@@ -531,51 +689,227 @@ async function refreshData() {
   renderAll();
   showToast(ok ? '새로고침 완료' : '시트 연동에 실패했습니다 (저장된 데이터 표시 중)');
 }
-async function saveAccount() {
-  const name = document.getElementById('accName').value.trim() || '게스트';
+
+/* ---------------- 계정 ---------------- */
+async function saveNickname() {
+  const name = document.getElementById('accName').value.trim();
   const role = document.getElementById('accRole').value;
-  const apiUrl = document.getElementById('accApiUrl').value.trim();
-  localStorage.setItem('hc_user_name', name);
-  localStorage.setItem('hc_user_role', role);
+  if (!name) { showToast('닉네임을 입력해 주세요'); return; }
+  try {
+    localStorage.setItem('hc_user_name', name);
+    localStorage.setItem('hc_user_role', role);
+  } catch (e) {}
   writeCookie('hc_user_name', name);
   writeCookie('hc_user_role', role);
-  if (apiUrl) {
-    localStorage.setItem('hc_api_url', apiUrl);
-  } else {
-    localStorage.removeItem('hc_api_url');
-  }
+  ensureMemberId();
   renderAll();
-  showToast('저장되었습니다');
-  switchTab('trips');
-  // 닉네임이 새로 정해졌으면 전체 회원 명부에도 등록 (이미 있으면 건드리지 않음)
-  if (name && name !== '게스트') {
-    try {
-      const json = await apiPost('upsertMember', { member: { name: name, role: role.replace(/ /g, '') }, createOnly: true });
-      applyServerData(json);
-    } catch (e) {
-      console.warn('회원 명부 반영 실패:', e);
-    }
+  showToast('닉네임이 저장되었습니다');
+  // 처음 정한 닉네임이면 시트 명부에도 등록 (이미 있으면 건드리지 않음)
+  try {
+    const json = await apiPost('upsertMember', { member: { name: name, role: role.replace(/ /g, '') }, createOnly: true });
+    applyServerData(json);
+  } catch (e) {
+    console.warn('회원 명부 반영 실패:', e);
   }
-  syncFromSheet();
 }
+function saveAdminSettings() {
+  const apiUrl = document.getElementById('accApiUrl').value.trim();
+  if (apiUrl) localStorage.setItem('hc_api_url', apiUrl);
+  else localStorage.removeItem('hc_api_url');
+  showToast(apiUrl ? '연동 주소가 저장되었습니다' : '기본 연동 주소를 사용합니다');
+}
+function renderAccount() {
+  const p = getProfile();
+  document.getElementById('accName').value = p.name === '게스트' ? '' : p.name;
+  document.getElementById('accRole').value = p.role;
+  document.getElementById('accApiUrl').value = localStorage.getItem('hc_api_url') || '';
+  document.getElementById('memberIdText').textContent = '회원번호: ' + ensureMemberId();
+  updateAccountHint();
+}
+function knownNames() {
+  const set = new Set();
+  const s = loadStore();
+  (s.members || []).forEach(m => { if (m && m.name) set.add(m.name); });
+  (s.trips || []).forEach(t => {
+    (t.confirmed || []).forEach(n => { if (n) set.add(n); });
+    (t.waitlist || []).forEach(n => { if (n) set.add(n); });
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'ko'));
+}
+function renderNameOptions() {
+  const dl = document.getElementById('nameOptions');
+  if (!dl) return;
+  dl.innerHTML = knownNames().map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+}
+function updateAccountHint() {
+  const hint = document.getElementById('accNameHint');
+  const el = document.getElementById('accName');
+  if (!hint || !el) return;
+  const v = (el.value || '').trim();
+  if (!v) {
+    hint.textContent = '카페·카카오톡 닉네임과 관계없이 이 사이트에서만 쓰는 이름입니다.';
+  } else if (knownNames().includes(v)) {
+    hint.textContent = '시트 명단에 있는 이름입니다. 기존 신청 기록과 이어집니다.';
+  } else {
+    hint.textContent = '시트 명단에 없는 이름입니다. 기존 신청과 이어지려면 명단의 이름과 똑같이 입력해 주세요.';
+  }
+}
+
 function switchTab(tab) {
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   ['trips','register','my','kings','rules','account','members'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
   });
-  if (tab === 'account') {
-    const p = getProfile();
-    document.getElementById('accName').value = p.name === '게스트' ? '' : p.name;
-    document.getElementById('accRole').value = p.role;
-    document.getElementById('accApiUrl').value = p.apiUrl;
-  }
-  if (tab === 'register') {
-    const p = getProfile();
-    if (!document.getElementById('fAuthor').value && p.name !== '게스트') {
-      document.getElementById('fAuthor').value = p.name;
-    }
+  if (tab === 'account') renderAccount();
+  if (tab === 'register') renderRegisterHeader();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------------- 출조 등록 화면 ---------------- */
+function renderRegisterHeader() {
+  const box = document.getElementById('fAuthorBox');
+  const name = profileName();
+  if (name) {
+    box.classList.remove('empty');
+    box.textContent = name;
+  } else {
+    box.classList.add('empty');
+    box.innerHTML = '계정 탭에서 닉네임을 먼저 저장해 주세요. <button type="button" class="link-btn" onclick="switchTab(\'account\')">계정으로 이동</button>';
   }
 }
+function lunarDayOf(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d)) return null;
+  try {
+    const fmt = new Intl.DateTimeFormat('ko-KR', { calendar: 'chinese', day: 'numeric' });
+    if (typeof fmt.formatToParts === 'function') {
+      const part = fmt.formatToParts(d).find(p => p.type === 'day');
+      if (part) {
+        const m = String(part.value).match(/\d+/);
+        if (m) return Number(m[0]);
+      }
+    }
+    const m2 = String(fmt.format(d)).match(/\d+/);
+    if (m2) return Number(m2[0]);
+  } catch (e) {}
+  return null;
+}
+function updateTides() {
+  const dateEl = document.getElementById('fDate');
+  const note = document.getElementById('tideLunarNote');
+  if (!dateEl) return;
+  const ld = lunarDayOf(dateEl.value);
+  if (!ld || ld < 1 || ld > 30) {
+    if (note) note.textContent = '7·8물때는 출조 날짜의 음력일을 기준으로 계산합니다.';
+    return;
+  }
+  document.getElementById('fTide7').value = TIDE_7[ld - 1];
+  document.getElementById('fTide8').value = TIDE_8[ld - 1];
+  if (note) note.textContent = `음력 ${ld}일 기준으로 계산했습니다 · 7물때식 ${TIDE_7[ld - 1]} / 8물때식 ${TIDE_8[ld - 1]}`;
+}
+function onStartDateChange() {
+  const s = document.getElementById('fDate').value;
+  const e = document.getElementById('fEndDate');
+  if (s && (!e.value || e.value < s)) e.value = s;
+  updateTides();
+}
+function onEndDateChange() {
+  const s = document.getElementById('fDate').value;
+  const e = document.getElementById('fEndDate');
+  if (s && e.value && e.value < s) {
+    e.value = s;
+    showToast('종료일이 시작일보다 빨라 시작일로 맞췄습니다');
+  }
+}
+
+/* 장소 검색 (OpenStreetMap Nominatim, 한국만) */
+let PLACE_RESULTS = [];
+let selectedPlace = '';
+
+async function searchPlace() {
+  const q = document.getElementById('fPlaceQuery').value.trim();
+  const box = document.getElementById('placeResults');
+  if (q.length < 2) { showToast('출조지 이름이나 주소를 두 글자 이상 입력해 주세요'); return; }
+  box.classList.remove('hidden');
+  box.innerHTML = '<div class="place-loading">검색 중…</div>';
+  try {
+    const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=6&accept-language=ko&q='
+      + encodeURIComponent(q);
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const list = await res.json();
+    PLACE_RESULTS = Array.isArray(list) ? list : [];
+    renderPlaceResults();
+  } catch (e) {
+    console.warn('장소 검색 실패:', e);
+    box.innerHTML = '<div class="place-empty">검색에 실패했습니다. ‘목록에 없는 장소 직접 입력’으로 적어 주세요.</div>';
+  }
+}
+function renderPlaceResults() {
+  const box = document.getElementById('placeResults');
+  if (!PLACE_RESULTS.length) {
+    box.innerHTML = '<div class="place-empty">검색 결과가 없습니다. ‘목록에 없는 장소 직접 입력’으로 적어 주세요.</div>';
+    return;
+  }
+  box.innerHTML = PLACE_RESULTS.map((r, i) => {
+    const name = placeName(r);
+    return `<button type="button" class="place-item" onclick="pickPlace(${i})">
+      <strong>${escapeHtml(name)}</strong><span>${escapeHtml(r.display_name || '')}</span>
+    </button>`;
+  }).join('');
+}
+function placeName(r) {
+  const raw = (r && (r.name || (r.display_name || '').split(',')[0])) || '';
+  return String(raw).trim();
+}
+function pickPlace(i) {
+  const r = PLACE_RESULTS[i];
+  if (!r) return;
+  const name = placeName(r);
+  selectedPlace = name;
+  document.getElementById('fPlaceQuery').value = name;
+  document.getElementById('placeResults').classList.add('hidden');
+  setPlacePick(name, r.display_name || '');
+}
+function setPlacePick(name, address) {
+  const box = document.getElementById('placePick');
+  if (name) {
+    box.classList.add('picked');
+    box.innerHTML = `<strong>${escapeHtml(name)}</strong>${address ? `<span>${escapeHtml(address)}</span>` : ''}`;
+  } else {
+    box.classList.remove('picked');
+    box.textContent = '검색 결과를 선택하거나 출항지를 직접 입력해 주세요.';
+  }
+}
+function togglePlaceManual() {
+  const box = document.getElementById('placeManualBox');
+  const btn = document.getElementById('placeManualToggle');
+  const open = box.classList.contains('hidden');
+  box.classList.toggle('hidden', !open);
+  btn.textContent = (open ? '▼' : '▶') + ' 목록에 없는 장소 직접 입력';
+  if (open) document.getElementById('fPlaceManual').focus();
+}
+function onManualPlaceInput() {
+  const v = document.getElementById('fPlaceManual').value.trim();
+  selectedPlace = v;
+  if (v) {
+    document.getElementById('fPlaceQuery').value = v;
+    setPlacePick(v, '직접 입력');
+  } else {
+    setPlacePick('', '');
+  }
+}
+function resetPlacePicker() {
+  PLACE_RESULTS = [];
+  selectedPlace = '';
+  document.getElementById('fPlaceQuery').value = '';
+  document.getElementById('fPlaceManual').value = '';
+  document.getElementById('placeResults').innerHTML = '';
+  document.getElementById('placeResults').classList.add('hidden');
+  setPlacePick('', '');
+}
+
 function formatKoreanDate(s) {
   if (!s) return '';
   const d = new Date(s + 'T00:00:00');
@@ -630,12 +964,14 @@ function statusBadge(t) {
   return '<span class="status-badge status-open">모집중</span>';
 }
 function buildTripCard(t) {
-  const me = getProfile().name;
+  const me = profileName();
   const conf = t.confirmed || [], wait = t.waitlist || [], cap = Number(t.cap || 0);
   const isFull = t.status === 'full' || (cap > 0 && conf.length >= cap);
-  const inConf = conf.includes(me), inWait = wait.includes(me);
+  const inConf = !!me && conf.includes(me), inWait = !!me && wait.includes(me);
   const btnText = inConf ? '신청 취소' : (inWait ? '대기 취소' : (isFull ? '대기 신청' : '신청하기'));
-  const dateHtml = t.endDate ? `${formatKoreanDate(t.date)}<br>↓<br>${formatKoreanDate(t.endDate)}` : formatKoreanDate(t.date);
+  const dateHtml = t.endDate && t.endDate !== t.date
+    ? `${formatKoreanDate(t.date)}<br>↓<br>${formatKoreanDate(t.endDate)}`
+    : formatKoreanDate(t.date);
   const tides = [t.tide7 ? `7물때식: ${t.tide7}` : '', t.tide8 ? `8물때식: ${t.tide8}` : ''].filter(Boolean).join(' · ');
   const mapUrl = t.mapUrl || `https://map.kakao.com/link/search/${encodeURIComponent(t.port || t.boat || t.title || '낚시')}`;
   const summary = [t.boat, formatCost(t.cost), cap > 0 ? `${conf.length}/${cap}명` : `${conf.length}명`, `대기 ${wait.length}건`].filter(Boolean).join(' · ');
@@ -664,8 +1000,8 @@ function buildTripCard(t) {
   `;
 }
 async function toggleApply(id) {
-  const me = getProfile().name;
-  if (me === '게스트') { showToast('먼저 [계정]에서 닉네임을 설정해 주세요'); switchTab('account'); return; }
+  const me = profileName();
+  if (!me) { showToast('먼저 [계정]에서 닉네임을 설정해 주세요'); switchTab('account'); return; }
   const s = loadStore();
   const t = s.trips.find(x => x.id === id);
   if (!t) return;
@@ -715,11 +1051,11 @@ function renderTrips() {
     : `<div class="empty-state"><strong>등록된 출조 일정이 없습니다</strong>상단 '출조 등록'에서 일정을 추가해 주세요.</div>`;
 }
 function renderMyTrips() {
-  const me = getProfile().name;
-  const list = loadStore().trips.filter(t => (t.confirmed || []).includes(me) || (t.waitlist || []).includes(me));
+  const me = profileName();
+  const list = me ? loadStore().trips.filter(t => (t.confirmed || []).includes(me) || (t.waitlist || []).includes(me)) : [];
   document.getElementById('myTripList').innerHTML = list.length
     ? list.map(buildTripCard).join('')
-    : `<div class="empty-state"><strong>신청한 출조가 없습니다</strong></div>`;
+    : `<div class="empty-state"><strong>${me ? '신청한 출조가 없습니다' : '닉네임이 아직 없습니다'}</strong>${me ? '출조 일정에서 신청해 보세요.' : '계정 탭에서 닉네임을 저장해 주세요.'}</div>`;
 }
 function computeKings(year) {
   const counts = {}, seen = new Set();
@@ -776,39 +1112,98 @@ function renderMembers() {
       </div>`).join('')
     : `<div class="empty-state"><strong>등록된 회원이 없습니다</strong></div>`;
 }
+
+/* ---------------- 출조 등록 ---------------- */
 async function saveNewTrip(e) {
   e.preventDefault();
-  const s = loadStore();
+  const me = profileName();
+  if (!me) { showToast('먼저 [계정]에서 닉네임을 저장해 주세요'); switchTab('account'); return; }
+
+  const title = document.getElementById('fTitle').value.trim();
+  if (!title) { showToast('출조명을 입력해 주세요'); return; }
+  const date = document.getElementById('fDate').value;
+  if (!date) { showToast('출조 시작일을 선택해 주세요'); return; }
+
+  const place = (selectedPlace
+    || document.getElementById('fPlaceManual').value.trim()
+    || document.getElementById('fPlaceQuery').value.trim());
+  if (!place) { showToast('출조지·집결 장소를 검색해 고르거나 직접 입력해 주세요'); return; }
+
+  const cap = Number(document.getElementById('fCap').value || 0);
+  let company = Number(document.getElementById('fCompany').value || 0);
+  if (!isFinite(company) || company < 0) company = 0;
+  if (cap > 0 && company > cap - 1) {
+    company = Math.max(0, cap - 1);
+    document.getElementById('fCompany').value = company;
+    showToast('동반 인원은 정원 안에서만 함께 확정됩니다 (' + company + '명으로 조정)');
+  }
+
   const trip = {
     id: newId(),
-    title: document.getElementById('fTitle').value.trim(),
-    date: document.getElementById('fDate').value,
-    endDate: document.getElementById('fEndDate').value,
+    title: title,
+    date: date,
+    endDate: document.getElementById('fEndDate').value || date,
     tide7: document.getElementById('fTide7').value.trim(),
     tide8: document.getElementById('fTide8').value.trim(),
-    port: document.getElementById('fPort').value.trim(),
+    port: place,
     boat: document.getElementById('fBoat').value.trim(),
     cost: document.getElementById('fCost').value.trim(),
-    cap: Number(document.getElementById('fCap').value || 0),
-    status: document.getElementById('fStatus').value,
-    author: document.getElementById('fAuthor').value.trim() || getProfile().name,
+    cap: cap,
+    status: 'open',
+    author: me,
     memo: document.getElementById('fMemo').value.trim(),
     confirmed: [], waitlist: [], attended: []
   };
+
   const snap = snapshotStore();
+  const s = loadStore();
   s.trips.push(trip); saveStore(s); renderAll();
+
   try {
-    const json = await apiPost('addTrip', { trip: trip });
+    let json = await apiPost('addTrip', { trip: trip });
     applyServerData(json);
-    e.target.reset();
-    switchTab('trips');
-    showToast('출조가 등록되었습니다');
   } catch (err) {
     restoreStore(snap);
     showToast('출조 등록 실패 — 시트에 저장되지 않았습니다');
     console.warn(err);
+    return;
   }
+
+  // 등록자 본인 + 동반 인원을 참가자 명단에 확정으로 올린다 (정원을 넘으면 대기로 접수)
+  const names = [me].concat(Array.from({ length: company }, (_, i) => me + ' 동반' + (i + 1)));
+  let partError = null;
+  try {
+    for (const nm of names) {
+      const cur = loadStore().trips.find(t => t.id === trip.id);
+      const already = cur && ((cur.confirmed || []).includes(nm) || (cur.waitlist || []).includes(nm));
+      if (already) continue;
+      const json = await apiPost('applyTrip', { tripId: trip.id, name: nm });
+      applyServerData(json);
+    }
+  } catch (err) {
+    partError = err;
+    console.warn('참가자 확정 실패:', err);
+  }
+
+  const saved = loadStore().trips.find(t => t.id === trip.id);
+  let msg = '출조가 등록되었습니다';
+  if (saved) {
+    const confCount = names.filter(n => (saved.confirmed || []).includes(n)).length;
+    const waitCount = names.filter(n => (saved.waitlist || []).includes(n)).length;
+    if (confCount) msg += ` · ${confCount}명 확정`;
+    if (waitCount) msg += ` · ${waitCount}명 대기`;
+  }
+  if (partError) msg += ' (참가자 일부는 확정되지 않았습니다)';
+
+  e.target.reset();
+  document.getElementById('fCompany').value = 0;
+  resetPlacePicker();
+  renderRegisterHeader();
+  switchTab('trips');
+  showToast(msg);
+  syncFromSheet();
 }
+
 function openTripModal(id) {
   const t = loadStore().trips.find(x => x.id === id); if (!t) return;
   document.getElementById('modalTripTitle').textContent = t.title;
@@ -1017,7 +1412,18 @@ async function deleteMember(name) {
   }
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-function renderAll() { renderHeaderAndStats(); renderKings(); renderTrips(); renderMyTrips(); renderRules(); renderMembers(); }
+function renderAll() {
+  renderHeaderAndStats();
+  renderKings();
+  renderTrips();
+  renderMyTrips();
+  renderRules();
+  renderMembers();
+  renderNameOptions();
+  renderRegisterHeader();
+  renderAccount();
+}
+ensureMemberId();
 renderAll();
 // 첫 접속이면 즉시 불러오고, 이미 캐시가 있어도 백그라운드에서 최신 시트 데이터로 갱신한다
 syncFromSheet();
