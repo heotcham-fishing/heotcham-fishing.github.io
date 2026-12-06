@@ -219,6 +219,11 @@
     border-color: #dfe8ee;
     box-shadow: none;
   }
+  .acc-backup { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border); }
+  .acc-backup-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .acc-link-row { display: flex; gap: 8px; margin-top: 10px; }
+  .acc-link-row input { flex: 1; min-width: 0; font-size: 12px; padding: 9px 10px; }
+  .acc-link-row button { white-space: nowrap; padding: 0 14px; }
   .member-id-text { font-size: 13.5px; color: var(--muted); }
   .member-id-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; letter-spacing: 0; word-break: break-all; }
   .admin-fold { padding: 0; overflow: hidden; }
@@ -717,18 +722,30 @@
     <div class="card">
       <h2 class="acc-card-title">헛챔질러 전용 닉네임</h2>
       <div class="acc-card-sub">카카오톡·카페 닉네임과 동일하게 사용합니다.</div>
-      <input id="accName" type="text" list="nameOptions" placeholder="예: 이정연 82 평택" oninput="updateAccountHint()">
+      <input id="accName" type="text" list="nameOptions" placeholder="예: 이정연 82 평택" oninput="markAccountDirty(); updateAccountHint()">
       <datalist id="nameOptions"></datalist>
       <div class="field-hint" id="accNameHint"></div>
       <button class="btn-primary" style="margin-top:14px;" onclick="saveNickname()">닉네임 저장</button>
       <div class="acc-role-row">
         <label for="accRole">역할</label>
-        <select id="accRole">
+        <select id="accRole" onchange="markAccountRoleDirty()">
           <option value="일반 회원">일반 회원</option>
           <option value="운영진">운영진</option>
           <option value="부매니저">부매니저</option>
           <option value="매니저">매니저</option>
         </select>
+      </div>
+
+      <div class="acc-backup">
+        <div class="acc-backup-title">다른 앱에서 열어도 이름 유지</div>
+        <div class="field-hint">
+          카카오톡·네이버 앱 등 다른 앱의 브라우저는 저장 공간을 따로 씁니다. 그런 앱에서 열었을 때 이름이 비어 보이면,
+          아래 링크를 즐겨찾기나 '나와의 채팅'에 저장해 두세요. 링크를 열면 저장한 이름이 한 번에 불러와집니다.
+        </div>
+        <div class="acc-link-row">
+          <input id="accLinkValue" type="text" readonly placeholder="닉네임을 저장하면 링크가 만들어집니다">
+          <button type="button" class="btn-soft" onclick="copyAccountLink()">링크 복사</button>
+        </div>
       </div>
     </div>
 
@@ -811,15 +828,25 @@ const STORE_KEY = 'hc_web_store_v1';
 const MEMBER_KEY = 'hc_member_id';
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyi0y1-pmJB34xsOAFIqB3HvjvFxuqZSHl0yfu8xcE5mw7krUgfdSHcmckc7zLoZizr/exec';
 
+function lsGet(k) {
+  try { return localStorage.getItem(k) || ''; } catch (e) { return ''; }
+}
+function lsSet(k, v) {
+  try { localStorage.setItem(k, v); return true; } catch (e) { return false; }
+}
+function lsDel(k) {
+  try { localStorage.removeItem(k); } catch (e) {}
+}
+
 function loadStore() {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
+    const raw = lsGet(STORE_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) {}
   return { trips: [], members: [], rules: '', goods: [] };
 }
 function saveStore(data) {
-  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  lsSet(STORE_KEY, JSON.stringify(data));
 }
 function readCookie(k) {
   const m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)'));
@@ -828,26 +855,154 @@ function readCookie(k) {
 function writeCookie(k, v) {
   try { document.cookie = k + '=' + encodeURIComponent(v) + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
 }
+/* 계정 백업용 IndexedDB: localStorage가 비거나 막혀도 이름을 되찾을 수 있게 한 곳 더 둔다 */
+const IDB_NAME = 'hc_account_db';
+const IDB_STORE = 'kv';
+function idbOpen() {
+  return new Promise(function (resolve, reject) {
+    if (!window.indexedDB) { reject(new Error('no indexedDB')); return; }
+    let req;
+    try { req = indexedDB.open(IDB_NAME, 1); } catch (e) { reject(e); return; }
+    req.onupgradeneeded = function () {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = function () { resolve(req.result); };
+    req.onerror = function () { reject(req.error); };
+  });
+}
+function idbSet(k, v) {
+  return idbOpen().then(function (db) {
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(v, k);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { resolve(false); };
+      } catch (e) { resolve(false); }
+    }).then(function (r) { try { db.close(); } catch (e) {} return r; });
+  }).catch(function () { return false; });
+}
+function idbGet(k) {
+  return idbOpen().then(function (db) {
+    return new Promise(function (resolve) {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const rq = tx.objectStore(IDB_STORE).get(k);
+        rq.onsuccess = function () { resolve(rq.result || ''); };
+        rq.onerror = function () { resolve(''); };
+      } catch (e) { resolve(''); }
+    }).then(function (r) { try { db.close(); } catch (e) {} return r; });
+  }).catch(function () { return ''; });
+}
+function normalizeRole(r) {
+  const v = String(r || '').replace(/\s+/g, '');
+  if (v === '운영진' || v === '부매니저' || v === '매니저') return v;
+  return '일반 회원';
+}
+/* 닉네임·역할·연동 주소를 localStorage + 1년 쿠키 + IndexedDB 세 곳에 같이 남긴다 */
+function persistProfile(name, role) {
+  const n = String(name || '').trim();
+  const r = normalizeRole(role);
+  lsSet('hc_user_name', n);
+  lsSet('hc_user_role', r);
+  writeCookie('hc_user_name', n);
+  writeCookie('hc_user_role', r);
+  idbSet('hc_user_name', n);
+  idbSet('hc_user_role', r);
+  return { name: n, role: r };
+}
+let accNameDirty = false;
+let accRoleDirty = false;
+function markAccountDirty() { accNameDirty = true; }
+function markAccountRoleDirty() { accRoleDirty = true; }
 function getProfile() {
-  const name = localStorage.getItem('hc_user_name') || readCookie('hc_user_name') || '게스트';
-  const role = localStorage.getItem('hc_user_role') || readCookie('hc_user_role') || '일반 회원';
-  if (name !== '게스트' && !localStorage.getItem('hc_user_name')) {
-    try { localStorage.setItem('hc_user_name', name); localStorage.setItem('hc_user_role', role); } catch (e) {}
+  let name = lsGet('hc_user_name');
+  let role = lsGet('hc_user_role');
+  if (!name) {
+    // 이 브라우저의 저장소가 비었으면 1년 쿠키에 남겨 둔 이름으로 되살린다
+    name = readCookie('hc_user_name');
+    if (name) {
+      role = role || readCookie('hc_user_role');
+      lsSet('hc_user_name', name);
+      lsSet('hc_user_role', role);
+      idbSet('hc_user_name', name);
+      idbSet('hc_user_role', role);
+    }
+  } else {
+    role = role || readCookie('hc_user_role');
   }
   return {
-    name: name,
-    role: role,
+    name: name || '게스트',
+    role: normalizeRole(role),
     apiUrl: getApiUrl()
   };
+}
+/* 페이지를 열 때 localStorage·쿠키가 모두 비어 있으면 IndexedDB 백업에서 되살린다 */
+async function restoreProfileFromBackup() {
+  if (profileName()) {
+    const p = getProfile();
+    writeCookie('hc_user_name', p.name);
+    writeCookie('hc_user_role', p.role);
+    idbSet('hc_user_name', p.name);
+    idbSet('hc_user_role', p.role);
+    return;
+  }
+  const name = await idbGet('hc_user_name');
+  if (!name) return;
+  const role = await idbGet('hc_user_role');
+  persistProfile(name, role);
+  renderAll();
+  showToast('저장해 둔 닉네임을 불러왔습니다');
+}
+/* 다른 앱(카카오톡·네이버앱 등)에서는 저장소가 따로라서, 계정 링크(?u=)로 열면 그 이름을 바로 되살린다 */
+function restoreProfileFromUrl() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const name = (params.get('u') || '').trim();
+    if (!name) return false;
+    const role = params.get('r') || '';
+    if (getProfile().name !== name) persistProfile(name, role || getProfile().role);
+    const url = new URL(location.href);
+    url.searchParams.delete('u');
+    url.searchParams.delete('r');
+    try { history.replaceState(null, '', url.pathname + (url.search || '') + url.hash); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
 }
 function profileName() {
   const n = getProfile().name;
   return n === '게스트' ? '' : n;
 }
+function accountLink() {
+  const p = getProfile();
+  if (!p.name || p.name === '게스트') return '';
+  return location.origin + location.pathname + '?u=' + encodeURIComponent(p.name) + '&r=' + encodeURIComponent(p.role);
+}
+async function copyAccountLink() {
+  const link = accountLink();
+  const input = document.getElementById('accLinkValue');
+  if (!link) { showToast('먼저 닉네임을 저장해 주세요'); return; }
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(link);
+      copied = true;
+    }
+  } catch (e) {}
+  if (!copied && input) {
+    try {
+      input.focus();
+      input.setSelectionRange(0, link.length);
+      copied = document.execCommand('copy');
+    } catch (e) {}
+  }
+  showToast(copied ? '계정 링크를 복사했습니다' : '링크를 길게 눌러 복사해 주세요');
+}
 /* 회원번호: 처음 한 번 만들고 로컬 저장 + 쿠키에 남겨 다시 열어도 같은 번호를 쓴다 */
 function ensureMemberId() {
   let id = '';
-  try { id = localStorage.getItem(MEMBER_KEY) || ''; } catch (e) {}
+  id = lsGet(MEMBER_KEY);
   if (!id) id = readCookie(MEMBER_KEY);
   if (!id) {
     if (window.crypto && typeof window.crypto.randomUUID === 'function') {
@@ -860,13 +1015,14 @@ function ensureMemberId() {
       });
     }
   }
-  try { localStorage.setItem(MEMBER_KEY, id); } catch (e) {}
+  lsSet(MEMBER_KEY, id);
   writeCookie(MEMBER_KEY, id);
+  idbSet(MEMBER_KEY, id);
   return id;
 }
 // 저장된 URL이 있으면 그 값, 없으면(처음 접속한 기기 또는 비워 둔 경우) 기본 연동 주소를 사용
 function getApiUrl() {
-  const saved = (localStorage.getItem('hc_api_url') || '').trim();
+  const saved = (lsGet('hc_api_url') || '').trim();
   return saved || DEFAULT_API_URL;
 }
 function showToast(msg) {
@@ -932,12 +1088,9 @@ async function saveNickname() {
   const name = document.getElementById('accName').value.trim();
   const role = document.getElementById('accRole').value;
   if (!name) { showToast('닉네임을 입력해 주세요'); return; }
-  try {
-    localStorage.setItem('hc_user_name', name);
-    localStorage.setItem('hc_user_role', role);
-  } catch (e) {}
-  writeCookie('hc_user_name', name);
-  writeCookie('hc_user_role', role);
+  persistProfile(name, role);
+  accNameDirty = false;
+  accRoleDirty = false;
   ensureMemberId();
   renderAll();
   showToast('닉네임이 저장되었습니다');
@@ -951,16 +1104,22 @@ async function saveNickname() {
 }
 function saveAdminSettings() {
   const apiUrl = document.getElementById('accApiUrl').value.trim();
-  if (apiUrl) localStorage.setItem('hc_api_url', apiUrl);
-  else localStorage.removeItem('hc_api_url');
+  if (apiUrl) lsSet('hc_api_url', apiUrl);
+  else lsDel('hc_api_url');
   showToast(apiUrl ? '연동 주소가 저장되었습니다' : '기본 연동 주소를 사용합니다');
 }
 function renderAccount() {
   const p = getProfile();
-  document.getElementById('accName').value = p.name === '게스트' ? '' : p.name;
-  document.getElementById('accRole').value = p.role;
-  document.getElementById('accApiUrl').value = localStorage.getItem('hc_api_url') || '';
+  const savedName = p.name === '게스트' ? '' : p.name;
+  const nameEl = document.getElementById('accName');
+  const roleEl = document.getElementById('accRole');
+  // 입력 중에 배경 동기화(renderAll)가 돌아도 쓰던 글자가 지워지지 않게 한다
+  if (nameEl && !accNameDirty) nameEl.value = savedName;
+  if (roleEl && !accRoleDirty) roleEl.value = p.role;
+  document.getElementById('accApiUrl').value = lsGet('hc_api_url');
   document.getElementById('memberIdValue').textContent = ensureMemberId();
+  const linkEl = document.getElementById('accLinkValue');
+  if (linkEl) linkEl.value = accountLink();
   updateAccountHint();
 }
 function knownNames() {
@@ -984,7 +1143,7 @@ function updateAccountHint() {
   if (!hint || !el) return;
   const v = (el.value || '').trim();
   if (!v) {
-    hint.textContent = '카페·카카오톡 닉네임과 관계없이 이 사이트에서만 쓰는 이름입니다.';
+    hint.textContent = '카카오톡·카페에서 쓰는 닉네임을 그대로 입력해 주세요.';
   } else if (knownNames().includes(v)) {
     hint.textContent = '시트 명단에 있는 이름입니다. 기존 신청 기록과 이어집니다.';
   } else {
@@ -2005,7 +2164,10 @@ function renderAll() {
   renderGoods();
 }
 ensureMemberId();
+const _restoredFromLink = restoreProfileFromUrl();
 renderAll();
+if (_restoredFromLink) showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
+restoreProfileFromBackup();
 // 첫 접속이면 즉시 불러오고, 이미 캐시가 있어도 백그라운드에서 최신 시트 데이터로 갱신한다
 syncFromSheet();
 syncGoods(true);
