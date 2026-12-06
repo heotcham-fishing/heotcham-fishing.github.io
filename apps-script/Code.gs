@@ -8,6 +8,8 @@
  *   { action:'applyTrip',        tripId, name }
  *   { action:'cancelTrip',       tripId, name }
  *   { action:'updateAttendance', tripId, name, attended }
+ *   { action:'editParticipant',  tripId, name, participant:{ name?, type?('확정'|'대기'), paid?, memo? } }
+ *   { action:'deleteParticipant', tripId, name }   // 운영진 명단 삭제(=cancelTrip)
  *   { action:'editTrip',         tripId, trip:{ title, date, endDate, tide7, tide8, kind, port, boat, cost, cap, status, author, memo, mapUrl } }
  *   { action:'deleteTrip',       tripId }
  *   { action:'upsertMember',     member:{ name, role, status, joinDate, memo }, createOnly?:true }
@@ -127,6 +129,11 @@ function handleAction(body) {
     cancelTrip(ctx, body.tripId, body.name);
   } else if (action === 'updateAttendance') {
     updateAttendance(ctx, body.tripId, body.name, body.attended !== false);
+  } else if (action === 'editParticipant') {
+    editParticipant(ctx, body.tripId, body.name, body.participant || body);
+  } else if (action === 'deleteParticipant') {
+    // 운영진이 명단에서 빼는 것도 일반 회원의 신청 취소와 같은 방식으로 지운다
+    cancelTrip(ctx, body.tripId, body.name);
   } else if (action === 'editTrip') {
     editTrip(ctx, body.tripId || (body.trip && body.trip.id), body.trip || body);
   } else if (action === 'deleteTrip') {
@@ -189,11 +196,12 @@ function readAll() {
     var v = p.values;
     var tripId = str(v[C_PART.tripId]);
     if (!tripId) return;
-    if (!byTrip[tripId]) byTrip[tripId] = { conf: [], wait: [], att: [] };
+    if (!byTrip[tripId]) byTrip[tripId] = { conf: [], wait: [], att: [], parts: [] };
     var name = str(v[C_PART.name]);
     if (!name) return;
     var bucket = byTrip[tripId];
-    if (str(v[C_PART.type]).indexOf('대기') >= 0) {
+    var isWait = str(v[C_PART.type]).indexOf('대기') >= 0;
+    if (isWait) {
       if (bucket.wait.indexOf(name) < 0) bucket.wait.push(name);
     } else {
       if (bucket.conf.indexOf(name) < 0) bucket.conf.push(name);
@@ -201,6 +209,15 @@ function readAll() {
     if (isChecked(v[C_PART.attended]) && bucket.att.indexOf(name) < 0) {
       bucket.att.push(name);
     }
+    // 명단 수정 화면(이름·구분·입금·비고)이 쓰는 행 단위 정보
+    bucket.parts.push({
+      name: name,
+      type: isWait ? '대기' : '확정',
+      paid: str(v[C_PART.paid]),
+      attended: isChecked(v[C_PART.attended]),
+      memo: str(v[C_PART.memo]),
+      appliedAt: str(v[C_PART.appliedAt])
+    });
   });
 
   var trips = [];
@@ -211,7 +228,7 @@ function readAll() {
     if (!title && !id) return;
     if (!title) return;
 
-    var bucket = byTrip[id] || { conf: [], wait: [], att: [] };
+    var bucket = byTrip[id] || { conf: [], wait: [], att: [], parts: [] };
     var cap = num(row.values[C_TRIP.cap]);
     var remain = cap > 0 ? Math.max(0, cap - bucket.conf.length) : '';
 
@@ -234,7 +251,8 @@ function readAll() {
       mapUrl: str(row.values[C_TRIP.map]),
       confirmed: bucket.conf,
       waitlist: bucket.wait,
-      attended: bucket.att
+      attended: bucket.att,
+      participants: bucket.parts
     });
 
     // 일정표의 확정/대기/잔여 집계가 명단과 어긋나면 맞춰 준다
@@ -399,6 +417,36 @@ function updateAttendance(ctx, tripId, name, attended) {
   rows.forEach(function (row) {
     ctx.parts.getRange(row, C_PART.attended + 1).setValue(attended ? 'O' : '');
   });
+}
+
+// 운영진이 명단의 한 사람을 직접 고친다: 이름(닉네임)·구분(확정/대기)·입금상태·비고.
+// 넘어온 값만 바꾸고, 나머지 시트 값은 그대로 둔다. 출조일·출조명은 출조 쪽 값을 따른다.
+function editParticipant(ctx, tripId, name, p) {
+  tripId = str(tripId);
+  name = str(name);
+  p = p || {};
+  if (!tripId || !name) throw new Error('출조ID와 닉네임이 필요합니다');
+
+  var rows = findParticipantRows(ctx.parts, tripId, name);
+  if (!rows.length) throw new Error('명단에 없는 참가자입니다: ' + name);
+
+  var newName = p.name !== undefined ? str(p.name) : name;
+  if (!newName) throw new Error('닉네임이 필요합니다');
+  if (newName !== name && findParticipantRows(ctx.parts, tripId, newName).length) {
+    throw new Error('이미 명단에 있는 이름입니다: ' + newName);
+  }
+  var type = '';
+  if (p.type !== undefined) type = str(p.type).indexOf('대기') >= 0 ? '대기' : '확정';
+
+  rows.forEach(function (row) {
+    if (newName !== name) ctx.parts.getRange(row, C_PART.name + 1).setValue(newName);
+    if (type) ctx.parts.getRange(row, C_PART.type + 1).setValue(type);
+    if (p.paid !== undefined) ctx.parts.getRange(row, C_PART.paid + 1).setValue(str(p.paid));
+    if (p.memo !== undefined) ctx.parts.getRange(row, C_PART.memo + 1).setValue(str(p.memo));
+  });
+
+  var tripRow = findTripRow(ctx.trips, tripId);
+  if (tripRow > 0) refreshTripCounts(ctx, tripRow);
 }
 
 // 기존 출조의 내용을 고친다. 넘어온 값만 바꾸고, 나머지는 시트에 있던 값을 그대로 둔다.

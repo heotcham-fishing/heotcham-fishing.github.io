@@ -116,6 +116,35 @@
     background: var(--badge-open-bg); color: var(--badge-open-text);
     font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 999px;
   }
+  /* 참가자 명단 행 — 왼쪽에 이름·비고, 오른쪽에 참석·수정·삭제 버튼.
+     폰 폭이 좁으면 버튼 줄이 아래로 내려가 오른쪽에 붙는다. */
+  .part-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap;
+    background: var(--card-soft); padding: 8px 10px; border-radius: 12px; margin-bottom: 6px;
+  }
+  .part-main { flex: 1 1 120px; min-width: 0; }
+  .part-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .part-name .part-idx { color: var(--muted); font-weight: 800; font-size: 11.5px; margin-right: 4px; }
+  .part-note {
+    font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .part-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-left: auto; }
+  .part-btn {
+    border: 1px solid var(--border); background: #fff; color: var(--pill-text);
+    border-radius: 9px; padding: 5px 8px; font-size: 11.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; white-space: nowrap; line-height: 1.35;
+  }
+  .part-btn:active { transform: translateY(1px); }
+  .part-btn.att { color: var(--teal-dark); }
+  .part-btn.att.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .part-btn.edit { color: var(--teal-dark); background: #eaf6f8; border-color: #cfe8ec; }
+  .part-btn.del { color: #b91c1c; background: #fee2e2; border-color: #fecaca; }
+  .staff-hint {
+    font-size: 12px; font-weight: 700; color: var(--teal-dark);
+    background: #eaf6f8; border: 1px solid #cfe8ec; border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 10px;
+  }
   .nav-grid { display: flex; flex-wrap: wrap; gap: 8px; }
   .nav-tab {
     background: var(--pill-bg); color: var(--pill-text);
@@ -1587,17 +1616,38 @@ async function saveNewTrip(e) {
 function openTripModal(id) {
   const t = loadStore().trips.find(x => x.id === id); if (!t) return;
   document.getElementById('modalTripTitle').textContent = t.title;
-  const conf = t.confirmed || [], wait = t.waitlist || [], att = t.attended || [];
+  const conf = t.confirmed || [], wait = t.waitlist || [];
+  const staff = isStaff();
   document.getElementById('modalTripBody').innerHTML = `
     <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
+    ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제를 바로 할 수 있습니다.</div>' : ''}
     <h4 style="margin:8px 0;">확정 명단 (${conf.length}명)</h4>
-    ${conf.length ? conf.map(n => `<div class="rank-row" style="margin-bottom:6px;"><span>${escapeHtml(n)}</span><button class="btn-soft" style="padding:4px 8px; font-size:12px;" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(n)}')">${att.includes(n)?'✅ 참석완료':'참석 체크'}</button></div>`).join('') : '<div style="font-size:13px; color:var(--muted);">확정 신청자가 없습니다.</div>'}
+    ${conf.length ? conf.map(n => participantRow(t, n, '', staff)).join('') : '<div style="font-size:13px; color:var(--muted);">확정 신청자가 없습니다.</div>'}
     <h4 style="margin:12px 0 8px;">대기 명단 (${wait.length}명)</h4>
-    ${wait.length ? wait.map((n,i) => `<div class="rank-row" style="margin-bottom:6px;"><span>대기 ${i+1} · ${escapeHtml(n)}</span></div>`).join('') : '<div style="font-size:13px; color:var(--muted);">대기자가 없습니다.</div>'}
+    ${wait.length ? wait.map((n,i) => participantRow(t, n, '대기 ' + (i+1), staff)).join('') : '<div style="font-size:13px; color:var(--muted);">대기자가 없습니다.</div>'}
     <button class="btn-primary" style="width:100%; margin-top:16px;" onclick="openTripEdit('${escapeJs(t.id)}')">✏️ 출조 수정</button>
     <button class="btn-danger" style="width:100%; margin-top:8px;" onclick="deleteTrip('${escapeJs(t.id)}')">출조 삭제</button>
   `;
   document.getElementById('tripModal').classList.add('open');
+}
+// 명단 한 줄. 이름·비고는 왼쪽, 참석 체크와 (운영진이면) 수정·삭제 버튼은 오른쪽.
+function participantRow(t, name, idxLabel, staff) {
+  const att = (t.attended || []).includes(name);
+  const p = (t.participants || []).find(x => x.name === name) || {};
+  const notes = [];
+  if (p.paid) notes.push('입금완료');
+  if (p.memo) notes.push(p.memo);
+  return `<div class="part-row">
+      <div class="part-main">
+        <div class="part-name">${idxLabel ? `<span class="part-idx">${escapeHtml(idxLabel)}</span>` : ''}${escapeHtml(name)}</div>
+        ${notes.length ? `<div class="part-note">${escapeHtml(notes.join(' · '))}</div>` : ''}
+      </div>
+      <div class="part-actions">
+        <button class="part-btn att${att ? ' on' : ''}" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(name)}')">${att ? '✅ 참석완료' : '참석 체크'}</button>
+        ${staff ? `<button class="part-btn edit" onclick="openPartEdit('${escapeJs(t.id)}','${escapeJs(name)}')">✏️ 수정</button>
+        <button class="part-btn del" onclick="deleteParticipant('${escapeJs(t.id)}','${escapeJs(name)}')">삭제</button>` : ''}
+      </div>
+    </div>`;
 }
 let attendanceBusy = false;
 async function toggleAttended(id, name) {
@@ -1624,6 +1674,116 @@ async function toggleAttended(id, name) {
     console.warn(e);
   } finally {
     attendanceBusy = false;
+  }
+}
+/* ---------------- 명단 수정·삭제 (운영진) ---------------- */
+let partEditing = null;   // { tripId, name }
+let partBusy = false;
+
+function openPartEdit(tripId, name) {
+  if (!isStaff()) { showToast('운영진만 명단을 수정할 수 있습니다'); return; }
+  const t = loadStore().trips.find(x => x.id === tripId); if (!t) return;
+  const p = (t.participants || []).find(x => x.name === name) || {};
+  const isWait = (t.waitlist || []).includes(name);
+  partEditing = { tripId: tripId, name: name };
+  const tripLine = document.getElementById('peTripLine');
+  if (tripLine) tripLine.textContent = t.title + ' · ' + formatKoreanDate(t.date);
+  document.getElementById('peName').value = name;
+  document.getElementById('peType').value = (p.type || (isWait ? '대기' : '확정')).indexOf('대기') >= 0 ? '대기' : '확정';
+  document.getElementById('pePaid').value = p.paid ? 'O' : '';
+  document.getElementById('peMemo').value = p.memo || '';
+  document.getElementById('partEditModal').classList.add('show');
+}
+function closePartEdit() {
+  const m = document.getElementById('partEditModal');
+  if (m) m.classList.remove('show');
+  partEditing = null;
+}
+function partEditBackdrop(event) {
+  if (event && event.target === event.currentTarget) closePartEdit();
+}
+async function savePartEdit(event) {
+  event.preventDefault();
+  if (!partEditing || partBusy) return;
+  const tripId = partEditing.tripId, oldName = partEditing.name;
+  const name = document.getElementById('peName').value.trim();
+  if (!name) { showToast('이름을 입력해 주세요'); return; }
+  const type = document.getElementById('peType').value;
+  const paid = document.getElementById('pePaid').value;
+  const memo = document.getElementById('peMemo').value.trim();
+
+  // 대기 → 확정으로 올릴 때 정원을 넘는지 한 번 더 확인
+  const t = loadStore().trips.find(x => x.id === tripId);
+  const cap = Number(t && t.cap ? t.cap : 0);
+  if (t && type === '확정' && !(t.confirmed || []).includes(oldName)
+    && cap > 0 && (t.confirmed || []).length >= cap) {
+    if (!confirm('정원 ' + cap + '명이 이미 찼습니다. ' + name + ' 님을 확정으로 올릴까요?')) return;
+  }
+
+  partBusy = true;
+  const btn = document.getElementById('peSaveBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+  try {
+    const json = await apiPost('editParticipant', {
+      tripId: tripId, name: oldName,
+      participant: { name: name, type: type, paid: paid, memo: memo }
+    });
+    applyServerData(json);
+    closePartEdit();
+    openTripModal(tripId);
+    showToast('명단이 수정되었습니다');
+  } catch (e) {
+    showToast('수정 실패 — ' + (e && e.message ? e.message : '시트에 저장되지 않았습니다'));
+    console.warn(e);
+  } finally {
+    partBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = '수정 저장'; }
+  }
+}
+async function deleteParticipant(tripId, name) {
+  if (!isStaff()) { showToast('운영진만 명단을 삭제할 수 있습니다'); return; }
+  if (partBusy) return;
+  if (!confirm(name + ' 님을 이 출조 명단에서 삭제할까요?\n구글 시트 [참가자 명단]에서도 함께 지워집니다.')) return;
+
+  const snap = snapshotStore();
+  const s = loadStore();
+  const t = s.trips.find(x => x.id === tripId);
+  const wasConfirmed = !!t && (t.confirmed || []).includes(name);
+  if (t) {
+    t.confirmed = (t.confirmed || []).filter(n => n !== name);
+    t.waitlist = (t.waitlist || []).filter(n => n !== name);
+    t.attended = (t.attended || []).filter(n => n !== name);
+    t.participants = (t.participants || []).filter(p => p.name !== name);
+  }
+  partBusy = true;
+  saveStore(s); openTripModal(tripId); renderKings();
+  try {
+    const json = await apiPost('deleteParticipant', { tripId: tripId, name: name });
+    applyServerData(json);
+    openTripModal(tripId);
+    showToast(name + ' 님을 명단에서 삭제했습니다');
+
+    // 확정 인원이 빠져 자리가 났고 대기자가 있으면, 대기 1번을 올릴지 물어본다
+    const fresh = loadStore().trips.find(x => x.id === tripId);
+    if (wasConfirmed && fresh && (fresh.waitlist || []).length) {
+      const cap = Number(fresh.cap || 0);
+      if (!cap || (fresh.confirmed || []).length < cap) {
+        const next = fresh.waitlist[0];
+        if (confirm('자리가 났습니다. 대기 1번 ' + next + ' 님을 확정으로 올릴까요?')) {
+          const json2 = await apiPost('editParticipant', { tripId: tripId, name: next, participant: { type: '확정' } });
+          applyServerData(json2);
+          openTripModal(tripId);
+          showToast(next + ' 님을 확정으로 올렸습니다');
+        }
+      }
+    }
+  } catch (e) {
+    restoreStore(snap);
+    openTripModal(tripId);
+    showToast('삭제 실패 — 시트에서 지워지지 않았습니다');
+    console.warn(e);
+  } finally {
+    partBusy = false;
   }
 }
 // 출조 수정 폼 (상세 모달 안에서 바뀌어 열린다)
@@ -1800,7 +1960,7 @@ function closeDesign(event) {
   modal.classList.remove('show');
 }
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') { closeDesign(); closeGoodsEdit(); }
+  if (e.key === 'Escape') { closeDesign(); closeGoodsEdit(); closePartEdit(); }
 });
 const GOODS_TEE_SIZES = ['90','95','100','105','110','115','120','125','130'];
 const GOODS_PRICE = { '긴팔티': 45000, '반팔티': 42000, '하드볼캡(블랙)': 25000 };
@@ -1812,7 +1972,8 @@ let GOODS_ORDERS = loadStore().goods || [];
 let goodsSubmitting = false;
 
 function money(n) { return (Number(n) || 0).toLocaleString('ko-KR') + '원'; }
-function isGoodsAdmin() { return ['운영진', '부매니저', '매니저'].indexOf(getProfile().role) >= 0; }
+function isStaff() { return ['운영진', '부매니저', '매니저'].indexOf(getProfile().role) >= 0; }
+function isGoodsAdmin() { return isStaff(); }
 function isHatOrder(item) { return item === '하드볼캡(블랙)'; }
 
 function goodsCalc(o) {
@@ -2253,6 +2414,45 @@ syncGoods(true);
       <div class="ge-foot">
         <button type="button" class="btn-soft" onclick="closeGoodsEdit()">취소</button>
         <button type="submit" class="btn-primary" id="geSaveBtn">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="partEditModal" class="ge-modal" onclick="partEditBackdrop(event)">
+  <div class="ge-sheet" role="dialog" aria-modal="true" aria-label="참가자 수정">
+    <div class="ge-head">
+      <strong>✏️ 참가자 수정</strong>
+      <button type="button" class="ge-close" onclick="closePartEdit()" aria-label="닫기">×</button>
+    </div>
+    <div class="field-hint" id="peTripLine" style="margin:0 0 4px;"></div>
+    <form id="partEditForm" onsubmit="savePartEdit(event)">
+      <label class="field-label" for="peName">이름 (닉네임)</label>
+      <input id="peName" type="text" required placeholder="명단에 올릴 이름">
+
+      <div class="ge-row">
+        <div>
+          <label class="field-label" for="peType">구분</label>
+          <select id="peType">
+            <option value="확정">확정</option>
+            <option value="대기">대기</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="pePaid">입금상태</label>
+          <select id="pePaid">
+            <option value="">미입금</option>
+            <option value="O">입금완료</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="field-label" for="peMemo">비고</label>
+      <input id="peMemo" type="text" placeholder="예: 동반 1명, 차량 지원, 회비 별도">
+
+      <div class="ge-foot">
+        <button type="button" class="btn-soft" onclick="closePartEdit()">취소</button>
+        <button type="submit" class="btn-primary" id="peSaveBtn">수정 저장</button>
       </div>
     </form>
   </div>
