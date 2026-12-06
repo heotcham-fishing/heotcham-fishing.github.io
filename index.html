@@ -955,20 +955,32 @@ async function restoreProfileFromBackup() {
   renderAll();
   showToast('저장해 둔 닉네임을 불러왔습니다');
 }
-/* 다른 앱(카카오톡·네이버앱 등)에서는 저장소가 따로라서, 계정 링크(?u=)로 열면 그 이름을 바로 되살린다 */
+/* 다른 앱(카카오톡·네이버앱 등)에서는 저장소가 따로라서, 계정 링크(?u=)로 열면 그 이름을 한 번에 불러온다.
+   이 브라우저에 이미 다른 이름이 저장되어 있으면 말없이 덚어쓰지 않고 입력칸에만 채워 둔다. */
 function restoreProfileFromUrl() {
+  const out = { mode: '', name: '', role: '' };
   try {
     const params = new URLSearchParams(location.search);
     const name = (params.get('u') || '').trim();
-    if (!name) return false;
+    if (!name) return out;
     const role = params.get('r') || '';
-    if (getProfile().name !== name) persistProfile(name, role || getProfile().role);
+    const cur = getProfile().name;
+    out.name = name;
+    out.role = normalizeRole(role || (cur !== '게스트' ? getProfile().role : ''));
+    if (cur === name) {
+      out.mode = 'same';
+    } else if (cur === '게스트') {
+      persistProfile(name, out.role);
+      out.mode = 'restored';
+    } else {
+      out.mode = 'prefill';
+    }
     const url = new URL(location.href);
     url.searchParams.delete('u');
     url.searchParams.delete('r');
     try { history.replaceState(null, '', url.pathname + (url.search || '') + url.hash); } catch (e) {}
-    return true;
-  } catch (e) { return false; }
+    return out;
+  } catch (e) { return out; }
 }
 function profileName() {
   const n = getProfile().name;
@@ -2164,9 +2176,18 @@ function renderAll() {
   renderGoods();
 }
 ensureMemberId();
-const _restoredFromLink = restoreProfileFromUrl();
+const _urlProfile = restoreProfileFromUrl();
 renderAll();
-if (_restoredFromLink) showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
+if (_urlProfile.mode === 'prefill') {
+  // 이미 다른 이름이 저장된 브라우저: 저장된 이름은 두고, 링크의 이름을 입력칸에만 채워 준다
+  const _nameEl = document.getElementById('accName');
+  if (_nameEl) _nameEl.value = _urlProfile.name;
+  accNameDirty = true;
+  updateAccountHint();
+  showToast('링크의 닉네임을 입력칸에 넣었습니다. [닉네임 저장]을 누르면 바뀝니다');
+} else if (_urlProfile.mode === 'restored') {
+  showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
+}
 restoreProfileFromBackup();
 // 첫 접속이면 즉시 불러오고, 이미 캐시가 있어도 백그라운드에서 최신 시트 데이터로 갱신한다
 syncFromSheet();
