@@ -1631,12 +1631,15 @@ function openTripModal(id) {
   document.getElementById('tripModal').classList.add('open');
 }
 // 명단 한 줄. 이름·비고는 왼쪽, 참석 체크와 (운영진이면) 수정·삭제 버튼은 오른쪽.
+// 비고(나이·지역 등)와 입금 표시는 운영진에게만 보여 준다.
 function participantRow(t, name, idxLabel, staff) {
   const att = (t.attended || []).includes(name);
   const p = (t.participants || []).find(x => x.name === name) || {};
   const notes = [];
-  if (p.paid) notes.push('입금완료');
-  if (p.memo) notes.push(p.memo);
+  if (staff) {
+    if (p.paid) notes.push('입금완료');
+    if (p.memo) notes.push(p.memo);
+  }
   return `<div class="part-row">
       <div class="part-main">
         <div class="part-name">${idxLabel ? `<span class="part-idx">${escapeHtml(idxLabel)}</span>` : ''}${escapeHtml(name)}</div>
