@@ -1259,24 +1259,54 @@ function renderAccount() {
   updateAccountHint();
   renderAccountPicker();
 }
-/* 회원 명부 칩 — 이름을 한 번 누르면 바로 그 이름으로 로그인한다 */
+/* 회원 명부 칩 — 이름을 한 번 누르면 바로 그 이름으로 로그인한다.
+   명부 시트는 몇 명뿐이므로, 출조 명단에 실제로 올라온 이름까지 함께 보여 준다. */
+function pickerPeople() {
+  const s = loadStore();
+  const key = function (n) { return String(n || '').replace(/\s+/g, ' ').trim(); };
+  const roleOf = {};
+  (s.members || []).forEach(function (m) {
+    if (m && m.name) roleOf[key(m.name)] = normalizeRole(m.role);
+  });
+  const seen = {};
+  const out = [];
+  (s.trips || []).forEach(function (t) {
+    (t.confirmed || []).concat(t.waitlist || []).forEach(function (n) {
+      const nm = String(n || '').trim();
+      if (!nm) return;
+      const k = key(nm);
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push({ name: nm, role: roleOf[k] || '일반 회원' });
+    });
+  });
+  (s.members || []).forEach(function (m) {
+    if (!m || !m.name) return;
+    const k = key(m.name);
+    if (seen[k]) return;
+    seen[k] = true;
+    out.push({ name: String(m.name).trim(), role: roleOf[k] || '일반 회원' });
+  });
+  out.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+  return out;
+}
 function renderAccountPicker() {
   const box = document.getElementById('accPickList');
   if (!box) return;
-  const all = (loadStore().members || []).filter(function (m) { return m && m.name; });
-  all.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); });
+  const all = pickerPeople();
   const filterWrap = document.getElementById('accPickFilterWrap');
   if (filterWrap) filterWrap.classList.toggle('hidden', all.length <= 10);
   const filterEl = document.getElementById('accPickFilter');
   const q = ((filterEl && filterEl.value) || '').trim().toLowerCase();
-  const list = q ? all.filter(function (m) { return String(m.name).toLowerCase().indexOf(q) >= 0; }) : all;
+  const list = q ? all.filter(function (m) { return m.name.toLowerCase().indexOf(q) >= 0; }) : all;
   const cur = profileName();
+  const curKey = String(cur || '').replace(/\s+/g, ' ').trim();
   box.innerHTML = list.length
     ? list.map(function (m) {
-        const on = m.name === cur ? ' on' : '';
+        const on = m.name.replace(/\s+/g, ' ').trim() === curKey ? ' on' : '';
         return '<button type="button" class="acc-pick-chip' + on + '" data-name="' + escapeHtml(m.name)
           + '" onclick="loginAsMember(this.dataset.name)">' + escapeHtml(m.name)
-          + '<span>' + escapeHtml(normalizeRole(m.role)) + '</span></button>';
+          + '<span>' + escapeHtml(m.role) + '</span></button>';
       }).join('')
     : '<div class="field-hint" style="margin:0;">'
       + (all.length ? '찾는 이름이 없습니다.' : '명부를 불러오는 중입니다. 잠시 후 ↻ 데이터 새로고침을 눌러 주세요.')
@@ -1291,8 +1321,8 @@ function renderAccountPicker() {
 function loginAsMember(name) {
   const nm = String(name || '').trim();
   if (!nm) return;
-  const m = (loadStore().members || []).find(function (x) { return x && x.name === nm; });
-  persistProfile(nm, m && m.role);
+  const hit = pickerPeople().filter(function (m) { return m.name === nm; })[0];
+  persistProfile(nm, hit && hit.role);
   renderAll();
   updateKakaoBanner();
   showToast(nm + ' 님으로 로그인했어요');
