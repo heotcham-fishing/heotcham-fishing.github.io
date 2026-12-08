@@ -733,6 +733,7 @@ function knownNicknames(ctx) {
 }
 
 // 비고에서 '이름만 적힌 줄'(자동으로 채운 명단)을 빼고, 손으로 적은 메모만 남긴다
+// 1) 아는 닉네임을 통째로 지우고 2) 남은 토막이 닉네임의 앞부분(예: '이정연' ← '이정연 82 평택')이면 함께 지운다
 function memoExtraLines(memo, names) {
   var out = [];
   String(memo || '').split(/\r?\n/).forEach(function (line) {
@@ -741,6 +742,16 @@ function memoExtraLines(memo, names) {
     var rest = text;
     names.forEach(function (n) { if (n) rest = rest.split(n).join(' '); });
     rest = rest.replace(/[,、·\/]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (rest) {
+      var left = rest.split(' ').filter(function (tok) {
+        if (!tok) return false;
+        for (var i = 0; i < names.length; i++) {
+          if (names[i].indexOf(tok) === 0) return false;
+        }
+        return true;
+      });
+      rest = left.join(' ').trim();
+    }
     if (rest) out.push(text);
   });
   return out;
@@ -912,6 +923,12 @@ function safeSyncCalendar(ctx, tripRow) {
   } catch (e) {
     try { console.log('캘린더 동기화 건너뜀: ' + errText(e)); } catch (ignore) {}
   }
+}
+
+// 편집기에서 실행해 캘린더 권한을 확인·승인할 때 쓰는 도우미 (인자 없이 실행 가능)
+function testCalendar() {
+  var cal = CalendarApp.getDefaultCalendar();
+  return 'ok: ' + cal.getName() + ' / ' + cal.getTimeZone();
 }
 
 function safeDeleteCalendarEvent(tripId, dateStr, endDateStr) {
