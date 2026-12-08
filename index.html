@@ -119,23 +119,29 @@
     background: var(--badge-open-bg); color: var(--badge-open-text);
     font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 999px;
   }
-  /* 참가자 명단 행 — 왼쪽에 이름·비고, 오른쪽에 참석·수정·삭제 버튼.
-     폰 폭이 좁으면 버튼 줄이 아래로 내려가 오른쪽에 붙는다. */
+  /* 참가자 명단 행 — 위 줄에 이름(전체 표시), 아래 줄에 참석·입금·수정·삭제 버튼.
+     이름은 폰 폭 320px에서도 …으로 잘리지 않고 줄바꿈해서 다 보인다. */
   .part-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap;
-    background: var(--card-soft); padding: 8px 10px; border-radius: 12px; margin-bottom: 6px;
+    display: flex; flex-direction: column; align-items: stretch; gap: 7px;
+    background: var(--card-soft); padding: 9px 10px; border-radius: 12px; margin-bottom: 6px;
   }
-  .part-main { flex: 1 1 96px; min-width: 0; }
-  .part-name { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .part-name .part-idx { color: var(--muted); font-weight: 800; font-size: 11.5px; margin-right: 4px; }
+  .part-main { min-width: 0; }
+  .part-name {
+    display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap;
+    font-size: 14px; font-weight: 700; line-height: 1.35;
+    white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+    overflow: visible; text-overflow: clip;
+  }
+  .part-name .part-idx { flex: 0 0 auto; color: var(--muted); font-weight: 800; font-size: 11.5px; }
+  .part-name-text { min-width: 0; }
   .part-note {
-    font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 2px;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 3px;
+    white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
   }
-  .part-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-left: auto; }
+  .part-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .part-btn {
     border: 1px solid var(--border); background: #fff; color: var(--pill-text);
-    border-radius: 9px; padding: 5px 7px; font-size: 11px; font-weight: 800;
+    border-radius: 9px; padding: 6px 9px; font-size: 11.5px; font-weight: 800;
     font-family: inherit; cursor: pointer; white-space: nowrap; line-height: 1.35;
   }
   .part-btn:active { transform: translateY(1px); }
@@ -143,17 +149,10 @@
   .part-btn.att.on { background: var(--teal); border-color: var(--teal); color: #fff; }
   .part-btn.edit { color: var(--teal-dark); background: #eaf6f8; border-color: #cfe8ec; }
   .part-btn.del { color: #b91c1c; background: #fee2e2; border-color: #fecaca; }
-  /* 입금 표시 — 운영진에게만 보이는 배지·요약·필터·1탭 확인 버튼 */
-  .part-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .part-top .part-name { flex: 0 1 auto; min-width: 0; }
-  .part-badge {
-    flex: 0 0 auto; font-size: 10.5px; font-weight: 800; padding: 2px 8px;
-    border-radius: 999px; white-space: nowrap;
-  }
-  .part-badge.done { background: #dcfce7; color: #166534; }
-  .part-badge.wait { background: #fef3c7; color: #92400e; }
-  .part-btn.pay { color: #166534; background: #dcfce7; border-color: #bbf7d0; }
-  .part-btn.pay.on { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+  /* 입금 토글 — 미입금(주황)과 입금완료(초록)를 한 버튼으로: 상태 표시를 겸하고 누르면 바뀐다.
+     요약(💰 입금완료 N명 · 미입금 M명)과 필터 칩은 그대로 운영진에게만 보인다. */
+  .part-btn.pay { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+  .part-btn.pay.paid { color: #166534; background: #dcfce7; border-color: #bbf7d0; }
   .pay-summary { background: var(--card-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
   .pay-summary-line { font-size: 13px; font-weight: 800; }
   .pay-summary-line .done { color: #166534; }
@@ -1879,26 +1878,21 @@ function openTripModal(id) {
   `;
   document.getElementById('tripModal').classList.add('open');
 }
-// 명단 한 줄. 이름·비고는 왼쪽, 참석 체크와 (운영진이면) 수정·삭제 버튼은 오른쪽.
-// 비고(나이·지역 등)와 입금 표시는 운영진에게만 보여 준다.
+// 명단 한 줄. 위 줄에 이름·비고(운영진만), 아래 줄에 참석·입금·수정·삭제 버튼.
+// 입금은 배지와 버튼을 하나로 합친 토글로 보여 주고 누른다.
 function participantRow(t, name, idxLabel, staff) {
   const att = (t.attended || []).includes(name);
   const p = (t.participants || []).find(x => x.name === name) || {};
   const notes = [];
   if (staff && p.memo) notes.push(p.memo);
-  const badge = staff
-    ? `<span class="part-badge ${p.paid ? 'done' : 'wait'}">${p.paid ? '입금완료' : '미입금'}</span>` : '';
   return `<div class="part-row">
       <div class="part-main">
-        <div class="part-top">
-          <div class="part-name">${idxLabel ? `<span class="part-idx">${escapeHtml(idxLabel)}</span>` : ''}${escapeHtml(name)}</div>
-          ${badge}
-        </div>
+        <div class="part-name">${idxLabel ? `<span class="part-idx">${escapeHtml(idxLabel)}</span>` : ''}<span class="part-name-text">${escapeHtml(name)}</span></div>
         ${notes.length ? `<div class="part-note">${escapeHtml(notes.join(' · '))}</div>` : ''}
       </div>
       <div class="part-actions">
         <button class="part-btn att${att ? ' on' : ''}" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(name)}')">${att ? '✅ 참석완료' : '참석 체크'}</button>
-        ${staff ? `<button class="part-btn pay${p.paid ? ' on' : ''}" onclick="togglePaid('${escapeJs(t.id)}','${escapeJs(name)}')">${p.paid ? '↩ 미입금' : '입금확인'}</button>
+        ${staff ? `<button class="part-btn pay${p.paid ? ' paid' : ''}" onclick="togglePaid('${escapeJs(t.id)}','${escapeJs(name)}')">${p.paid ? '💰 입금완료' : '미입금 · 확인'}</button>
         <button class="part-btn edit" onclick="openPartEdit('${escapeJs(t.id)}','${escapeJs(name)}')">✏️ 수정</button>
         <button class="part-btn del" onclick="deleteParticipant('${escapeJs(t.id)}','${escapeJs(name)}')">삭제</button>` : ''}
       </div>
