@@ -140,6 +140,29 @@
   .part-btn.att.on { background: var(--teal); border-color: var(--teal); color: #fff; }
   .part-btn.edit { color: var(--teal-dark); background: #eaf6f8; border-color: #cfe8ec; }
   .part-btn.del { color: #b91c1c; background: #fee2e2; border-color: #fecaca; }
+  /* 입금 표시 — 운영진에게만 보이는 배지·요약·필터·1탭 확인 버튼 */
+  .part-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .part-top .part-name { flex: 0 1 auto; min-width: 0; }
+  .part-badge {
+    flex: 0 0 auto; font-size: 10.5px; font-weight: 800; padding: 2px 8px;
+    border-radius: 999px; white-space: nowrap;
+  }
+  .part-badge.done { background: #dcfce7; color: #166534; }
+  .part-badge.wait { background: #fef3c7; color: #92400e; }
+  .part-btn.pay { color: #166534; background: #dcfce7; border-color: #bbf7d0; }
+  .part-btn.pay.on { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+  .pay-summary { background: var(--card-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+  .pay-summary-line { font-size: 13px; font-weight: 800; }
+  .pay-summary-line .done { color: #166534; }
+  .pay-summary-line .wait { color: #b42318; }
+  .pay-chips { display: flex; gap: 6px; margin-top: 8px; }
+  .pay-chip {
+    border: 1px solid var(--border); background: #fff; color: var(--pill-text);
+    border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; white-space: nowrap;
+  }
+  .pay-chip:active { transform: translateY(1px); }
+  .pay-chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
   .staff-hint {
     font-size: 12px; font-weight: 700; color: var(--teal-dark);
     background: #eaf6f8; border: 1px solid #cfe8ec; border-radius: 10px;
@@ -1808,18 +1831,46 @@ async function saveNewTrip(e) {
   syncFromSheet();
 }
 
+let payFilter = 'all';        // 'all' | 'unpaid' | 'paid'
+let payFilterTripId = null;   // 필터는 한 출조 안에서만 유지한다
+function setPayFilter(id, mode) {
+  payFilter = mode;
+  payFilterTripId = id;
+  openTripModal(id);
+}
 function openTripModal(id) {
   const t = loadStore().trips.find(x => x.id === id); if (!t) return;
   document.getElementById('modalTripTitle').textContent = t.title;
   const conf = t.confirmed || [], wait = t.waitlist || [];
   const staff = isStaff();
+  // 입금 현황 — 확정·대기 명단 전체를 기준으로 센다
+  const paidOf = n => { const p = (t.participants || []).find(x => x.name === n) || {}; return !!p.paid; };
+  const roster = conf.concat(wait);
+  const paidCount = roster.filter(paidOf).length;
+  const unpaidCount = roster.length - paidCount;
+  const filter = (payFilterTripId === t.id) ? payFilter : 'all';
+  const view = arr => (staff && filter !== 'all')
+    ? arr.filter(n => filter === 'paid' ? paidOf(n) : !paidOf(n)) : arr;
+  const confView = view(conf), waitView = view(wait);
+  const emptyConf = filter !== 'all' ? '조건에 맞는 사람이 없습니다.' : '확정 신청자가 없습니다.';
+  const emptyWait = filter !== 'all' ? '조건에 맞는 사람이 없습니다.' : '대기자가 없습니다.';
+  const payBar = staff ? `
+    <div class="pay-summary">
+      <div class="pay-summary-line">💰 입금완료 <span class="done">${paidCount}명</span> · 미입금 <span class="wait">${unpaidCount}명</span></div>
+      <div class="pay-chips">
+        <button class="pay-chip${filter === 'all' ? ' on' : ''}" onclick="setPayFilter('${escapeJs(t.id)}','all')">전체 ${roster.length}</button>
+        <button class="pay-chip${filter === 'unpaid' ? ' on' : ''}" onclick="setPayFilter('${escapeJs(t.id)}','unpaid')">미입금만 ${unpaidCount}</button>
+        <button class="pay-chip${filter === 'paid' ? ' on' : ''}" onclick="setPayFilter('${escapeJs(t.id)}','paid')">입금완료만 ${paidCount}</button>
+      </div>
+    </div>` : '';
   document.getElementById('modalTripBody').innerHTML = `
     <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
-    ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제를 바로 할 수 있습니다.</div>' : ''}
+    ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제와 입금 표시를 바로 할 수 있습니다.</div>' : ''}
+    ${payBar}
     <h4 style="margin:8px 0;">확정 명단 (${conf.length}명)</h4>
-    ${conf.length ? conf.map(n => participantRow(t, n, '', staff)).join('') : '<div style="font-size:13px; color:var(--muted);">확정 신청자가 없습니다.</div>'}
+    ${confView.length ? confView.map(n => participantRow(t, n, '', staff)).join('') : `<div style="font-size:13px; color:var(--muted);">${emptyConf}</div>`}
     <h4 style="margin:12px 0 8px;">대기 명단 (${wait.length}명)</h4>
-    ${wait.length ? wait.map((n,i) => participantRow(t, n, '대기 ' + (i+1), staff)).join('') : '<div style="font-size:13px; color:var(--muted);">대기자가 없습니다.</div>'}
+    ${waitView.length ? waitView.map((n,i) => participantRow(t, n, '대기 ' + (wait.indexOf(n)+1), staff)).join('') : `<div style="font-size:13px; color:var(--muted);">${emptyWait}</div>`}
     <button class="btn-primary" style="width:100%; margin-top:16px;" onclick="openTripEdit('${escapeJs(t.id)}')">✏️ 출조 수정</button>
     <button class="btn-danger" style="width:100%; margin-top:8px;" onclick="deleteTrip('${escapeJs(t.id)}')">출조 삭제</button>
   `;
@@ -1831,21 +1882,52 @@ function participantRow(t, name, idxLabel, staff) {
   const att = (t.attended || []).includes(name);
   const p = (t.participants || []).find(x => x.name === name) || {};
   const notes = [];
-  if (staff) {
-    if (p.paid) notes.push('입금완료');
-    if (p.memo) notes.push(p.memo);
-  }
+  if (staff && p.memo) notes.push(p.memo);
+  const badge = staff
+    ? `<span class="part-badge ${p.paid ? 'done' : 'wait'}">${p.paid ? '입금완료' : '미입금'}</span>` : '';
   return `<div class="part-row">
       <div class="part-main">
-        <div class="part-name">${idxLabel ? `<span class="part-idx">${escapeHtml(idxLabel)}</span>` : ''}${escapeHtml(name)}</div>
+        <div class="part-top">
+          <div class="part-name">${idxLabel ? `<span class="part-idx">${escapeHtml(idxLabel)}</span>` : ''}${escapeHtml(name)}</div>
+          ${badge}
+        </div>
         ${notes.length ? `<div class="part-note">${escapeHtml(notes.join(' · '))}</div>` : ''}
       </div>
       <div class="part-actions">
         <button class="part-btn att${att ? ' on' : ''}" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(name)}')">${att ? '✅ 참석완료' : '참석 체크'}</button>
-        ${staff ? `<button class="part-btn edit" onclick="openPartEdit('${escapeJs(t.id)}','${escapeJs(name)}')">✏️ 수정</button>
+        ${staff ? `<button class="part-btn pay${p.paid ? ' on' : ''}" onclick="togglePaid('${escapeJs(t.id)}','${escapeJs(name)}')">${p.paid ? '↩ 미입금' : '입금확인'}</button>
+        <button class="part-btn edit" onclick="openPartEdit('${escapeJs(t.id)}','${escapeJs(name)}')">✏️ 수정</button>
         <button class="part-btn del" onclick="deleteParticipant('${escapeJs(t.id)}','${escapeJs(name)}')">삭제</button>` : ''}
       </div>
     </div>`;
+}
+// 한 사람 입금 표시만 1탭으로 바꾼다 (이름·구분·비고는 그대로).
+let payBusy = {};
+async function togglePaid(tripId, name) {
+  if (!isStaff()) { showToast('운영진만 입금 상태를 바꿀 수 있습니다'); return; }
+  const key = tripId + '|' + name;
+  if (payBusy[key]) return;   // 두 번 눌러 되돌아가는 것을 막는다
+  const s = loadStore(); const t = s.trips.find(x => x.id === tripId); if (!t) return;
+  const p = (t.participants || []).find(x => x.name === name);
+  if (!p) { showToast('명단 정보를 찾지 못했습니다 — 새로고침 후 다시 시도해 주세요'); return; }
+  const willPay = !p.paid;
+  const snap = snapshotStore();
+  payBusy[key] = true;
+  p.paid = willPay ? 'O' : '';
+  saveStore(s); openTripModal(tripId);
+  try {
+    const json = await apiPost('editParticipant', { tripId: tripId, name: name, participant: { paid: p.paid } });
+    applyServerData(json);
+    openTripModal(tripId);
+    showToast(name + (willPay ? '님 입금완료 처리했어요' : '님 미입금으로 변경했어요'));
+  } catch (e) {
+    restoreStore(snap);
+    openTripModal(tripId);
+    showToast('입금 표시를 바꾸지 못했습니다 — 시트에 반영되지 않았습니다');
+    console.warn(e);
+  } finally {
+    payBusy[key] = false;
+  }
 }
 let attendanceBusy = false;
 async function toggleAttended(id, name) {
