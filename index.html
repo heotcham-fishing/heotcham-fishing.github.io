@@ -438,6 +438,39 @@
   .goods-summary { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   .goods-stat { background: var(--card-soft); border-radius: 12px; padding: 9px 12px; font-size: 12px; color: var(--muted); }
   .goods-stat b { display: block; font-size: 16px; color: var(--text); margin-top: 2px; }
+
+  /* 카톡 인앱 브라우저 안내 배너 */
+  .kakao-banner {
+    background: #fff6e0; border: 1px solid #f0dca8; border-radius: 16px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+    box-shadow: 0 3px 12px rgba(122, 92, 23, 0.08);
+  }
+  .kakao-banner-top { display: flex; align-items: flex-start; gap: 8px; }
+  .kakao-banner-text { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: #7a5c17; line-height: 1.45; }
+  .kakao-banner-x {
+    flex: 0 0 auto; width: 24px; height: 24px; border: none; border-radius: 50%;
+    background: rgba(122, 92, 23, 0.12); color: #7a5c17; font-size: 14px; line-height: 1; cursor: pointer;
+  }
+  .kakao-banner-btns { display: flex; gap: 8px; }
+  .kakao-banner-btns > button { flex: 1; padding: 10px 8px; font-size: 13px; }
+  .kakao-banner-btns .btn-primary { background: #7a5c17; }
+  .kakao-banner-btns .btn-primary:active { background: #5f4711; }
+
+  /* 계정 탭 · 회원 명부에서 바로 선택 */
+  .acc-pick-list {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    max-height: 268px; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 10px;
+  }
+  .acc-pick-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--card-soft); border: 1px solid var(--border); border-radius: 999px;
+    padding: 8px 13px; font-size: 13.5px; font-weight: 700; color: var(--text);
+    font-family: inherit; cursor: pointer; line-height: 1.3; max-width: 100%;
+  }
+  .acc-pick-chip span { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .acc-pick-chip:active { transform: translateY(1px); }
+  .acc-pick-chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .acc-pick-chip.on span { color: rgba(255, 255, 255, 0.85); }
 </style>
 </head>
 <body>
@@ -450,6 +483,17 @@
 </header>
 
 <main class="container">
+  <div id="kakaoBanner" class="kakao-banner hidden">
+    <div class="kakao-banner-top">
+      <div class="kakao-banner-text">카톡 브라우저에서는 로그인이 풀릴 수 있어요.</div>
+      <button type="button" class="kakao-banner-x" onclick="dismissKakaoBanner()" aria-label="안내 닫기">×</button>
+    </div>
+    <div class="kakao-banner-btns">
+      <button type="button" class="btn-soft" onclick="openExternalBrowser()">외부 브라우저로 열기</button>
+      <button type="button" class="btn-primary" onclick="goQuickPick()">1초 로그인</button>
+    </div>
+  </div>
+
   <section class="card">
     <div class="user-bar">
       <div>
@@ -748,6 +792,16 @@
   </section>
 
   <section id="tab-account" class="panel hidden">
+    <div class="card" id="accPickCard">
+      <h2 class="acc-card-title">회원 명부에서 바로 선택</h2>
+      <div class="acc-card-sub">이름을 한 번 누르면 바로 로그인됩니다. 카톡·네이버 앱에서 열었을 때 쓰세요.</div>
+      <div id="accPickFilterWrap" class="hidden">
+        <input id="accPickFilter" type="text" placeholder="이름으로 찾기" oninput="renderAccountPicker()">
+      </div>
+      <div class="acc-pick-list" id="accPickList"></div>
+      <div class="field-hint" id="accPickCount"></div>
+    </div>
+
     <div class="card">
       <h2 class="acc-card-title">헛챔질러 전용 닉네임</h2>
       <div class="acc-card-sub">카카오톡·카페 닉네임과 동일하게 사용합니다.</div>
@@ -929,7 +983,33 @@ function normalizeRole(r) {
   if (v === '운영진' || v === '부매니저' || v === '매니저') return v;
   return '일반 회원';
 }
-/* 닉네임·역할·연동 주소를 localStorage + 1년 쿠키 + IndexedDB 세 곳에 같이 남긴다 */
+/* window.name 백업: 이 탭 안에서는 새로고침·페이지 이동에도 window.name이 남는다.
+   카톡 인앱 브라우저처럼 쿠키·localStorage·IndexedDB가 막혔을 때의 마지막 그릇이다. */
+const WN_PREFIX = 'HC_PROFILE:';
+function writeWindowNameProfile(name, role) {
+  try {
+    const token = WN_PREFIX + encodeURIComponent(JSON.stringify({ name: String(name || ''), role: normalizeRole(role) }));
+    const parts = String(window.name || '').split('|').filter(function (p) {
+      return p && p.indexOf(WN_PREFIX) !== 0;
+    });
+    parts.unshift(token);
+    window.name = parts.join('|');
+  } catch (e) {}
+}
+function readWindowNameProfile() {
+  try {
+    const parts = String(window.name || '').split('|');
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i].indexOf(WN_PREFIX) === 0) {
+        let obj;
+        try { obj = JSON.parse(decodeURIComponent(parts[i].slice(WN_PREFIX.length))); } catch (e) { return null; }
+        if (obj && obj.name) return { name: String(obj.name), role: normalizeRole(obj.role) };
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+/* 닉네임·역할·연동 주소를 localStorage + 1년 쿠키 + IndexedDB + window.name 네 곳에 같이 남긴다 */
 function persistProfile(name, role) {
   const n = String(name || '').trim();
   const r = normalizeRole(role);
@@ -939,6 +1019,7 @@ function persistProfile(name, role) {
   writeCookie('hc_user_role', r);
   idbSet('hc_user_name', n);
   idbSet('hc_user_role', r);
+  writeWindowNameProfile(n, r);
   return { name: n, role: r };
 }
 let accNameDirty = false;
@@ -960,6 +1041,20 @@ function getProfile() {
     }
   } else {
     role = role || readCookie('hc_user_role');
+  }
+  if (!name) {
+    // 이 탭에서 방금 로그인한 기록이 window.name에 남아 있으면 그것으로 되살린다
+    const wn = readWindowNameProfile();
+    if (wn && wn.name) {
+      name = wn.name;
+      role = wn.role;
+      lsSet('hc_user_name', name);
+      lsSet('hc_user_role', role);
+      writeCookie('hc_user_name', name);
+      writeCookie('hc_user_role', role);
+      idbSet('hc_user_name', name);
+      idbSet('hc_user_role', role);
+    }
   }
   return {
     name: name || '게스트',
@@ -1162,6 +1257,45 @@ function renderAccount() {
   const linkEl = document.getElementById('accLinkValue');
   if (linkEl) linkEl.value = accountLink();
   updateAccountHint();
+  renderAccountPicker();
+}
+/* 회원 명부 칩 — 이름을 한 번 누르면 바로 그 이름으로 로그인한다 */
+function renderAccountPicker() {
+  const box = document.getElementById('accPickList');
+  if (!box) return;
+  const all = (loadStore().members || []).filter(function (m) { return m && m.name; });
+  all.sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'ko'); });
+  const filterWrap = document.getElementById('accPickFilterWrap');
+  if (filterWrap) filterWrap.classList.toggle('hidden', all.length <= 10);
+  const filterEl = document.getElementById('accPickFilter');
+  const q = ((filterEl && filterEl.value) || '').trim().toLowerCase();
+  const list = q ? all.filter(function (m) { return String(m.name).toLowerCase().indexOf(q) >= 0; }) : all;
+  const cur = profileName();
+  box.innerHTML = list.length
+    ? list.map(function (m) {
+        const on = m.name === cur ? ' on' : '';
+        return '<button type="button" class="acc-pick-chip' + on + '" data-name="' + escapeHtml(m.name)
+          + '" onclick="loginAsMember(this.dataset.name)">' + escapeHtml(m.name)
+          + '<span>' + escapeHtml(normalizeRole(m.role)) + '</span></button>';
+      }).join('')
+    : '<div class="field-hint" style="margin:0;">'
+      + (all.length ? '찾는 이름이 없습니다.' : '명부를 불러오는 중입니다. 잠시 후 ↻ 데이터 새로고침을 눌러 주세요.')
+      + '</div>';
+  const countEl = document.getElementById('accPickCount');
+  if (countEl) {
+    countEl.textContent = all.length
+      ? '전체 ' + all.length + '명' + (q ? ' · 표시 ' + list.length + '명' : '') + ' · 지금은 ' + (cur || '게스트') + ' 님으로 되어 있어요'
+      : '';
+  }
+}
+function loginAsMember(name) {
+  const nm = String(name || '').trim();
+  if (!nm) return;
+  const m = (loadStore().members || []).find(function (x) { return x && x.name === nm; });
+  persistProfile(nm, m && m.role);
+  renderAll();
+  updateKakaoBanner();
+  showToast(nm + ' 님으로 로그인했어요');
 }
 function knownNames() {
   const set = new Set();
@@ -1201,6 +1335,37 @@ function switchTab(tab) {
   if (tab === 'register') renderRegisterHeader();
   if (tab === 'goods') { renderGoodsSizeOptions(); updateGoodsPreview(); renderGoods(); syncGoods(true); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------------- 카톡 인앱 브라우저 안내 ---------------- */
+let kakaoBannerDismissed = false;
+function isKakaoTalk() {
+  try { return /KAKAOTALK/i.test(navigator.userAgent || ''); } catch (e) { return false; }
+}
+function dismissKakaoBanner() {
+  kakaoBannerDismissed = true;
+  const el = document.getElementById('kakaoBanner');
+  if (el) el.classList.add('hidden');
+}
+function updateKakaoBanner() {
+  const el = document.getElementById('kakaoBanner');
+  if (!el) return;
+  el.classList.toggle('hidden', !(isKakaoTalk() && !profileName() && !kakaoBannerDismissed));
+}
+function openExternalBrowser() {
+  // 카톡이 지원하는 외부 브라우저 열기 (Chrome·삼성인터넷·Safari는 저장한 계정이 그대로 남아 있다)
+  const url = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+  try { location.href = url; } catch (e) {}
+  setTimeout(function () {
+    showToast('자동으로 열리지 않으면 오른쪽 위 ⋮ → 다른 브라우저로 열기를 눌러 주세요');
+  }, 900);
+}
+function goQuickPick() {
+  switchTab('account');
+  const card = document.getElementById('accPickCard');
+  if (card) { try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+  const f = document.getElementById('accPickFilter');
+  if (f && !f.parentElement.classList.contains('hidden')) setTimeout(function () { try { f.focus(); } catch (e) {} }, 350);
 }
 
 /* ---------------- 출조 등록 화면 ---------------- */
@@ -2338,6 +2503,7 @@ function renderAll() {
   renderRegisterHeader();
   renderAccount();
   renderGoods();
+  updateKakaoBanner();
 }
 ensureMemberId();
 const _urlProfile = restoreProfileFromUrl();
