@@ -1598,7 +1598,7 @@ function buildTripCard(t) {
   const conf = t.confirmed || [], wait = t.waitlist || [], cap = Number(t.cap || 0);
   const isFull = t.status === 'full' || (cap > 0 && conf.length >= cap);
   const inConf = !!me && conf.includes(me), inWait = !!me && wait.includes(me);
-  const btnText = inConf ? '신청 취소' : (inWait ? '대기 취소' : (isFull ? '대기 신청' : '신청하기'));
+  const btnText = inConf ? '신청 완료' : (inWait ? '대기 중' : (isFull ? '대기 신청' : '신청하기'));
   const dateHtml = t.endDate && t.endDate !== t.date
     ? `${formatKoreanDate(t.date)}<br>↓<br>${formatKoreanDate(t.endDate)}`
     : formatKoreanDate(t.date);
@@ -1624,7 +1624,9 @@ function buildTripCard(t) {
       <div class="trip-actions">
         <a class="btn-primary" href="${mapUrl}" target="_blank" rel="noopener">카카오맵 보기</a>
         <button class="btn-soft" onclick="openTripModal('${escapeJs(t.id)}')">상세 보기 · 신청자 명단</button>
-        <button class="${(inConf || inWait) ? 'btn-danger' : 'btn-primary'}" onclick="toggleApply('${escapeJs(t.id)}')">${btnText}</button>
+        ${(inConf || inWait)
+          ? `<button class="btn-soft" disabled style="opacity:0.75;cursor:default;" title="취소는 운영진에게 문의해 주세요">${btnText}</button>`
+          : `<button class="btn-primary" onclick="toggleApply('${escapeJs(t.id)}')">${btnText}</button>`}
       </div>
     </article>
   `;
@@ -1636,15 +1638,13 @@ async function toggleApply(id) {
   const t = s.trips.find(x => x.id === id);
   if (!t) return;
   t.confirmed = t.confirmed || []; t.waitlist = t.waitlist || [];
+  if (t.confirmed.includes(me) || t.waitlist.includes(me)) {
+    showToast('취소는 운영진에게 말씀해 주세요');
+    return;
+  }
   const snap = snapshotStore();
   let action, msg;
-  if (t.confirmed.includes(me)) {
-    t.confirmed = t.confirmed.filter(n => n !== me);
-    action = 'cancelTrip'; msg = '신청이 취소되었습니다';
-  } else if (t.waitlist.includes(me)) {
-    t.waitlist = t.waitlist.filter(n => n !== me);
-    action = 'cancelTrip'; msg = '대기가 취소되었습니다';
-  } else {
+  {
     const cap = Number(t.cap || 0);
     if (t.status === 'full' || (cap > 0 && t.confirmed.length >= cap)) {
       t.waitlist.push(me); msg = '대기 신청되었습니다';
