@@ -14,7 +14,11 @@
  *   { action:'deleteTrip',       tripId }
  *   { action:'upsertMember',     member:{ name, role, status, joinDate, memo }, createOnly?:true }
  *   { action:'deleteMember',     name }
+ *   { action:'refreshAll' }      // 모든 출조의 확정/대기/잔여/비고를 다시 계산하고 캘린더도 맞춘다
  * 모든 응답은 최신 데이터 { ok:true, trips, members } 를 함께 돌려줍니다.
+ *
+ * 출조를 바꾸는 action 은 시트를 고친 뒤 구글 캘린더(실행 계정의 기본 캘린더)의 일정도 맞춥니다.
+ * 캘린더 오류(권한·할당량)는 시트 저장을 막지 않도록 try/catch 로 감싸 둡니다.
  *
  * 단체티·모자 신청은 별도 시트(GOODS_SHEET_ID)를 씁니다.
  * GET  ?action=getGoods -> { ok, orders, summary, updatedAt }
@@ -142,6 +146,8 @@ function handleAction(body) {
     upsertMember(ctx, body.member || body, !!body.createOnly);
   } else if (action === 'deleteMember') {
     deleteMember(ctx, body.name || (body.member && body.member.name));
+  } else if (action === 'refreshAll') {
+    refreshAll(ctx);
   } else if (action !== 'getAll') {
     throw new Error('알 수 없는 action: ' + action);
   }
@@ -358,6 +364,7 @@ function addTrip(ctx, trip) {
   if (existingRow > 0) {
     ctx.trips.getRange(existingRow, 1, 1, values.length).setValues([values]);
     refreshTripCounts(ctx, existingRow);
+    safeSyncCalendar(ctx, existingRow);
     return;
   }
 
@@ -365,6 +372,7 @@ function addTrip(ctx, trip) {
   ctx.trips.insertRowBefore(insertAt);
   ctx.trips.getRange(insertAt, 1, 1, values.length).setValues([values]);
   refreshTripCounts(ctx, insertAt);
+  safeSyncCalendar(ctx, insertAt);
 }
 
 function applyTrip(ctx, tripId, name) {
@@ -394,6 +402,7 @@ function applyTrip(ctx, tripId, name) {
     ''
   ]);
   refreshTripCounts(ctx, tripRow);
+  safeSyncCalendar(ctx, tripRow);
 }
 
 function cancelTrip(ctx, tripId, name) {
@@ -405,7 +414,10 @@ function cancelTrip(ctx, tripId, name) {
     ctx.parts.deleteRow(rows[i]);
   }
   var tripRow = findTripRow(ctx.trips, tripId);
-  if (tripRow > 0) refreshTripCounts(ctx, tripRow);
+  if (tripRow > 0) {
+    refreshTripCounts(ctx, tripRow);
+    safeSyncCalendar(ctx, tripRow);
+  }
 }
 
 function updateAttendance(ctx, tripId, name, attended) {
@@ -446,7 +458,10 @@ function editParticipant(ctx, tripId, name, p) {
   });
 
   var tripRow = findTripRow(ctx.trips, tripId);
-  if (tripRow > 0) refreshTripCounts(ctx, tripRow);
+  if (tripRow > 0) {
+    refreshTripCounts(ctx, tripRow);
+    safeSyncCalendar(ctx, tripRow);
+  }
 }
 
 // 기존 출조의 내용을 고친다. 넘어온 값만 바꾸고, 나머지는 시트에 있던 값을 그대로 둔다.
@@ -508,11 +523,15 @@ function editTrip(ctx, tripId, trip) {
 
   // 확정/대기/잔여를 명단 기준으로 다시 맞춘다.
   refreshTripCounts(ctx, tripRow);
+  safeSyncCalendar(ctx, tripRow);
 }
 
 function deleteTrip(ctx, tripId) {
   tripId = str(tripId);
   if (!tripId) throw new Error('출조ID가 필요합니다');
+  var before = null;
+  var tripRow = findTripRow(ctx.trips, tripId);
+  if (tripRow > 0) before = readTripRowFull(ctx.trips, tripRow);
   var partRows = [];
   readRows(ctx.parts).forEach(function (r) {
     if (str(r.values[C_PART.tripId]) === tripId) partRows.push(r.row);
@@ -520,8 +539,10 @@ function deleteTrip(ctx, tripId) {
   for (var i = partRows.length - 1; i >= 0; i--) {
     ctx.parts.deleteRow(partRows[i]);
   }
-  var tripRow = findTripRow(ctx.trips, tripId);
   if (tripRow > 0) ctx.trips.deleteRow(tripRow);
+
+  // 시트에서 지운 뒤 캘린더의 같은 출조 일정도 지운다
+  safeDeleteCalendarEvent(tripId, before ? before.date : '', before ? before.endDate : '');
 }
 
 function upsertMember(ctx, member, createOnly) {
@@ -647,12 +668,258 @@ function findMemberRow(sheet, name) {
   return -1;
 }
 
+// 일정표의 확정·대기·잔여를 명단 기준으로 다시 계산하고, 비고에 확정 명단을 적는다.
+// 비고는 자동으로 다시 쓰이므로, 손으로 적어 둔 다른 메모(장소 안내 등)는 지우지 않고 뒤에 남긴다.
 function refreshTripCounts(ctx, tripRow) {
   var trip = readTripRow(ctx.trips, tripRow);
   var conf = countParticipants(ctx.parts, trip.id, 'conf');
   var wait = countParticipants(ctx.parts, trip.id, 'wait');
   var remain = trip.cap > 0 ? Math.max(0, trip.cap - conf) : '';
   ctx.trips.getRange(tripRow, C_TRIP.confCount + 1, 1, 3).setValues([[conf, wait, remain]]);
+  writeRosterMemo(ctx, tripRow, trip.id);
+}
+
+// 모든 출조의 확정/대기/잔여·비고를 다시 계산하고 캘린더도 맞춘다 (한 번에 정리할 때)
+function refreshAll(ctx) {
+  var rows = [];
+  readRows(ctx.trips).forEach(function (r) {
+    if (str(r.values[C_TRIP.title])) rows.push(r.row);
+  });
+  for (var i = 0; i < rows.length; i++) {
+    refreshTripCounts(ctx, rows[i]);
+    safeSyncCalendar(ctx, rows[i]);
+  }
+  return rows.length;
+}
+
+/* ------------------------------------------------------------------ */
+/* 비고(확정 명단) 자동 정리                                           */
+/* ------------------------------------------------------------------ */
+
+// 확정 명단을 5명씩 한 줄로 끊어 적는다
+function rosterMemoText(confNames) {
+  var names = (confNames || []).filter(function (n) { return !!str(n); });
+  if (!names.length) return '';
+  var lines = [];
+  for (var i = 0; i < names.length; i += 5) {
+    lines.push(names.slice(i, i + 5).join(' '));
+  }
+  return lines.join('\n');
+}
+
+// 이 출조의 확정 이름들 (명단 순서 그대로, 중복 없이)
+function confirmedNames(sheet, tripId) {
+  var names = [];
+  readRows(sheet).forEach(function (r) {
+    if (str(r.values[C_PART.tripId]) !== tripId) return;
+    if (str(r.values[C_PART.type]).indexOf('대기') >= 0) return;
+    var nm = str(r.values[C_PART.name]);
+    if (nm && names.indexOf(nm) < 0) names.push(nm);
+  });
+  return names;
+}
+
+// 지금까지 시트에 나온 모든 닉네임 (길이 긴 것 먼저) — 비고에서 이름만 있는 줄을 골라내는 데 쓴다
+function knownNicknames(ctx) {
+  var names = [];
+  function add(n) {
+    n = str(n);
+    if (n && names.indexOf(n) < 0) names.push(n);
+  }
+  readRows(ctx.members).forEach(function (r) { add(r.values[C_MEM.name]); });
+  readRows(ctx.parts).forEach(function (r) { add(r.values[C_PART.name]); });
+  names.sort(function (a, b) { return b.length - a.length; });
+  return names;
+}
+
+// 비고에서 '이름만 적힌 줄'(자동으로 채운 명단)을 빼고, 손으로 적은 메모만 남긴다
+function memoExtraLines(memo, names) {
+  var out = [];
+  String(memo || '').split(/\r?\n/).forEach(function (line) {
+    var text = String(line).trim();
+    if (!text) return;
+    var rest = text;
+    names.forEach(function (n) { if (n) rest = rest.split(n).join(' '); });
+    rest = rest.replace(/[,、·\/]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (rest) out.push(text);
+  });
+  return out;
+}
+
+function writeRosterMemo(ctx, tripRow, tripId) {
+  var conf = confirmedNames(ctx.parts, tripId);
+  var summary = rosterMemoText(conf);
+  var names = knownNicknames(ctx).slice();
+  conf.forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
+  names.sort(function (a, b) { return b.length - a.length; });
+
+  var current = str(ctx.trips.getRange(tripRow, C_TRIP.memo + 1).getValue());
+  var extras = memoExtraLines(current, names);
+  var next = [summary].concat(extras).filter(function (s) { return !!s; }).join('\n');
+  if (next !== current) {
+    ctx.trips.getRange(tripRow, C_TRIP.memo + 1).setValue(next);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 구글 캘린더 연동                                                     */
+/* ------------------------------------------------------------------ */
+
+// 캘린더에서 이 출조를 찾는 표식 — 일정 설명 끝에 붙는다
+const CAL_TAG = '[tripId:';
+
+function calTag(tripId) { return CAL_TAG + tripId + ']'; }
+
+// 'yyyy-MM-dd' -> 그 날 낮 12시 (자정 기준 계산으로 날짜가 하루 밀리지 않게)
+function parseDay(s) {
+  var m = String(s || '').match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+}
+
+function dayAfter(d) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0);
+}
+
+function wonText(v) {
+  var n = num(v);
+  if (!n) return '-';
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+}
+
+// 캘린더에 쓸 제목: [마감 21/21] 타이라바 / 정원이 없으면 [모집중] 아일랜드
+function calTitle(t, confCount) {
+  var status = str(t.statusRaw) || '모집중';
+  var head = t.cap > 0 ? status + ' ' + confCount + '/' + t.cap : status;
+  return '[' + head + '] ' + str(t.title);
+}
+
+function calDescription(t, conf, wait) {
+  var lines = [];
+  if (str(t.port)) lines.push('출항지: ' + str(t.port));
+  if (str(t.boat)) lines.push('선사: ' + str(t.boat));
+  lines.push('선비: ' + wonText(t.cost));
+  lines.push('확정: ' + conf.length + (t.cap > 0 ? '/' + t.cap : '') + '명');
+  lines.push('확정명단: ' + (conf.length ? conf.join(', ') : '없음'));
+  if (wait.length) lines.push('대기(' + wait.length + '): ' + wait.join(', '));
+  if (str(t.memo)) {
+    // 비고에 손으로 적은 메모가 있으면 함께 보여 준다 (자동 명단 줄은 뺀다)
+    var extras = memoExtraLines(t.memo, conf);
+    if (extras.length) lines.push('메모: ' + extras.join(' / '));
+  }
+  lines.push(calTag(t.id));
+  return lines.join('\n');
+}
+
+// 이 출조의 캘린더 정보(명단 포함)를 읽는다
+function readTripForCalendar(ctx, tripRow) {
+  var t = readTripRowFull(ctx.trips, tripRow);
+  var conf = [], wait = [];
+  readRows(ctx.parts).forEach(function (r) {
+    if (str(r.values[C_PART.tripId]) !== t.id) return;
+    var nm = str(r.values[C_PART.name]);
+    if (!nm) return;
+    if (str(r.values[C_PART.type]).indexOf('대기') >= 0) {
+      if (wait.indexOf(nm) < 0) wait.push(nm);
+    } else if (conf.indexOf(nm) < 0) {
+      conf.push(nm);
+    }
+  });
+  t.confirmed = conf;
+  t.waitlist = wait;
+  return t;
+}
+
+// 출조일 주변에서 [tripId:...] 표식이 있는 일정을 찾는다
+function findCalendarEvent(cal, tripId, start, endExcl, padDays) {
+  var pad = (padDays || 10) * 86400000;
+  var from = new Date(start.getTime() - pad);
+  var to = new Date(endExcl.getTime() + pad);
+  var tag = calTag(tripId);
+  var events = cal.getEvents(from, to);
+  for (var i = 0; i < events.length; i++) {
+    var desc = '';
+    try { desc = events[i].getDescription() || ''; } catch (ignore) {}
+    if (desc.indexOf(tag) >= 0) return events[i];
+  }
+  return null;
+}
+
+// 한 출조를 캘린더에 반영한다. 표식이 있는 일정이 있으면 고치고, 없으면 새로 만든다.
+// 종일 일정의 종료일은 캘린더 규칙상 '마지막 날 다음 날'이다.
+function syncTripToCalendar(ctx, tripRow) {
+  var cal = CalendarApp.getDefaultCalendar();
+  if (!cal) return '';
+  var t = readTripForCalendar(ctx, tripRow);
+  if (!t.id || !t.title) return '';
+
+  var start = parseDay(t.date);
+  if (!start) return '';
+  var lastDay = (t.endDate && t.endDate > t.date) ? parseDay(t.endDate) : null;
+  if (!lastDay) lastDay = start;
+  var endExcl = dayAfter(lastDay);
+
+  var title = calTitle(t, t.confirmed.length);
+  var desc = calDescription(t, t.confirmed, t.waitlist);
+  var loc = str(t.port) || str(t.boat);
+  var opts = { description: desc, location: loc };
+
+  var existing = findCalendarEvent(cal, t.id, start, endExcl, 10);
+  if (!existing) {
+    var made = cal.createAllDayEvent(title, start, endExcl, opts);
+    return made ? made.getId() : '';
+  }
+  if (existing.isAllDayEvent && existing.isAllDayEvent()) {
+    existing.setAllDayDates(start, endExcl);
+  } else {
+    // 종일 일정이 아니게 되어 있으면 같은 표식으로 다시 만든다
+    existing.deleteEvent();
+    var recreated = cal.createAllDayEvent(title, start, endExcl, opts);
+    return recreated ? recreated.getId() : '';
+  }
+  existing.setTitle(title);
+  existing.setDescription(desc);
+  existing.setLocation(loc);
+  return existing.getId();
+}
+
+// 출조를 지울 때 캘린더의 같은 일정도 지운다 (날짜가 바뀌었을 수 있어 앞뒤로 넓게 찾는다)
+function deleteTripFromCalendar(tripId, dateStr, endDateStr) {
+  var cal = CalendarApp.getDefaultCalendar();
+  if (!cal || !str(tripId)) return 0;
+  var start = parseDay(dateStr) || new Date();
+  var lastDay = (endDateStr && endDateStr > dateStr) ? parseDay(endDateStr) : start;
+  if (!lastDay) lastDay = start;
+  var from = new Date(start.getTime() - 60 * 86400000);
+  var to = new Date(lastDay.getTime() + 60 * 86400000);
+  var tag = calTag(tripId);
+  var events = cal.getEvents(from, to);
+  var removed = 0;
+  for (var i = events.length - 1; i >= 0; i--) {
+    var desc = '';
+    try { desc = events[i].getDescription() || ''; } catch (ignore) {}
+    if (desc.indexOf(tag) >= 0) {
+      try { events[i].deleteEvent(); removed++; } catch (ignore) {}
+    }
+  }
+  return removed;
+}
+
+// 캘린더 오류(미승인 권한·할당량)가 시트 저장을 막지 않게 감싼다
+function safeSyncCalendar(ctx, tripRow) {
+  try {
+    syncTripToCalendar(ctx, tripRow);
+  } catch (e) {
+    try { console.log('캘린더 동기화 건너뜀: ' + errText(e)); } catch (ignore) {}
+  }
+}
+
+function safeDeleteCalendarEvent(tripId, dateStr, endDateStr) {
+  try {
+    deleteTripFromCalendar(tripId, dateStr, endDateStr);
+  } catch (e) {
+    try { console.log('캘린더 일정 삭제 건너뜀: ' + errText(e)); } catch (ignore) {}
+  }
 }
 
 /* ------------------------------------------------------------------ */
