@@ -496,6 +496,78 @@
   .acc-pick-chip:active { transform: translateY(1px); }
   .acc-pick-chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
   .acc-pick-chip.on span { color: rgba(255, 255, 255, 0.85); }
+  /* ---------- 월간 출조·물때 달력 ---------- */
+  .tide-cal {
+    background: var(--card-soft); border: 1px solid var(--border); border-radius: 16px;
+    padding: 10px 6px 9px; margin: 0 -7px 14px;
+  }
+  .tide-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
+  .tide-cal-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap; }
+  .tide-cal-nav { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  .tide-cal-month { font-size: 12px; font-weight: 800; min-width: 62px; text-align: center; white-space: nowrap; }
+  .tide-cal-btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    border-radius: 8px; width: 26px; height: 26px; padding: 0; font-size: 11px; line-height: 1;
+    cursor: pointer; font-family: inherit;
+  }
+  .tide-cal-sys { display: flex; gap: 5px; margin-bottom: 7px; }
+  .tide-sys-btn {
+    flex: 1 1 0; min-width: 0; border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    border-radius: 9px; padding: 6px 2px; font-size: 11px; font-weight: 700; cursor: pointer;
+    font-family: inherit; white-space: nowrap;
+  }
+  .tide-sys-btn.on { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+  .tide-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .tide-cal-wd { text-align: center; font-size: 10px; font-weight: 800; color: var(--muted); padding: 0 0 3px; }
+  .tide-cal-wd.sun { color: #ef4444; }
+  .tide-cal-wd.sat { color: #3b82f6; }
+  .tide-cell {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    min-height: 72px; padding: 4px 1px 3px; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; gap: 0; overflow: hidden;
+  }
+  .tide-cell.empty { background: transparent; border-color: transparent; }
+  .tide-cell.today { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+  .tide-dnum { font-size: 13px; font-weight: 800; line-height: 1.2; }
+  .tide-cell.sun .tide-dnum { color: #ef4444; }
+  .tide-cell.sat .tide-dnum { color: #3b82f6; }
+  .tide-name { font-size: 11px; font-weight: 800; line-height: 1.35; white-space: nowrap; letter-spacing: -0.5px; }
+  .tide-bar { display: inline-flex; gap: 1px; margin: 1px 0 0; }
+  .tide-bar i { display: block; width: 3px; height: 6px; border-radius: 1px; background: var(--border); }
+  .tide-lv { font-size: 9px; font-weight: 700; line-height: 1.35; white-space: nowrap; letter-spacing: -0.5px; }
+  .tide-chips { display: flex; flex-direction: column; gap: 1px; width: 100%; margin-top: 2px; }
+  .tide-chip {
+    display: block; width: 100%; border: 0; border-radius: 3px; padding: 1px 1px;
+    font-size: 9px; font-weight: 800; line-height: 1.25; letter-spacing: -0.4px; color: #ffffff; background: var(--teal);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+    cursor: pointer; font-family: inherit;
+  }
+  .tide-chip.full { background: #b42318; }
+  .tide-chip.pre { background: #64748b; }
+  .tide-legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px;
+    font-size: 9.5px; color: var(--muted); margin-top: 7px; line-height: 1.4;
+  }
+  .tide-legend .lg { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
+  .tide-legend .lg i { display: block; width: 8px; height: 6px; border-radius: 1px; }
+  .tide-note { font-size: 9.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .trip-tide.auto { font-size: 11px; line-height: 1.45; }
+  .tide-auto-tag {
+    display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 4px;
+    background: var(--pill-bg); color: var(--pill-text); font-size: 9px; font-weight: 800; vertical-align: 1px;
+  }
+  .tide-modal {
+    background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 10px; margin-bottom: 12px;
+  }
+  .tide-modal-title { font-size: 12.5px; font-weight: 800; margin-bottom: 5px; }
+  .tide-modal-title span { font-size: 10px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+  .tide-mday { font-size: 11px; font-weight: 800; color: var(--muted); margin: 6px 0 2px; }
+  .tide-mrow { display: flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 1px 0; }
+  .tide-mlabel { color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .tide-mname { font-weight: 800; white-space: nowrap; }
+  .tide-mlv { font-weight: 700; white-space: nowrap; }
+  .tide-mmanual { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -575,6 +647,29 @@
 
   <section id="tab-trips" class="card">
     <h2 class="section-title">출조 일정</h2>
+    <div class="tide-cal" id="tideCal">
+      <div class="tide-cal-head">
+        <div class="tide-cal-title">📅 월간 출조·물때 달력</div>
+        <div class="tide-cal-nav">
+          <button type="button" class="tide-cal-btn" onclick="calShift(-1)" aria-label="이전 달">◀</button>
+          <span class="tide-cal-month" id="tideCalMonth">-</span>
+          <button type="button" class="tide-cal-btn" onclick="calShift(1)" aria-label="다음 달">▶</button>
+        </div>
+      </div>
+      <div class="tide-cal-sys">
+        <button type="button" class="tide-sys-btn on" data-sys="7" onclick="calSetSystem(7)">서해 7물때식</button>
+        <button type="button" class="tide-sys-btn" data-sys="8" onclick="calSetSystem(8)">남해·동해 8물때식</button>
+      </div>
+      <div class="tide-cal-grid" id="tideCalGrid"></div>
+      <div class="tide-legend">
+        <span class="lg"><i style="background:#60a5fa"></i>매우약함</span>
+        <span class="lg"><i style="background:#3b82f6"></i>약함</span>
+        <span class="lg"><i style="background:#22c55e"></i>보통</span>
+        <span class="lg"><i style="background:#f59e0b"></i>강함</span>
+        <span class="lg"><i style="background:#ef4444"></i>매우강함</span>
+      </div>
+      <div class="tide-note">음력 날짜로 물때·조류세기를 자동 계산합니다. 7물때식은 서해 기본, 8물때식은 남해·동해·제주 기준이며 서로 +1물 차이·조금은 같습니다. 조류세기는 15일 주기 기준입니다.</div>
+    </div>
     <label class="field-label" style="margin-top:0;">월별 일정 검색</label>
     <div class="filter-row">
       <select id="filterMonth" onchange="renderTrips()">
@@ -1547,6 +1642,189 @@ function formatCost(c) {
   const n = Number(c);
   return isNaN(n) ? c : n.toLocaleString('ko-KR') + '원';
 }
+/* ================= 물때 · 조류세기 · 월간 달력 ================= */
+/* 음력 일자표: 2025~2028년. 각 해 1월 1일부터 하루에 한 글자(A~Z=1~26일, a~d=27~30일) */
+const LUNAR_DAY_TABLE = {
+  "2025": "BCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKL",
+  "2026": "MNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVW",
+  "2027": "XYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCD",
+  "2028": "EFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOP"
+};
+const TIDE_NAME_7 = ['7물','8물','9물','10물','11물','12물','13물','조금','무시','1물','2물','3물','4물','5물','6물'];
+const TIDE_NAME_8 = ['8물','9물','10물','11물','12물','13물','14물','조금','1물','2물','3물','4물','5물','6물','7물'];
+const TIDE_STRENGTH = [
+  { pct: 92, level: 5, label: '매우강함' }, { pct: 98, level: 5, label: '매우강함' },
+  { pct: 84, level: 4, label: '강함' },     { pct: 70, level: 4, label: '강함' },
+  { pct: 55, level: 3, label: '보통' },     { pct: 40, level: 3, label: '보통' },
+  { pct: 25, level: 2, label: '약함' },     { pct: 15, level: 1, label: '매우약함' },
+  { pct: 12, level: 1, label: '매우약함' }, { pct: 20, level: 2, label: '약함' },
+  { pct: 30, level: 2, label: '약함' },     { pct: 45, level: 3, label: '보통' },
+  { pct: 60, level: 3, label: '보통' },     { pct: 75, level: 4, label: '강함' },
+  { pct: 86, level: 4, label: '강함' }
+];
+const TIDE_COLOR = { 1: '#60a5fa', 2: '#3b82f6', 3: '#22c55e', 4: '#f59e0b', 5: '#ef4444' };
+const TIDE_WD = ['일','월','화','수','목','금','토'];
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function ymdOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function tideJsStr(s) {
+  return String(s == null ? '' : s).replace(/\\/g, '\\\\').split("'").join("\\'").split('"').join('&quot;');
+}
+/* 양력 날짜(YYYY-MM-DD) → 음력 날짜(1~30). 표에 없는 해는 0 */
+function lunarDayOf(dateStr) {
+  const p = String(dateStr || '').slice(0, 10).split('-');
+  if (p.length !== 3) return 0;
+  const y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+  const tbl = LUNAR_DAY_TABLE[String(y)];
+  if (!tbl) return 0;
+  const idx = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 1)) / 86400000);
+  if (idx < 0 || idx >= tbl.length) return 0;
+  const code = tbl.charCodeAt(idx);
+  if (code >= 65 && code <= 90) return code - 64;   // A~Z = 음력 1~26일
+  if (code >= 97 && code <= 100) return code - 70;  // a~d = 음력 27~30일
+  return 0;
+}
+/* system: 7(서해 7물때식) / 8(남해·동해·제주 8물때식) */
+function tideInfoOf(dateStr, system) {
+  const ld = lunarDayOf(dateStr);
+  if (!ld) return null;
+  const i = (ld - 1) % 15;
+  const names = system === 8 ? TIDE_NAME_8 : TIDE_NAME_7;
+  const st = TIDE_STRENGTH[i];
+  return { lunarDay: ld, name: names[i], pct: st.pct, level: st.level, label: st.label, color: TIDE_COLOR[st.level] };
+}
+function tideBarHtml(info) {
+  let h = '<span class="tide-bar">';
+  for (let i = 1; i <= 5; i++) {
+    h += '<i style="background:' + (i <= info.level ? info.color : 'var(--border)') + '"></i>';
+  }
+  return h + '</span>';
+}
+/* 출조가 걸친 날짜들 (시작일~종료일, 최대 21일) */
+function tripDayList(t) {
+  if (!t || !t.date) return [];
+  const s = String(t.date).slice(0, 10);
+  const e = String(t.endDate || t.date).slice(0, 10);
+  const start = new Date(s + 'T00:00:00');
+  const end = new Date(e + 'T00:00:00');
+  if (isNaN(start) || isNaN(end)) return [s];
+  const out = [];
+  const cur = new Date(start);
+  let guard = 0;
+  while (cur <= end && guard < 21) { out.push(ymdOf(cur)); cur.setDate(cur.getDate() + 1); guard++; }
+  return out.length ? out : [s];
+}
+function autoTideRows(t) {
+  return tripDayList(t).map(function (ds) {
+    const a = tideInfoOf(ds, 7), b = tideInfoOf(ds, 8);
+    if (!a || !b) return null;
+    return { ymd: ds, label: ds.slice(5).replace('-', '/'), a: a, b: b };
+  }).filter(Boolean);
+}
+/* 출조 카드용: 시트 물때가 비어 있을 때 자동 계산값 한 줄 */
+function autoTideCardHtml(t) {
+  const rows = autoTideRows(t);
+  if (!rows.length) return '';
+  const html = rows.map(function (r) {
+    const pre = rows.length > 1 ? r.label + ' ' : '';
+    return pre + '7물때 ' + r.a.name + '·' + r.a.label + ' / 8물때 ' + r.b.name + '·' + r.b.label;
+  }).join('<br>');
+  return '<div class="trip-tide auto">' + html + '<span class="tide-auto-tag">자동</span></div>';
+}
+/* 출조 상세 모달용: 물때·조류세기 5칸 막대까지 */
+function autoTideModalHtml(t) {
+  const rows = autoTideRows(t);
+  if (!rows.length) return '';
+  const registered = tideText(t);
+  let html = '<div class="tide-modal">' +
+    '<div class="tide-modal-title">🌊 물때 · 조류세기 <span>음력 기준 자동 계산</span></div>';
+  if (registered) html += '<div class="tide-mmanual">시트에 적힌 물때: ' + escapeHtml(registered) + '</div>';
+  rows.forEach(function (r) {
+    if (rows.length > 1) html += '<div class="tide-mday">' + r.label + ' (' + TIDE_WD[new Date(r.ymd + 'T00:00:00').getDay()] + ')</div>';
+    html += '<div class="tide-mrow"><span class="tide-mlabel">서해 7물때</span>' +
+      '<span class="tide-mname" style="color:' + r.a.color + '">' + r.a.name + '</span>' + tideBarHtml(r.a) +
+      '<span class="tide-mlv" style="color:' + r.a.color + '">' + r.a.label + ' ' + r.a.pct + '%</span></div>';
+    html += '<div class="tide-mrow"><span class="tide-mlabel">남해·동해 8물때</span>' +
+      '<span class="tide-mname" style="color:' + r.b.color + '">' + r.b.name + '</span>' + tideBarHtml(r.b) +
+      '<span class="tide-mlv" style="color:' + r.b.color + '">' + r.b.label + ' ' + r.b.pct + '%</span></div>';
+  });
+  return html + '</div>';
+}
+
+/* ---- 월간 달력 ---- */
+let calView = null;
+function calAllTrips() {
+  try { if (typeof DATA !== 'undefined' && DATA && DATA.trips) return DATA.trips; } catch (e) {}
+  try { if (typeof loadStore === 'function') return loadStore().trips || []; } catch (e) {}
+  return [];
+}
+function calShift(delta) {
+  if (!calView) { const n = new Date(); calView = { y: n.getFullYear(), m: n.getMonth() + 1, system: 7 }; }
+  const d = new Date(calView.y, calView.m - 1 + delta, 1);
+  calView.y = d.getFullYear();
+  calView.m = d.getMonth() + 1;
+  renderTideCalendar();
+}
+function calSetSystem(sys) {
+  if (!calView) { const n = new Date(); calView = { y: n.getFullYear(), m: n.getMonth() + 1, system: 7 }; }
+  calView.system = Number(sys) === 8 ? 8 : 7;
+  renderTideCalendar();
+}
+function renderTideCalendar() {
+  const grid = document.getElementById('tideCalGrid');
+  const monthEl = document.getElementById('tideCalMonth');
+  if (!grid || !monthEl) return;
+  if (!calView) { const n = new Date(); calView = { y: n.getFullYear(), m: n.getMonth() + 1, system: 7 }; }
+  const y = calView.y, m = calView.m, sys = calView.system;
+  monthEl.textContent = y + '년 ' + m + '월';
+  const btns = document.querySelectorAll('.tide-sys-btn');
+  for (let i = 0; i < btns.length; i++) {
+    btns[i].classList.toggle('on', Number(btns[i].getAttribute('data-sys')) === sys);
+  }
+  const firstWd = new Date(y, m - 1, 1).getDay();
+  const lastDate = new Date(y, m, 0).getDate();
+  const trips = calAllTrips();
+  const today = ymdOf(new Date());
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    html += '<div class="tide-cal-wd' + (i === 0 ? ' sun' : (i === 6 ? ' sat' : '')) + '">' + TIDE_WD[i] + '</div>';
+  }
+  for (let i = 0; i < firstWd; i++) html += '<div class="tide-cell empty"></div>';
+  for (let d = 1; d <= lastDate; d++) {
+    const ds = y + '-' + pad2(m) + '-' + pad2(d);
+    const info = tideInfoOf(ds, sys);
+    const wd = (firstWd + d - 1) % 7;
+    const cls = 'tide-cell' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (ds === today ? ' today' : '');
+    const dayTrips = trips.filter(function (t) {
+      if (!t || !t.date) return false;
+      const s = String(t.date).slice(0, 10);
+      const e = String(t.endDate || t.date).slice(0, 10);
+      return ds >= s && ds <= e;
+    });
+    let chips = '';
+    if (dayTrips.length) {
+      chips = '<div class="tide-chips">' + dayTrips.map(function (t) {
+        const s = String(t.date).slice(0, 10);
+        const cont = ds > s ? '↳ ' : '';
+        const cap = Number(t.cap || 0);
+        const isFull = t.status === 'full' || (cap > 0 && (t.confirmed || []).length >= cap);
+        const st = t.status === 'pre' ? ' pre' : (isFull ? ' full' : '');
+        return '<button type="button" class="tide-chip' + st + '" title="' + escapeHtml(t.title || '') +
+          '" onclick="openTripModal(\'' + tideJsStr(t.id) + '\')">' + escapeHtml(cont + (t.title || '출조')) + '</button>';
+      }).join('') + '</div>';
+    }
+    html += '<div class="' + cls + '">' +
+      '<div class="tide-dnum">' + d + '</div>' +
+      (info
+        ? '<div class="tide-name" style="color:' + info.color + '">' + info.name + '</div>' +
+          tideBarHtml(info) +
+          '<div class="tide-lv" style="color:' + info.color + '">' + info.label + '</div>'
+        : '') +
+      chips +
+      '</div>';
+  }
+  grid.innerHTML = html;
+}
 function tideText(t) {
   return [t && t.tide7, t && t.tide8].filter(Boolean).join(' / ');
 }
@@ -1608,7 +1886,7 @@ function buildTripCard(t) {
     <article class="trip-card">
       <div class="trip-date-box">
         <div class="trip-date-main">${dateHtml}</div>
-        ${tides ? `<div class="trip-tide">${escapeHtml(tides)}</div>` : ''}
+        ${tides ? `<div class="trip-tide">${escapeHtml(tides)}</div>` : autoTideCardHtml(t)}
       </div>
       <div class="trip-head">
         <h3 class="trip-title">${escapeHtml(t.title)}</h3>
@@ -1866,7 +2144,8 @@ function openTripModal(id) {
       </div>
     </div>` : '';
   document.getElementById('modalTripBody').innerHTML = `
-    <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
+    <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)}${t.endDate && t.endDate !== t.date ? ' ~ ' + formatKoreanDate(t.endDate) : ''} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
+    ${autoTideModalHtml(t)}
     ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제와 입금 표시를 바로 할 수 있습니다.</div>' : ''}
     ${payBar}
     <h4 style="margin:8px 0;">확정 명단 (${conf.length}명)</h4>
@@ -2602,6 +2881,7 @@ async function toggleGoodsPaid(id) {
 
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function renderAll() {
+  renderTideCalendar();
   renderHeaderAndStats();
   renderKings();
   renderTrips();
