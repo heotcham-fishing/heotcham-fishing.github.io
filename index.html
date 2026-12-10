@@ -1449,6 +1449,33 @@ function renderAccount() {
 function nameKey(n) {
   return String(n || '').replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
 }
+/* 마침표·띄어쓰기만 다른 표기는 같은 회원으로 본다 ('이정연 82. 평택' = '이정연 82 평택') */
+function sameMember(a, b) {
+  return !!a && !!b && nameKey(a) === nameKey(b);
+}
+/* 명단에서 같은 회원의 실제 저장 표기를 찾는다 (없으면 '') */
+function findMemberName(list, me) {
+  if (!me) return '';
+  const arr = list || [];
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] && sameMember(arr[i], me)) return String(arr[i]).trim();
+  }
+  return '';
+}
+/* 브라우저에 저장된 이름의 표기가 시트와 다르면 시트 쪽 표기를 쓴다.
+   새 신청이 '이정연 82. 평택'처럼 다른 표기로 또 들어가는 것을 막는다. */
+function canonicalName(me) {
+  if (!me) return '';
+  const s = loadStore();
+  const hit = (s.members || []).filter(function (m) { return m && sameMember(m.name, me); })[0];
+  if (hit && hit.name) return String(hit.name).trim();
+  const trips = s.trips || [];
+  for (let i = 0; i < trips.length; i++) {
+    const f = findMemberName(trips[i].confirmed, me) || findMemberName(trips[i].waitlist, me);
+    if (f) return f;
+  }
+  return String(me).trim();
+}
 function pickerPeople() {
   const s = loadStore();
   const key = nameKey;
@@ -1539,10 +1566,10 @@ function updateAccountHint() {
   const v = (el.value || '').trim();
   if (!v) {
     hint.textContent = '카카오톡·카페에서 쓰는 닉네임을 그대로 입력해 주세요.';
-  } else if (knownNames().includes(v)) {
+  } else if (knownNames().some(n => sameMember(n, v))) {
     hint.textContent = '시트 명단에 있는 이름입니다. 기존 신청 기록과 이어집니다.';
   } else {
-    hint.textContent = '시트 명단에 없는 이름입니다. 기존 신청과 이어지려면 명단의 이름과 똑같이 입력해 주세요.';
+    hint.textContent = '시트 명단에 없는 이름입니다. 기존 신청과 이어지려면 명단의 이름과 똑같이 입력해 주세요. (마침표·띄어쓰기는 달라도 같은 이름으로 봅니다)';
   }
 }
 
@@ -2149,8 +2176,8 @@ function renderHeaderAndStats() {
   const months = new Set();
   s.trips.forEach(t => {
     if (t.date && t.date.length >= 7) months.add(t.date.slice(0, 7));
-    if ((t.confirmed || []).includes(p.name)) myConf++;
-    if ((t.waitlist || []).includes(p.name)) myWait++;
+    if ((t.confirmed || []).some(n => sameMember(n, p.name))) myConf++;
+    if ((t.waitlist || []).some(n => sameMember(n, p.name))) myWait++;
   });
   document.getElementById('statTotal').textContent = s.trips.length;
   document.getElementById('statMyConf').textContent = myConf;
@@ -2176,7 +2203,7 @@ function buildTripCard(t) {
   const me = profileName();
   const conf = t.confirmed || [], wait = t.waitlist || [], cap = Number(t.cap || 0);
   const isFull = t.status === 'full' || (cap > 0 && conf.length >= cap);
-  const inConf = !!me && conf.includes(me), inWait = !!me && wait.includes(me);
+  const inConf = !!findMemberName(conf, me), inWait = !!findMemberName(wait, me);
   const lock = cancelLockOf(t);
   const btnText = inConf ? '신청 완료' : (inWait ? '대기 중' : (isFull ? '대기 신청' : '신청하기'));
   const dateHtml = t.endDate && t.endDate !== t.date
@@ -2227,24 +2254,26 @@ async function toggleApply(id, opts) {
   const t = s.trips.find(x => x.id === id);
   if (!t) return;
   t.confirmed = t.confirmed || []; t.waitlist = t.waitlist || [];
-  if (t.confirmed.includes(me) || t.waitlist.includes(me)) {
+  if (findMemberName(t.confirmed, me) || findMemberName(t.waitlist, me)) {
     showToast(me + ' 님은 이미 신청·대기 중인 출조예요');
     return;
   }
+  // 시트에 이미 저장된 표기('이정연 82 평택')가 있으면 그 표기로 신청해 명단이 갈라지지 않게 한다
+  const applyName = canonicalName(me);
   const snap = snapshotStore();
   let action, msg;
   {
     const cap = Number(t.cap || 0);
     if (t.status === 'full' || (cap > 0 && t.confirmed.length >= cap)) {
-      t.waitlist.push(me); msg = '대기 신청되었습니다';
+      t.waitlist.push(applyName); msg = '대기 신청되었습니다';
     } else {
-      t.confirmed.push(me); msg = '신청이 완료되었습니다';
+      t.confirmed.push(applyName); msg = '신청이 완료되었습니다';
     }
     action = 'applyTrip';
   }
   saveStore(s); renderAll();
   try {
-    const json = await apiPost(action, { tripId: id, name: me });
+    const json = await apiPost(action, { tripId: id, name: applyName });
     applyServerData(json);
     showToast((opts && opts.justLoggedIn ? me + ' 님으로 로그인 · ' : '') + msg);
   } catch (e) {
@@ -2299,24 +2328,27 @@ async function cancelTrip(id) {
   const t = s.trips.find(x => x.id === id);
   if (!t) return;
   const conf = t.confirmed || [], wait = t.waitlist || [];
-  const wasConfirmed = conf.includes(me);
-  const wasWait = wait.includes(me);
+  // 시트에 실제로 저장된 표기를 찾아 그 이름으로 취소한다 ('이정연 82. 평택'으로 로그인해도 '이정연 82 평택' 행을 지운다)
+  const confName = findMemberName(conf, me), waitName = findMemberName(wait, me);
+  const wasConfirmed = !!confName;
+  const wasWait = !!waitName;
   if (!wasConfirmed && !wasWait) { showToast('이 출조에 신청된 이름이 아닙니다'); return; }
+  const myName = confName || waitName || me;
   const lock = cancelLockOf(t);
   if (lock.locked) { showToast(CANCEL_LOCK_MSG); return; }
   const ask = wasConfirmed
-    ? me + ' 님의 신청을 취소할까요?\n확정 명단에서 빠지고, 대기자가 있으면 대기 1번이 바로 확정으로 올라갑니다.'
-    : me + ' 님의 대기 신청을 취소할까요?';
+    ? myName + ' 님의 신청을 취소할까요?\n확정 명단에서 빠지고, 대기자가 있으면 대기 1번이 바로 확정으로 올라갑니다.'
+    : myName + ' 님의 대기 신청을 취소할까요?';
   if (!confirm(ask)) return;
 
   const snap = snapshotStore();
-  t.confirmed = conf.filter(n => n !== me);
-  t.waitlist = wait.filter(n => n !== me);
-  t.attended = (t.attended || []).filter(n => n !== me);
-  t.participants = (t.participants || []).filter(p => p.name !== me);
+  t.confirmed = conf.filter(n => n !== myName);
+  t.waitlist = wait.filter(n => n !== myName);
+  t.attended = (t.attended || []).filter(n => n !== myName);
+  t.participants = (t.participants || []).filter(p => p.name !== myName);
   saveStore(s); renderAll();
   try {
-    const json = await apiPost('cancelTrip', { tripId: id, name: me });
+    const json = await apiPost('cancelTrip', { tripId: id, name: myName });
     applyServerData(json);
     let promoted = '';
     let fresh = loadStore().trips.find(x => x.id === id) || t;
@@ -2366,7 +2398,7 @@ function renderTrips() {
 }
 function renderMyTrips() {
   const me = profileName();
-  const list = me ? loadStore().trips.filter(t => (t.confirmed || []).includes(me) || (t.waitlist || []).includes(me)) : [];
+  const list = me ? loadStore().trips.filter(t => (t.confirmed || []).some(n => sameMember(n, me)) || (t.waitlist || []).some(n => sameMember(n, me))) : [];
   document.getElementById('myTripList').innerHTML = list.length
     ? list.map(buildTripCard).join('')
     : `<div class="empty-state"><strong>${me ? '신청한 출조가 없습니다' : '닉네임이 아직 없습니다'}</strong>${me ? '출조 일정에서 신청해 보세요.' : '계정 탭에서 닉네임을 저장해 주세요.'}</div>`;
@@ -2430,7 +2462,7 @@ function renderMembers() {
 /* ---------------- 출조 등록 ---------------- */
 async function saveNewTrip(e) {
   e.preventDefault();
-  const me = profileName();
+  const me = canonicalName(profileName());
   if (!me) { showToast('먼저 [계정]에서 닉네임을 저장해 주세요'); switchTab('account'); return; }
 
   const title = document.getElementById('fTitle').value.trim();
@@ -2489,7 +2521,7 @@ async function saveNewTrip(e) {
   try {
     for (const nm of names) {
       const cur = loadStore().trips.find(t => t.id === trip.id);
-      const already = cur && ((cur.confirmed || []).includes(nm) || (cur.waitlist || []).includes(nm));
+      const already = cur && ((cur.confirmed || []).some(n => sameMember(n, nm)) || (cur.waitlist || []).some(n => sameMember(n, nm)));
       if (already) continue;
       const json = await apiPost('applyTrip', { tripId: trip.id, name: nm });
       applyServerData(json);
@@ -2502,8 +2534,8 @@ async function saveNewTrip(e) {
   const saved = loadStore().trips.find(t => t.id === trip.id);
   let msg = '출조가 등록되었습니다';
   if (saved) {
-    const confCount = names.filter(n => (saved.confirmed || []).includes(n)).length;
-    const waitCount = names.filter(n => (saved.waitlist || []).includes(n)).length;
+    const confCount = names.filter(n => (saved.confirmed || []).some(x => sameMember(x, n))).length;
+    const waitCount = names.filter(n => (saved.waitlist || []).some(x => sameMember(x, n))).length;
     if (confCount) msg += ` · ${confCount}명 확정`;
     if (waitCount) msg += ` · ${waitCount}명 대기`;
   }
@@ -2535,7 +2567,7 @@ function openTripModal(id) {
   const staff = isStaff();
   // 로그인한 회원이 이 출조에 들어 있으면 취소 버튼(7일 전부터 잠금)을 모달에도 보여 준다
   const me = profileName();
-  const myInConf = !!me && conf.includes(me), myInWait = !!me && wait.includes(me);
+  const myInConf = !!findMemberName(conf, me), myInWait = !!findMemberName(wait, me);
   const lock = cancelLockOf(t);
   const myCancelHtml = (myInConf || myInWait)
     ? (lock.locked
@@ -2701,7 +2733,7 @@ async function savePartEdit(event) {
   // 대기 → 확정으로 올릴 때 정원을 넘는지 한 번 더 확인
   const t = loadStore().trips.find(x => x.id === tripId);
   const cap = Number(t && t.cap ? t.cap : 0);
-  if (t && type === '확정' && !(t.confirmed || []).includes(oldName)
+  if (t && type === '확정' && !(t.confirmed || []).some(n => sameMember(n, oldName))
     && cap > 0 && (t.confirmed || []).length >= cap) {
     if (!confirm('정원 ' + cap + '명이 이미 찼습니다. ' + name + ' 님을 확정으로 올릴까요?')) return;
   }
@@ -3050,7 +3082,7 @@ function updateGoodsPreview() {
 }
 
 function goodsItemHtml(o, me, admin) {
-  const mine = !!me && o.name === me;
+  const mine = !!me && sameMember(o.name, me);
   const canSeePrivate = mine || admin;   // 연락처·배송주소는 본인과 운영진만 본다
   const bits = [];
   if (!isHatOrder(o.item) && o.initial && o.initial !== '없음') bits.push('이니셜 ' + o.initial);
