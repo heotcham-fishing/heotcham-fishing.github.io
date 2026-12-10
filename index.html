@@ -552,7 +552,7 @@
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     width: 100%; border: 0; border-radius: 4px; padding: 2px 2px;
     font-size: 9.5px; font-weight: 800; line-height: 1.22; letter-spacing: -0.4px; color: #ffffff; background: var(--teal);
-    overflow: hidden; white-space: normal; word-break: keep-all; text-align: center;
+    overflow: hidden; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-align: center;
     cursor: pointer; font-family: inherit;
   }
   .tide-chip.full { background: #b42318; }
@@ -1920,14 +1920,14 @@ function renderTideCalendar() {
     if (dayTrips.length) {
       chips = '<div class="tide-chips">' + dayTrips.map(function (t) {
         const s = String(t.date).slice(0, 10);
-        const cont = ds > s ? '↳ ' : '';
+        const cont = ds > s ? '↳' : '';
         const cap = Number(t.cap || 0);
         const isFull = t.status === 'full' || (cap > 0 && (t.confirmed || []).length >= cap);
         const st = t.status === 'pre' ? ' pre' : (isFull ? ' full' : '');
         const conf = (t.confirmed || []).length;
         const cnt = cap > 0 ? conf + '/' + cap : conf + '명';
         return '<button type="button" class="tide-chip' + st + '" title="' + escapeHtml(t.title || '') + ' ' + cnt +
-          '" onclick="openTripModal(\'' + tideJsStr(t.id) + '\')">' + escapeHtml(cont + (t.title || '출조')) +
+          '" onclick="openTripModal(\'' + tideJsStr(t.id) + '\')">' + escapeHtml(cont + calShortName(t)) +
           ' <span class="tide-chip-num">' + cnt + '</span></button>';
       }).join('') + '</div>';
     }
@@ -1940,6 +1940,22 @@ function renderTideCalendar() {
       '</div>';
   }
   grid.innerHTML = html;
+}
+/* 달력 칸에 들어갈 짧은 출조 이름 — 좁은 칸에서도 두 줄 안에 인원까지 보이게
+   ('헛챔질러 2026 송년회' → '송년회', '아일랜드호 열기 정기출조' → '아일랜드호') */
+function calShortName(t) {
+  const full = String((t && t.title) || '출조').trim();
+  const stop = { '헛챔질러': 1, '정기출조': 1, '출조': 1, '정기': 1, '모임': 1, '행사': 1, '동출': 1, '번출': 1, '모집': 1 };
+  const toks = full.replace(/\[[^\]]*\]/g, ' ').split(/\s+/).filter(function (w) {
+    return w && !stop[w] && !/^\d{4}$/.test(w);
+  });
+  let out = '';
+  for (let i = 0; i < toks.length; i++) {
+    const cand = out ? out + ' ' + toks[i] : toks[i];
+    if (cand.length > 7) break;
+    out = cand;
+  }
+  return out || full;
 }
 function tideText(t) {
   return [t && t.tide7, t && t.tide8].filter(Boolean).join(' / ');
