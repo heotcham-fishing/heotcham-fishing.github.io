@@ -1491,18 +1491,28 @@ function findMemberName(list, me) {
   return '';
 }
 /* 브라우저에 저장된 이름의 표기가 시트와 다르면 시트 쪽 표기를 쓴다.
-   새 신청이 '이정연 82. 평택'처럼 다른 표기로 또 들어가는 것을 막는다. */
+   새 신청이 '이정연 82. 평택'처럼 다른 표기로 또 들어가는 것을 막는다.
+   출조 명단(확정·대기)에 실제로 쓰인 표기를 가장 먼저 보고, 명부 표기는 그다음에 본다. */
 function canonicalName(me) {
   if (!me) return '';
   const s = loadStore();
-  const hit = (s.members || []).filter(function (m) { return m && sameMember(m.name, me); })[0];
-  if (hit && hit.name) return String(hit.name).trim();
-  const trips = s.trips || [];
-  for (let i = 0; i < trips.length; i++) {
-    const f = findMemberName(trips[i].confirmed, me) || findMemberName(trips[i].waitlist, me);
-    if (f) return f;
-  }
-  return String(me).trim();
+  const counts = {};
+  const bump = function (n) {
+    n = String(n || '').trim();
+    if (n && sameMember(n, me)) counts[n] = (counts[n] || 0) + 1;
+  };
+  (s.trips || []).forEach(function (t) {
+    (t.confirmed || []).forEach(bump);
+    (t.waitlist || []).forEach(bump);
+  });
+  (s.members || []).forEach(function (m) { if (m) bump(m.name); });
+  const names = Object.keys(counts);
+  names.sort(function (a, b) {
+    if (counts[b] !== counts[a]) return counts[b] - counts[a];
+    // 같은 횟수면 마침표 없는 표기를 쓴다
+    return (nameKey(b) === b ? 1 : 0) - (nameKey(a) === a ? 1 : 0);
+  });
+  return names.length ? names[0] : String(me).trim();
 }
 function pickerPeople() {
   const s = loadStore();
