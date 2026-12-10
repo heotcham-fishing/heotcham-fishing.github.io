@@ -313,6 +313,31 @@
   .trip-memo { font-size: 13px; color: var(--text); margin-top: 2px; }
   .trip-actions { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; }
   @media (max-width: 390px) { .trip-actions { grid-template-columns: 1fr; } }
+  /* 출조 취소 잠금 — 출조일 7일 전부터는 회원이 직접 취소할 수 없다 */
+  .cancel-lock-note {
+    font-size: 12px; font-weight: 700; color: #92400e; line-height: 1.45;
+    background: #fef3c7; border: 1px solid #fde68a; border-radius: 10px;
+    padding: 8px 10px; margin-top: 8px; word-break: keep-all;
+  }
+  .btn-soft.cancel-locked, .btn-danger.cancel-locked { opacity: 0.72; cursor: not-allowed; }
+  .cancel-hint { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 6px; }
+  /* 취소로 대기 1번이 확정으로 올라갔을 때 — 운영진이 톡방에 바로 붙여 넣을 문구 */
+  .promo-note {
+    background: #dcfce7; border: 1px solid #bbf7d0; border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 12px;
+  }
+  .promo-note-title { font-size: 13px; font-weight: 800; color: #166534; }
+  .promo-note-sub { font-size: 11.5px; color: #166534; margin-top: 3px; line-height: 1.45; }
+  .promo-note-text {
+    font-size: 12.5px; color: #14532d; background: #fff; border: 1px dashed #86efac;
+    border-radius: 9px; padding: 8px 10px; margin-top: 7px; line-height: 1.45;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .promo-note-copy {
+    margin-top: 7px; border: 1px solid #86efac; background: #fff; color: #166534;
+    border-radius: 9px; padding: 6px 11px; font-size: 12px; font-weight: 800;
+    font-family: inherit; cursor: pointer;
+  }
   .member-card {
     background: var(--card-soft); border-radius: 14px; padding: 12px 14px;
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
@@ -1757,6 +1782,48 @@ function formatCost(c) {
   const n = Number(c);
   return isNaN(n) ? c : n.toLocaleString('ko-KR') + '원';
 }
+/* ================= 출조 취소 잠금 (출조일 7일 전) ================= */
+/* 출조 시작일 8일 전 이상 남았을 때만 회원이 직접 취소할 수 있다.
+   오늘은 기기 시간대와 상관없이 KST(Asia/Seoul) 날짜로 센다. */
+const CANCEL_LOCK_DAYS = 7;
+const CANCEL_LOCK_MSG = '출조 7일 전부터는 취소할 수 없어요 (운영진 문의)';
+function kstTodayStr() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    if (o.year && o.month && o.day) return o.year + '-' + o.month + '-' + o.day;
+  } catch (e) {}
+  return ymdOf(new Date());
+}
+/* 출조일 - 오늘 (일). 날짜가 없으면 null */
+function dayDiffFromToday(dateStr) {
+  const p = String(dateStr || '').slice(0, 10).split('-');
+  const q = kstTodayStr().split('-');
+  if (p.length !== 3 || q.length !== 3) return null;
+  const a = Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  const b = Date.UTC(Number(q[0]), Number(q[1]) - 1, Number(q[2]));
+  if (isNaN(a) || isNaN(b)) return null;
+  return Math.round((a - b) / 86400000);
+}
+/* { diffDays, locked, lockDate } — 7일 이하로 남았거나 지난 출조는 잠긴다 */
+function cancelLockOf(t) {
+  const diffDays = dayDiffFromToday(t && t.date);
+  let lockDate = '';
+  if (diffDays !== null) {
+    const p = String(t.date).slice(0, 10).split('-');
+    const d = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])));
+    d.setUTCDate(d.getUTCDate() - CANCEL_LOCK_DAYS);
+    lockDate = (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일';
+  }
+  return { diffDays: diffDays, locked: diffDays === null || diffDays <= CANCEL_LOCK_DAYS, lockDate: lockDate };
+}
+/* 카톡 톡방에 그대로 붙여 넣을 대기자 승격 안내 */
+function tripKakaoText(t, name) {
+  return '@' + name + '님, [' + ((t && t.title) ? t.title : '출조') + '] 빈자리가 나서 대기에서 확정으로 올라가셨어요!';
+}
 /* ================= 물때 · 조류세기 · 월간 달력 ================= */
 /* 음력 일자표: 2025~2028년. 각 해 1월 1일부터 하루에 한 글자(A~Z=1~26일, a~d=27~30일) */
 const LUNAR_DAY_TABLE = {
@@ -2049,6 +2116,7 @@ function buildTripCard(t) {
   const conf = t.confirmed || [], wait = t.waitlist || [], cap = Number(t.cap || 0);
   const isFull = t.status === 'full' || (cap > 0 && conf.length >= cap);
   const inConf = !!me && conf.includes(me), inWait = !!me && wait.includes(me);
+  const lock = cancelLockOf(t);
   const btnText = inConf ? '신청 완료' : (inWait ? '대기 중' : (isFull ? '대기 신청' : '신청하기'));
   const dateHtml = t.endDate && t.endDate !== t.date
     ? `${formatKoreanDate(t.date)}<br>↓<br>${formatKoreanDate(t.endDate)}`
@@ -2076,9 +2144,12 @@ function buildTripCard(t) {
         <a class="btn-primary" href="${mapUrl}" target="_blank" rel="noopener">카카오맵 보기</a>
         <button class="btn-soft" onclick="openTripModal('${escapeJs(t.id)}')">상세 보기 · 신청자 명단</button>
         ${(inConf || inWait)
-          ? `<button class="btn-soft" disabled style="opacity:0.75;cursor:default;" title="취소는 운영진에게 문의해 주세요">${btnText}</button>`
+          ? (lock.locked
+              ? `<button class="btn-soft cancel-locked" disabled title="${escapeHtml(CANCEL_LOCK_MSG)}">🔒 ${inConf ? '신청 취소' : '대기 취소'} 잠김</button>`
+              : `<button class="btn-danger" onclick="cancelTrip('${escapeJs(t.id)}')">${inConf ? '신청 취소' : '대기 취소'}</button>`)
           : `<button class="btn-primary" onclick="onApplyClick('${escapeJs(t.id)}')">${btnText}</button>`}
       </div>
+      ${(inConf || inWait) && lock.locked ? `<div class="cancel-lock-note">🔒 ${escapeHtml(CANCEL_LOCK_MSG)}</div>` : ''}
     </article>
   `;
 }
@@ -2096,7 +2167,7 @@ async function toggleApply(id, opts) {
   if (!t) return;
   t.confirmed = t.confirmed || []; t.waitlist = t.waitlist || [];
   if (t.confirmed.includes(me) || t.waitlist.includes(me)) {
-    showToast('취소는 운영진에게 말씀해 주세요');
+    showToast(me + ' 님은 이미 신청·대기 중인 출조예요');
     return;
   }
   const snap = snapshotStore();
@@ -2118,6 +2189,101 @@ async function toggleApply(id, opts) {
   } catch (e) {
     restoreStore(snap);
     showToast('시트 저장 실패 — 잠시 후 다시 시도해 주세요');
+    console.warn(e);
+  }
+}
+/* ---------------- 회원 신청·대기 취소 (출조일 7일 전까지) ---------------- */
+/* 취소 직후 자리가 났으면 대기 1번을 바로 확정으로 올린다.
+   승격 사실은 토스트와 상세 모달의 초록 안내 띠(톡방 복사 문구)로 보여 준다. */
+let promotionNotice = null;   // { tripId, name, text, at }
+function setPromotionNotice(tripId, name, text) {
+  promotionNotice = { tripId: tripId, name: name, text: text, at: Date.now() };
+}
+function promotionNoticeHtml(t) {
+  if (!promotionNotice || promotionNotice.tripId !== t.id) return '';
+  if (Date.now() - promotionNotice.at > 30 * 60 * 1000) return '';
+  return `<div class="promo-note">
+      <div class="promo-note-title">🎉 대기 1번 ${escapeHtml(promotionNotice.name)}님이 확정으로 올라갔어요</div>
+      <div class="promo-note-sub">아래 문구를 톡방에 그대로 붙여 넣어 안내하세요.</div>
+      <div class="promo-note-text" id="promoNoticeText">${escapeHtml(promotionNotice.text)}</div>
+      <button type="button" class="promo-note-copy" onclick="copyPromotionNotice()">📋 안내 문구 복사</button>
+    </div>`;
+}
+async function copyPromotionNotice() {
+  if (!promotionNotice) return;
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(promotionNotice.text);
+      ok = true;
+    }
+  } catch (e) {}
+  if (!ok) {
+    try {
+      const el = document.getElementById('promoNoticeText');
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      ok = document.execCommand('copy');
+    } catch (e) {}
+  }
+  showToast(ok ? '안내 문구를 복사했어요 — 톡방에 붙여 넣으세요' : '문구를 길게 눌러 복사해 주세요');
+}
+async function cancelTrip(id) {
+  const me = profileName();
+  if (!me) { openNickPick(id); return; }
+  const s = loadStore();
+  const t = s.trips.find(x => x.id === id);
+  if (!t) return;
+  const conf = t.confirmed || [], wait = t.waitlist || [];
+  const wasConfirmed = conf.includes(me);
+  const wasWait = wait.includes(me);
+  if (!wasConfirmed && !wasWait) { showToast('이 출조에 신청된 이름이 아닙니다'); return; }
+  const lock = cancelLockOf(t);
+  if (lock.locked) { showToast(CANCEL_LOCK_MSG); return; }
+  const ask = wasConfirmed
+    ? me + ' 님의 신청을 취소할까요?\n확정 명단에서 빠지고, 대기자가 있으면 대기 1번이 바로 확정으로 올라갑니다.'
+    : me + ' 님의 대기 신청을 취소할까요?';
+  if (!confirm(ask)) return;
+
+  const snap = snapshotStore();
+  t.confirmed = conf.filter(n => n !== me);
+  t.waitlist = wait.filter(n => n !== me);
+  t.attended = (t.attended || []).filter(n => n !== me);
+  t.participants = (t.participants || []).filter(p => p.name !== me);
+  saveStore(s); renderAll();
+  try {
+    const json = await apiPost('cancelTrip', { tripId: id, name: me });
+    applyServerData(json);
+    let promoted = '';
+    let fresh = loadStore().trips.find(x => x.id === id) || t;
+    if (wasConfirmed && (fresh.waitlist || []).length) {
+      const cap = Number(fresh.cap || 0);
+      if (!cap || (fresh.confirmed || []).length < cap) {
+        const next = fresh.waitlist[0];
+        try {
+          const json2 = await apiPost('editParticipant', { tripId: id, name: next, participant: { type: '확정' } });
+          applyServerData(json2);
+          fresh = loadStore().trips.find(x => x.id === id) || fresh;
+          promoted = next;
+        } catch (e2) {
+          console.warn('대기자 승격 실패:', e2);
+        }
+      }
+    }
+    if (promoted) {
+      setPromotionNotice(id, promoted, tripKakaoText(fresh, promoted));
+      showToast('취소 완료 · 대기 1번 ' + promoted + '님이 확정으로 올라갔어요');
+      openTripModal(id);
+    } else {
+      showToast(wasConfirmed ? '신청이 취소되었습니다' : '대기가 취소되었습니다');
+      if (document.getElementById('tripModal').classList.contains('open')) openTripModal(id);
+    }
+  } catch (e) {
+    restoreStore(snap);
+    showToast('취소 실패 — 시트에 반영되지 않았습니다');
     console.warn(e);
   }
 }
@@ -2303,6 +2469,16 @@ function openTripModal(id) {
   document.getElementById('modalTripTitle').textContent = t.title;
   const conf = t.confirmed || [], wait = t.waitlist || [];
   const staff = isStaff();
+  // 로그인한 회원이 이 출조에 들어 있으면 취소 버튼(7일 전부터 잠금)을 모달에도 보여 준다
+  const me = profileName();
+  const myInConf = !!me && conf.includes(me), myInWait = !!me && wait.includes(me);
+  const lock = cancelLockOf(t);
+  const myCancelHtml = (myInConf || myInWait)
+    ? (lock.locked
+        ? `<div class="cancel-lock-note">🔒 ${escapeHtml(CANCEL_LOCK_MSG)}</div>`
+        : `<button class="btn-danger btn-block" style="margin-top:16px;" onclick="cancelTrip('${escapeJs(t.id)}')">${myInConf ? '신청 취소' : '대기 취소'}</button>
+           <div class="cancel-hint">출조 ${CANCEL_LOCK_DAYS}일 전인 ${escapeHtml(lock.lockDate)}부터는 취소할 수 없어요.</div>`)
+    : '';
   // 입금 현황 — 확정·대기 명단 전체를 기준으로 센다
   const paidOf = n => { const p = (t.participants || []).find(x => x.name === n) || {}; return !!p.paid; };
   const roster = conf.concat(wait);
@@ -2326,12 +2502,14 @@ function openTripModal(id) {
   document.getElementById('modalTripBody').innerHTML = `
     <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)}${t.endDate && t.endDate !== t.date ? ' ~ ' + formatKoreanDate(t.endDate) : ''} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
     ${autoTideModalHtml(t)}
+    ${promotionNoticeHtml(t)}
     ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제와 인원체크 · 입금 표시를 바로 할 수 있습니다.</div>' : ''}
     ${payBar}
     <h4 style="margin:8px 0;">확정 명단 (${conf.length}명)</h4>
     ${confView.length ? confView.map(n => participantRow(t, n, '', staff)).join('') : `<div style="font-size:13px; color:var(--muted);">${emptyConf}</div>`}
     <h4 style="margin:12px 0 8px;">대기 명단 (${wait.length}명)</h4>
     ${waitView.length ? waitView.map((n,i) => participantRow(t, n, '대기 ' + (wait.indexOf(n)+1), staff)).join('') : `<div style="font-size:13px; color:var(--muted);">${emptyWait}</div>`}
+    ${myCancelHtml}
     ${staff ? `
     <button class="btn-primary" style="width:100%; margin-top:16px;" onclick="openTripEdit('${escapeJs(t.id)}')">✏️ 출조 수정</button>
     <button class="btn-danger" style="width:100%; margin-top:8px;" onclick="deleteTrip('${escapeJs(t.id)}')">출조 삭제</button>` : ''}
