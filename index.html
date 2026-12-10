@@ -2152,8 +2152,9 @@ function openTripModal(id) {
     ${confView.length ? confView.map(n => participantRow(t, n, '', staff)).join('') : `<div style="font-size:13px; color:var(--muted);">${emptyConf}</div>`}
     <h4 style="margin:12px 0 8px;">대기 명단 (${wait.length}명)</h4>
     ${waitView.length ? waitView.map((n,i) => participantRow(t, n, '대기 ' + (wait.indexOf(n)+1), staff)).join('') : `<div style="font-size:13px; color:var(--muted);">${emptyWait}</div>`}
+    ${staff ? `
     <button class="btn-primary" style="width:100%; margin-top:16px;" onclick="openTripEdit('${escapeJs(t.id)}')">✏️ 출조 수정</button>
-    <button class="btn-danger" style="width:100%; margin-top:8px;" onclick="deleteTrip('${escapeJs(t.id)}')">출조 삭제</button>
+    <button class="btn-danger" style="width:100%; margin-top:8px;" onclick="deleteTrip('${escapeJs(t.id)}')">출조 삭제</button>` : ''}
   `;
   document.getElementById('tripModal').classList.add('open');
 }
@@ -2348,6 +2349,7 @@ async function deleteParticipant(tripId, name) {
 }
 // 출조 수정 폼 (상세 모달 안에서 바뀌어 열린다)
 function openTripEdit(id) {
+  if (!isStaff()) { showToast('운영진만 수정·삭제할 수 있습니다'); return; }
   const t = loadStore().trips.find(x => x.id === id); if (!t) return;
   document.getElementById('modalTripTitle').textContent = '출조 수정';
   const status = t.status === 'full' ? 'full' : (t.status === 'pre' ? 'pre' : 'open');
@@ -2448,6 +2450,7 @@ async function saveTripEdit(e) {
   }
 }
 async function deleteTrip(id) {
+  if (!isStaff()) { showToast('운영진만 수정·삭제할 수 있습니다'); return; }
   if (!confirm('이 출조와 참가자 명단을 시트에서도 삭제합니다. 계속할까요?')) return;
   const snap = snapshotStore();
   const s = loadStore(); s.trips = s.trips.filter(x => x.id !== id); saveStore(s);
