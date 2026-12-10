@@ -1018,6 +1018,16 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="shareLinkModal" onclick="if(event.target===this) closeModal('shareLinkModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:18px;" id="shareLinkTitle">🔗 출조 바로가기 링크</h3>
+      <button class="btn-soft" onclick="closeModal('shareLinkModal')">닫기</button>
+    </div>
+    <div id="shareLinkBody"></div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="calPickModal" onclick="if(event.target===this) closeModal('calPickModal')">
   <div class="modal-sheet">
     <div class="modal-head">
@@ -1824,6 +1834,57 @@ function cancelLockOf(t) {
 function tripKakaoText(t, name) {
   return '@' + name + '님, [' + ((t && t.title) ? t.title : '출조') + '] 빈자리가 나서 대기에서 확정으로 올라가셨어요!';
 }
+/* ================= 출조 바로가기 링크 (?trip=출조ID) ================= */
+const SITE_BASE_URL = 'https://heotcham-fishing.github.io/';
+function tripLinkUrl(id) {
+  return SITE_BASE_URL + '?trip=' + encodeURIComponent(String(id || ''));
+}
+async function copyTextToClipboard(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+async function copyTripLink(id) {
+  const ok = await copyTextToClipboard(tripLinkUrl(id));
+  showToast(ok ? '출조 바로가기 링크를 복사했어요' : '링크를 길게 눌러 복사해 주세요');
+  return ok;
+}
+/* 등록 직후·상세 모달에서 쓰는 링크 복사 시트 */
+let shareLinkCurrent = '';
+function openShareLink(id) {
+  const t = loadStore().trips.find(x => x.id === id);
+  shareLinkCurrent = tripLinkUrl(id);
+  const body = document.getElementById('shareLinkBody');
+  if (!body) return;
+  body.innerHTML = `
+    <div style="font-size:13.5px; font-weight:800;">${escapeHtml((t && t.title) || '출조')}</div>
+    <div style="font-size:12.5px; color:var(--muted); margin-top:3px;">${t ? formatKoreanDate(t.date) : ''}${t && t.port ? ' · ' + escapeHtml(t.port) : ''}</div>
+    <div class="readonly-box" id="shareLinkText" style="margin-top:10px; font-size:13px; -webkit-user-select:text; user-select:text;">${escapeHtml(shareLinkCurrent)}</div>
+    <button type="button" class="btn-primary btn-block" style="margin-top:12px;" onclick="copyShareLink()">🔗 링크 복사</button>
+    <div class="field-hint">카톡·문자에 붙여 넣으면 그 출조의 상세·신청 화면이 바로 열려요.</div>`;
+  document.getElementById('shareLinkModal').classList.add('open');
+}
+async function copyShareLink() {
+  const ok = await copyTextToClipboard(shareLinkCurrent);
+  showToast(ok ? '링크를 복사했어요 — 카톡에 붙여 넣으세요' : '링크를 길게 눌러 복사해 주세요');
+}
 /* ================= 물때 · 조류세기 · 월간 달력 ================= */
 /* 음력 일자표: 2025~2028년. 각 해 1월 1일부터 하루에 한 글자(A~Z=1~26일, a~d=27~30일) */
 const LUNAR_DAY_TABLE = {
@@ -2453,7 +2514,10 @@ async function saveNewTrip(e) {
   resetPlacePicker();
   renderRegisterHeader();
   switchTab('trips');
-  showToast(msg);
+  // 등록한 출조를 바로 공유할 수 있게 바로가기 링크 창을 열고 복사를 시도한다
+  openShareLink(trip.id);
+  const linkCopied = await copyTextToClipboard(tripLinkUrl(trip.id));
+  showToast(msg + (linkCopied ? ' · 바로가기 링크도 복사했어요' : ''));
   syncFromSheet();
 }
 
@@ -2503,6 +2567,9 @@ function openTripModal(id) {
     <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)}${t.endDate && t.endDate !== t.date ? ' ~ ' + formatKoreanDate(t.endDate) : ''} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
     ${autoTideModalHtml(t)}
     ${promotionNoticeHtml(t)}
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <button type="button" class="btn-soft" style="flex:1;" onclick="copyTripLink('${escapeJs(t.id)}')">🔗 출조 바로가기 링크 복사</button>
+    </div>
     ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제와 인원체크 · 입금 표시를 바로 할 수 있습니다.</div>' : ''}
     ${payBar}
     <h4 style="margin:8px 0;">확정 명단 (${conf.length}명)</h4>
@@ -3259,9 +3326,24 @@ function renderAll() {
   renderGoods();
   updateGuestBar();
 }
+/* ?trip=출조ID — 공유 받은 바로가기 링크로 들어오면 그 출조 상세를 한 번만 자동으로 연다 */
+const _urlTripId = (function () {
+  try { return (new URLSearchParams(location.search).get('trip') || '').trim(); } catch (e) { return ''; }
+})();
+let _urlTripOpened = false;
+function openTripFromUrl() {
+  if (!_urlTripId || _urlTripOpened) return false;
+  const t = loadStore().trips.find(x => x.id === _urlTripId);
+  if (!t) return false;
+  _urlTripOpened = true;
+  switchTab('trips');
+  openTripModal(_urlTripId);
+  return true;
+}
 ensureMemberId();
 const _urlProfile = restoreProfileFromUrl();
 renderAll();
+openTripFromUrl();
 if (_urlProfile.mode === 'prefill') {
   // 이미 다른 이름이 저장된 브라우저: 저장된 이름은 두고, 링크의 이름을 입력칸에만 채워 준다
   const _nameEl = document.getElementById('accName');
@@ -3274,7 +3356,7 @@ if (_urlProfile.mode === 'prefill') {
 }
 restoreProfileFromBackup();
 // 첫 접속이면 즉시 불러오고, 이미 캐시가 있어도 백그라운드에서 최신 시트 데이터로 갱신한다
-syncFromSheet();
+syncFromSheet().then(function () { openTripFromUrl(); });
 syncGoods(true);
 </script>
 
