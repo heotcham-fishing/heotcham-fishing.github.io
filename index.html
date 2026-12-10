@@ -580,13 +580,12 @@
 </header>
 
 <main class="container">
-  <div id="kakaoBanner" class="kakao-banner hidden">
+  <div id="guestBar" class="kakao-banner hidden">
     <div class="kakao-banner-top">
-      <div class="kakao-banner-text">카톡 브라우저에서는 로그인이 풀릴 수 있어요.</div>
-      <button type="button" class="kakao-banner-x" onclick="dismissKakaoBanner()" aria-label="안내 닫기">×</button>
+      <div class="kakao-banner-text">닉네임을 한 번만 고르면 다음부터 바로 로그인돼요.</div>
+      <button type="button" class="kakao-banner-x" onclick="dismissGuestBar()" aria-label="안내 닫기">×</button>
     </div>
     <div class="kakao-banner-btns">
-      <button type="button" class="btn-soft" onclick="openExternalBrowser()">외부 브라우저로 열기</button>
       <button type="button" class="btn-primary" onclick="goQuickPick()">1초 로그인</button>
     </div>
   </div>
@@ -1444,7 +1443,7 @@ function loginAsMember(name) {
   const hit = pickerPeople().filter(function (m) { return m.name === nm; })[0];
   persistProfile(nm, hit && hit.role);
   renderAll();
-  updateKakaoBanner();
+  updateGuestBar();
   showToast(nm + ' 님으로 로그인했어요');
 }
 function knownNames() {
@@ -1487,28 +1486,17 @@ function switchTab(tab) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ---------------- 카톡 인앱 브라우저 안내 ---------------- */
-let kakaoBannerDismissed = false;
-function isKakaoTalk() {
-  try { return /KAKAOTALK/i.test(navigator.userAgent || ''); } catch (e) { return false; }
-}
-function dismissKakaoBanner() {
-  kakaoBannerDismissed = true;
-  const el = document.getElementById('kakaoBanner');
+/* ---------------- 게스트용 1초 로그인 띠 ---------------- */
+let guestBarDismissed = false;
+function dismissGuestBar() {
+  guestBarDismissed = true;
+  const el = document.getElementById('guestBar');
   if (el) el.classList.add('hidden');
 }
-function updateKakaoBanner() {
-  const el = document.getElementById('kakaoBanner');
+function updateGuestBar() {
+  const el = document.getElementById('guestBar');
   if (!el) return;
-  el.classList.toggle('hidden', !(isKakaoTalk() && !profileName() && !kakaoBannerDismissed));
-}
-function openExternalBrowser() {
-  // 카톡이 지원하는 외부 브라우저 열기 (Chrome·삼성인터넷·Safari는 저장한 계정이 그대로 남아 있다)
-  const url = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
-  try { location.href = url; } catch (e) {}
-  setTimeout(function () {
-    showToast('자동으로 열리지 않으면 오른쪽 위 ⋮ → 다른 브라우저로 열기를 눌러 주세요');
-  }, 900);
+  el.classList.toggle('hidden', !(!profileName() && !guestBarDismissed));
 }
 function goQuickPick() {
   switchTab('account');
@@ -2899,7 +2887,7 @@ function renderAll() {
   renderRegisterHeader();
   renderAccount();
   renderGoods();
-  updateKakaoBanner();
+  updateGuestBar();
 }
 ensureMemberId();
 const _urlProfile = restoreProfileFromUrl();
