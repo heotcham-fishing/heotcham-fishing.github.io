@@ -105,6 +105,33 @@
   }
   .stat-num { font-size: 22px; font-weight: 800; }
   .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  /* 🔔 운영진 알림 띠 — 운영진에게만 보인다 */
+  .staff-notice {
+    background: var(--beige); border: 1px solid var(--beige-line);
+    border-radius: 16px; padding: 12px; margin-bottom: 12px; min-width: 0;
+  }
+  .staff-notice-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .staff-notice-title { font-size: 13.5px; font-weight: 800; color: var(--beige-text); }
+  .staff-notice-count {
+    font-size: 11.5px; font-weight: 800; color: var(--beige-text);
+    background: var(--card); border: 1px solid var(--beige-line); border-radius: 999px; padding: 2px 8px;
+  }
+  .staff-notice-list { display: flex; flex-direction: column; gap: 6px; }
+  .staff-notice-row {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: var(--card); border: 1px solid var(--beige-line); border-radius: 12px;
+    padding: 9px 10px; font-family: inherit;
+  }
+  .staff-notice-row:active { filter: brightness(0.97); }
+  .sn-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--text); }
+  .sn-date {
+    flex: none; font-size: 11.5px; font-weight: 800; color: var(--beige-text);
+    background: var(--beige); border: 1px solid var(--beige-line); border-radius: 8px; padding: 1px 6px;
+  }
+  .sn-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sn-go { flex: none; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .sn-line { font-size: 12px; color: var(--beige-text); margin-top: 3px; line-height: 1.4; word-break: keep-all; }
+  .sn-tag { font-weight: 800; }
   .top-king-head {
     display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;
   }
@@ -683,6 +710,7 @@
 
   <section id="tab-trips" class="card">
     <h2 class="section-title">출조 일정</h2>
+    <div id="staffNotice" class="staff-notice hidden"></div>
     <div class="tide-cal" id="tideCal">
       <div class="tide-cal-head">
         <div class="tide-cal-title">📅 월간 출조·물때 달력</div>
@@ -3343,12 +3371,97 @@ async function toggleGoodsPaid(id) {
   }
 }
 
+/* ---------------- 🔔 운영진 알림 띠 ----------------
+   운영진에게만 보인다. 오늘·어제 들어온 신청, 지금 대기자, 마감·잔여 1자리 출조를
+   한 줄씩 모아 보여 주고, 줄을 누르면 그 출조 명단(openTripModal)을 바로 연다. */
+function dayKey(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + (offset || 0));
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function shortDate(ds) {
+  const m = String(ds || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? Number(m[2]) + '/' + Number(m[3]) : '';
+}
+function nameListText(names) {
+  const arr = (names || []).filter(Boolean);
+  if (arr.length <= 6) return arr.join(', ');
+  return arr.slice(0, 6).join(', ') + ' 외 ' + (arr.length - 6) + '명';
+}
+function staffNoticeRows() {
+  const s = loadStore();
+  const today = dayKey(0), yesterday = dayKey(-1);
+  const rows = [];
+  (s.trips || []).forEach(function (t) {
+    if (!t || !t.id || !t.date) return;
+    if (String(t.date) < today) return;   // 지난 출조는 알림에서 빼고 앞으로의 일정만 본다
+    const conf = t.confirmed || [], wait = t.waitlist || [];
+    const cap = Number(t.cap || 0);
+    const parts = t.participants || [];
+    const fresh = parts.filter(function (p) {
+      const at = String(p.appliedAt || '').slice(0, 10);
+      return at === today || at === yesterday;
+    });
+    const lines = [];
+    if (fresh.length) {
+      const hasToday = fresh.some(function (p) { return String(p.appliedAt || '').slice(0, 10) === today; });
+      lines.push({
+        tag: hasToday ? '오늘 신청' : '어제 신청',
+        text: nameListText(fresh.map(function (p) {
+          return p.name + (String(p.type || '').indexOf('대기') >= 0 ? '(대기)' : '');
+        }))
+      });
+    }
+    if (wait.length) lines.push({ tag: '대기 ' + wait.length + '명', text: nameListText(wait) });
+    if (cap > 0) {
+      const remain = cap - conf.length;
+      if (remain <= 0) lines.push({ tag: '마감', text: '정원 ' + cap + '명이 모두 찼어요' });
+      else if (remain === 1) lines.push({ tag: '잔여 1자리', text: '지금 신청하면 바로 확정' });
+    }
+    if (!lines.length) return;
+    rows.push({ id: t.id, date: t.date, title: t.title || '출조', fresh: fresh.length, lines: lines });
+  });
+  rows.sort(function (a, b) {
+    if (!!a.fresh !== !!b.fresh) return a.fresh ? -1 : 1;
+    return String(a.date).localeCompare(String(b.date));
+  });
+  return rows;
+}
+function renderStaffNotices() {
+  const box = document.getElementById('staffNotice');
+  if (!box) return;
+  if (!isStaff()) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const rows = staffNoticeRows();
+  if (!rows.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const count = rows.reduce(function (n, r) { return n + r.lines.length; }, 0);
+  box.innerHTML =
+    '<div class="staff-notice-head">' +
+      '<div class="staff-notice-title">🔔 운영진 알림</div>' +
+      '<div class="staff-notice-count">' + count + '건</div>' +
+    '</div>' +
+    '<div class="staff-notice-list">' +
+      rows.map(function (r) {
+        return '<button type="button" class="staff-notice-row" onclick="openTripModal(\'' + escapeJs(r.id) + '\')">' +
+          '<div class="sn-top">' +
+            '<span class="sn-date">' + escapeHtml(shortDate(r.date)) + '</span>' +
+            '<span class="sn-title">' + escapeHtml(r.title) + '</span>' +
+            '<span class="sn-go">명단 ›</span>' +
+          '</div>' +
+          r.lines.map(function (l) {
+            return '<div class="sn-line"><span class="sn-tag">' + escapeHtml(l.tag) + '</span> ' + escapeHtml(l.text) + '</div>';
+          }).join('') +
+        '</button>';
+      }).join('') +
+    '</div>';
+  box.classList.remove('hidden');
+}
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function renderAll() {
   renderTideCalendar();
   renderHeaderAndStats();
   renderKings();
   renderTrips();
+  renderStaffNotices();
   renderMyTrips();
   renderRules();
   renderMembers();
