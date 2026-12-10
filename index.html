@@ -3427,14 +3427,15 @@ function staffNoticeRows() {
   });
   return rows;
 }
+let _staffNoticeHtml = '';
 function renderStaffNotices() {
   const box = document.getElementById('staffNotice');
   if (!box) return;
-  if (!isStaff()) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  if (!isStaff()) { _staffNoticeHtml = ''; box.classList.add('hidden'); box.innerHTML = ''; return; }
   const rows = staffNoticeRows();
-  if (!rows.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  if (!rows.length) { _staffNoticeHtml = ''; box.classList.add('hidden'); box.innerHTML = ''; return; }
   const count = rows.reduce(function (n, r) { return n + r.lines.length; }, 0);
-  box.innerHTML =
+  const html =
     '<div class="staff-notice-head">' +
       '<div class="staff-notice-title">🔔 운영진 알림</div>' +
       '<div class="staff-notice-count">' + count + '건</div>' +
@@ -3453,6 +3454,11 @@ function renderStaffNotices() {
         '</button>';
       }).join('') +
     '</div>';
+  // 배경 동기화로 자주 다시 그려지는데, 내용이 같으면 DOM을 건드리지 않는다 (누르는 중에 줄이 바뀌어 탭이 썰리는 것을 막음)
+  if (html !== _staffNoticeHtml) {
+    box.innerHTML = html;
+    _staffNoticeHtml = html;
+  }
   box.classList.remove('hidden');
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
