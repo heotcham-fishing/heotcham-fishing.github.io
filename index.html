@@ -119,7 +119,7 @@
     background: var(--badge-open-bg); color: var(--badge-open-text);
     font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 999px;
   }
-  /* 참가자 명단 행 — 위 줄에 이름(전체 표시), 아래 줄에 참석·입금·수정·삭제 버튼.
+  /* 참가자 명단 행 — 위 줄에 이름(전체 표시), 아래 줄에 인원체크·입금·수정·삭제 버튼.
      이름은 폰 폭 320px에서도 …으로 잘리지 않고 줄바꿈해서 다 보인다. */
   .part-row {
     display: flex; flex-direction: column; align-items: stretch; gap: 7px;
@@ -2134,7 +2134,7 @@ function openTripModal(id) {
   document.getElementById('modalTripBody').innerHTML = `
     <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)}${t.endDate && t.endDate !== t.date ? ' ~ ' + formatKoreanDate(t.endDate) : ''} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
     ${autoTideModalHtml(t)}
-    ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제와 참석 · 입금 표시를 바로 할 수 있습니다.</div>' : ''}
+    ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제와 인원체크 · 입금 표시를 바로 할 수 있습니다.</div>' : ''}
     ${payBar}
     <h4 style="margin:8px 0;">확정 명단 (${conf.length}명)</h4>
     ${confView.length ? confView.map(n => participantRow(t, n, '', staff)).join('') : `<div style="font-size:13px; color:var(--muted);">${emptyConf}</div>`}
@@ -2146,16 +2146,16 @@ function openTripModal(id) {
   `;
   document.getElementById('tripModal').classList.add('open');
 }
-// 명단 한 줄. 위 줄에 이름·비고(운영진만), 아래 줄에 참석·입금·수정·삭제 버튼.
-// 참석·입금은 운영진만 누를 수 있다. 회원에게는 참석완료된 사람만 클릭할 수 없는 배지로 보인다.
+// 명단 한 줄. 위 줄에 이름·비고(운영진만), 아래 줄에 인원체크·입금·수정·삭제 버튼.
+// 인원체크·입금은 운영진만 누를 수 있다. 회원에게는 인원체크 완료된 사람만 클릭할 수 없는 배지로 보인다.
 function participantRow(t, name, idxLabel, staff) {
   const att = (t.attended || []).includes(name);
   const p = (t.participants || []).find(x => x.name === name) || {};
   const notes = [];
   if (staff && p.memo) notes.push(p.memo);
   const attHtml = staff
-    ? `<button class="part-btn att${att ? ' on' : ''}" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(name)}')">${att ? '✅ 참석완료' : '참석 체크'}</button>`
-    : (att ? `<span class="part-btn att on" style="cursor:default;pointer-events:none;">✅ 참석완료</span>` : '');
+    ? `<button class="part-btn att${att ? ' on' : ''}" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(name)}')">${att ? '✅ 인원체크 완료' : '인원체크'}</button>`
+    : (att ? `<span class="part-btn att on" style="cursor:default;pointer-events:none;">✅ 인원체크 완료</span>` : '');
   return `<div class="part-row">
       <div class="part-main">
         <div class="part-name">${idxLabel ? `<span class="part-idx">${escapeHtml(idxLabel)}</span>` : ''}<span class="part-name-text">${escapeHtml(name)}</span></div>
@@ -2199,14 +2199,14 @@ async function togglePaid(tripId, name) {
 }
 let attendanceBusy = false;
 async function toggleAttended(id, name) {
-  if (!isStaff()) { showToast('운영진만 참석 체크를 할 수 있습니다'); return; }
+  if (!isStaff()) { showToast('운영진만 인원체크를 할 수 있습니다'); return; }
   // 처리 중 중복 클릭(스크롤 중 오른쪽 버튼 오터치 포함)을 막는 잠금
   if (attendanceBusy) return;
   const s = loadStore(); const t = s.trips.find(x => x.id === id); if (!t) return;
   t.attended = t.attended || [];
   const willAttend = !t.attended.includes(name);
   // 누르자마자 바뀌지 않도록 확인창을 먼저 띄운다
-  if (!confirm(`${name} 님을 ${willAttend ? '참석완료' : '참석 취소'} 처리할까요?`)) return;
+  if (!confirm(`${name} 님을 ${willAttend ? '인원체크 완료' : '인원체크 취소'} 처리할까요?`)) return;
   const snap = snapshotStore();
   attendanceBusy = true;
   t.attended = willAttend ? [...t.attended, name] : t.attended.filter(n => n !== name);
@@ -2219,7 +2219,7 @@ async function toggleAttended(id, name) {
     restoreStore(snap);
     renderKings();
     openTripModal(id);
-    showToast('참석 체크 저장 실패 — 시트에 반영되지 않았습니다');
+    showToast('인원체크 저장 실패 — 시트에 반영되지 않았습니다');
     console.warn(e);
   } finally {
     attendanceBusy = false;
