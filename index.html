@@ -2146,7 +2146,7 @@ function openTripModal(id) {
   document.getElementById('modalTripBody').innerHTML = `
     <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)}${t.endDate && t.endDate !== t.date ? ' ~ ' + formatKoreanDate(t.endDate) : ''} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
     ${autoTideModalHtml(t)}
-    ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제와 입금 표시를 바로 할 수 있습니다.</div>' : ''}
+    ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제와 참석 · 입금 표시를 바로 할 수 있습니다.</div>' : ''}
     ${payBar}
     <h4 style="margin:8px 0;">확정 명단 (${conf.length}명)</h4>
     ${confView.length ? confView.map(n => participantRow(t, n, '', staff)).join('') : `<div style="font-size:13px; color:var(--muted);">${emptyConf}</div>`}
@@ -2158,19 +2158,22 @@ function openTripModal(id) {
   document.getElementById('tripModal').classList.add('open');
 }
 // 명단 한 줄. 위 줄에 이름·비고(운영진만), 아래 줄에 참석·입금·수정·삭제 버튼.
-// 입금은 배지와 버튼을 하나로 합친 토글로 보여 주고 누른다.
+// 참석·입금은 운영진만 누를 수 있다. 회원에게는 참석완료된 사람만 클릭할 수 없는 배지로 보인다.
 function participantRow(t, name, idxLabel, staff) {
   const att = (t.attended || []).includes(name);
   const p = (t.participants || []).find(x => x.name === name) || {};
   const notes = [];
   if (staff && p.memo) notes.push(p.memo);
+  const attHtml = staff
+    ? `<button class="part-btn att${att ? ' on' : ''}" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(name)}')">${att ? '✅ 참석완료' : '참석 체크'}</button>`
+    : (att ? `<span class="part-btn att on" style="cursor:default;pointer-events:none;">✅ 참석완료</span>` : '');
   return `<div class="part-row">
       <div class="part-main">
         <div class="part-name">${idxLabel ? `<span class="part-idx">${escapeHtml(idxLabel)}</span>` : ''}<span class="part-name-text">${escapeHtml(name)}</span></div>
         ${notes.length ? `<div class="part-note">${escapeHtml(notes.join(' · '))}</div>` : ''}
       </div>
       <div class="part-actions">
-        <button class="part-btn att${att ? ' on' : ''}" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(name)}')">${att ? '✅ 참석완료' : '참석 체크'}</button>
+        ${attHtml}
         ${staff ? `<button class="part-btn pay${p.paid ? ' paid' : ''}" onclick="togglePaid('${escapeJs(t.id)}','${escapeJs(name)}')">${p.paid ? '💰 입금완료' : '미입금 · 확인'}</button>
         <button class="part-btn edit" onclick="openPartEdit('${escapeJs(t.id)}','${escapeJs(name)}')">✏️ 수정</button>
         <button class="part-btn del" onclick="deleteParticipant('${escapeJs(t.id)}','${escapeJs(name)}')">삭제</button>` : ''}
@@ -2207,6 +2210,7 @@ async function togglePaid(tripId, name) {
 }
 let attendanceBusy = false;
 async function toggleAttended(id, name) {
+  if (!isStaff()) { showToast('운영진만 참석 체크를 할 수 있습니다'); return; }
   // 처리 중 중복 클릭(스크롤 중 오른쪽 버튼 오터치 포함)을 막는 잠금
   if (attendanceBusy) return;
   const s = loadStore(); const t = s.trips.find(x => x.id === id); if (!t) return;
