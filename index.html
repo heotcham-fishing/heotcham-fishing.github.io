@@ -528,6 +528,18 @@
   }
   .tide-cell.empty { background: transparent; border-color: transparent; }
   .tide-cell.today { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+  .tide-cell.daylink { cursor: pointer; }
+  .tide-cell.daylink:hover { border-color: var(--teal); background: #f2fbfc; }
+  .tide-cell.daylink:active { background: #e4f5f8; }
+  .tide-chip:hover { filter: brightness(1.08); }
+  .cal-pick-item {
+    display: block; width: 100%; text-align: left; background: var(--card-soft);
+    border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; margin-top: 8px;
+    cursor: pointer; font-family: inherit;
+  }
+  .cal-pick-item:active { background: #e4f5f8; }
+  .cal-pick-item strong { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
+  .cal-pick-item span { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
   .tide-dnum { font-size: 13px; font-weight: 800; line-height: 1.2; }
   .tide-cell.sun .tide-dnum { color: #ef4444; }
   .tide-cell.sat .tide-dnum { color: #3b82f6; }
@@ -535,19 +547,19 @@
   .tide-bar { display: inline-flex; gap: 1px; margin: 1px 0 0; }
   .tide-bar i { display: block; width: 3px; height: 6px; border-radius: 1px; background: var(--border); }
   .tide-lv { font-size: 9px; font-weight: 700; line-height: 1.35; white-space: nowrap; letter-spacing: -0.5px; }
-  .tide-chips { display: flex; flex-direction: column; gap: 1px; width: 100%; margin-top: 2px; }
+  .tide-chips { display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 3px; }
   .tide-chip {
-    display: block; width: 100%; border: 0; border-radius: 3px; padding: 1px 1px;
-    font-size: 9px; font-weight: 800; line-height: 1.25; letter-spacing: -0.4px; color: #ffffff; background: var(--teal);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    width: 100%; border: 0; border-radius: 4px; padding: 2px 2px;
+    font-size: 9.5px; font-weight: 800; line-height: 1.22; letter-spacing: -0.4px; color: #ffffff; background: var(--teal);
+    overflow: hidden; white-space: normal; word-break: keep-all; text-align: center;
     cursor: pointer; font-family: inherit;
   }
   .tide-chip.full { background: #b42318; }
   .tide-chip.pre { background: #64748b; }
-  .tide-legend {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px;
-    font-size: 9.5px; color: var(--muted); margin-top: 7px; line-height: 1.4;
-  }
+  .tide-chip .tide-chip-num { font-size: 9px; font-weight: 700; opacity: 0.95; }
+  /* 달력에서는 조류세기를 빼서 날짜 칸을 출조명·인원에 내준다 */
+  .tide-legend { display: none; }
   .tide-legend .lg { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
   .tide-legend .lg i { display: block; width: 8px; height: 6px; border-radius: 1px; }
   .tide-note { font-size: 9.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
@@ -660,14 +672,7 @@
         <button type="button" class="tide-sys-btn" data-sys="8" onclick="calSetSystem(8)">남해·동해 8물때식</button>
       </div>
       <div class="tide-cal-grid" id="tideCalGrid"></div>
-      <div class="tide-legend">
-        <span class="lg"><i style="background:#60a5fa"></i>매우약함</span>
-        <span class="lg"><i style="background:#3b82f6"></i>약함</span>
-        <span class="lg"><i style="background:#22c55e"></i>보통</span>
-        <span class="lg"><i style="background:#f59e0b"></i>강함</span>
-        <span class="lg"><i style="background:#ef4444"></i>매우강함</span>
-      </div>
-      <div class="tide-note">음력 날짜로 물때·조류세기를 자동 계산합니다. 7물때식은 서해 기본, 8물때식은 남해·동해·제주 기준이며 서로 +1물 차이·조금은 같습니다. 조류세기는 15일 주기 기준입니다.</div>
+      <div class="tide-note">음력 날짜로 물때를 자동 계산합니다. 7물때식은 서해 기본, 8물때식은 남해·동해·제주 기준이며 서로 +1물 차이·조금은 같습니다.</div>
     </div>
     <label class="field-label" style="margin-top:0;">월별 일정 검색</label>
     <div class="filter-row">
@@ -985,6 +990,16 @@
       <button class="btn-soft" onclick="closeModal('tripModal')">닫기</button>
     </div>
     <div id="modalTripBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="calPickModal" onclick="if(event.target===this) closeModal('calPickModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:18px;" id="calPickTitle">출조 선택</h3>
+      <button class="btn-soft" onclick="closeModal('calPickModal')">닫기</button>
+    </div>
+    <div id="calPickBody"></div>
   </div>
 </div>
 
@@ -1894,7 +1909,7 @@ function renderTideCalendar() {
     const ds = y + '-' + pad2(m) + '-' + pad2(d);
     const info = tideInfoOf(ds, sys);
     const wd = (firstWd + d - 1) % 7;
-    const cls = 'tide-cell' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (ds === today ? ' today' : '');
+    const cls = 'tide-cell' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + (ds === today ? ' today' : '') + ' daylink';
     const dayTrips = trips.filter(function (t) {
       if (!t || !t.date) return false;
       const s = String(t.date).slice(0, 10);
@@ -1909,16 +1924,17 @@ function renderTideCalendar() {
         const cap = Number(t.cap || 0);
         const isFull = t.status === 'full' || (cap > 0 && (t.confirmed || []).length >= cap);
         const st = t.status === 'pre' ? ' pre' : (isFull ? ' full' : '');
-        return '<button type="button" class="tide-chip' + st + '" title="' + escapeHtml(t.title || '') +
-          '" onclick="openTripModal(\'' + tideJsStr(t.id) + '\')">' + escapeHtml(cont + (t.title || '출조')) + '</button>';
+        const conf = (t.confirmed || []).length;
+        const cnt = cap > 0 ? conf + '/' + cap : conf + '명';
+        return '<button type="button" class="tide-chip' + st + '" title="' + escapeHtml(t.title || '') + ' ' + cnt +
+          '" onclick="openTripModal(\'' + tideJsStr(t.id) + '\')">' + escapeHtml(cont + (t.title || '출조')) +
+          ' <span class="tide-chip-num">' + cnt + '</span></button>';
       }).join('') + '</div>';
     }
-    html += '<div class="' + cls + '">' +
+    html += '<div class="' + cls + '" data-ds="' + ds + '" onclick="onCalDayClick(event, this.dataset.ds)">' +
       '<div class="tide-dnum">' + d + '</div>' +
       (info
-        ? '<div class="tide-name" style="color:' + info.color + '">' + info.name + '</div>' +
-          tideBarHtml(info) +
-          '<div class="tide-lv" style="color:' + info.color + '">' + info.label + '</div>'
+        ? '<div class="tide-name" style="color:' + info.color + '">' + info.name + '</div>'
         : '') +
       chips +
       '</div>';
@@ -1927,6 +1943,48 @@ function renderTideCalendar() {
 }
 function tideText(t) {
   return [t && t.tide7, t && t.tide8].filter(Boolean).join(' / ');
+}
+/* 달력에서 날짜를 눌렀을 때 — 출조가 있는 날은 상세·신청 모달, 빈 날은 그 날짜로 출조 등록 */
+function calDayTrips(ds) {
+  return calAllTrips().filter(function (t) {
+    if (!t || !t.date) return false;
+    const s = String(t.date).slice(0, 10);
+    const e = String(t.endDate || t.date).slice(0, 10);
+    return ds >= s && ds <= e;
+  });
+}
+function onCalDayClick(ev, ds) {
+  const el = ev && ev.target;
+  if (el && el.closest && el.closest('.tide-chip')) return; // 출조 배지가 직접 처리한다
+  if (!ds) return;
+  const dayTrips = calDayTrips(ds);
+  if (!dayTrips.length) { openRegisterForDate(ds); return; }
+  if (dayTrips.length === 1) { openTripModal(dayTrips[0].id); return; }
+  openCalTripPick(ds, dayTrips);
+}
+function openRegisterForDate(ds) {
+  switchTab('register');
+  const d = document.getElementById('fDate');
+  const e = document.getElementById('fEndDate');
+  if (d) d.value = ds;
+  if (e) e.value = ds;
+  try { renderRegisterHeader(); } catch (err) {}
+  showToast(formatKoreanDate(ds) + ' 출조 등록 화면으로 이동했어요');
+}
+function openCalTripPick(ds, trips) {
+  const body = document.getElementById('calPickBody');
+  if (!body) return;
+  const head = document.getElementById('calPickTitle');
+  if (head) head.textContent = formatKoreanDate(ds) + ' 출조 ' + trips.length + '건';
+  body.innerHTML = trips.map(function (t) {
+    const cap = Number(t.cap || 0);
+    const conf = (t.confirmed || []).length;
+    const bits = [t.port, t.boat, cap > 0 ? conf + '/' + cap + '명' : conf + '명'].filter(Boolean).join(' · ');
+    return '<button type="button" class="cal-pick-item" onclick="closeModal(\'calPickModal\'); openTripModal(\'' + tideJsStr(t.id) + '\')">' +
+      '<strong>' + escapeHtml(t.title || '출조') + '</strong>' +
+      '<span>' + escapeHtml(bits) + '</span></button>';
+  }).join('');
+  document.getElementById('calPickModal').classList.add('open');
 }
 function escapeHtml(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
