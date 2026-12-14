@@ -323,6 +323,23 @@
   .admin-fold .admin-body { padding: 0 16px 16px; }
 
   .trip-list { display: flex; flex-direction: column; gap: 14px; }
+  /* 지난 출조 접기 — 오늘 이전에 끝난 출조는 메인 목록에서 빼서 여기에 모아 둔다 */
+  .past-trips-box {
+    border: 1px dashed var(--border); border-radius: var(--radius);
+    background: var(--card-soft); overflow: hidden;
+  }
+  .past-trips-box > summary {
+    list-style: none; cursor: pointer; padding: 14px 16px;
+    font-size: 13.5px; font-weight: 800; color: var(--muted);
+  }
+  .past-trips-box > summary::-webkit-details-marker { display: none; }
+  .past-trips-box > summary::after { content: '▼'; float: right; font-size: 10px; line-height: 1.9; }
+  .past-trips-box[open] > summary::after { content: '▲'; }
+  .past-trips-box > summary:active { opacity: 0.7; }
+  .past-trip-list { padding: 0 12px 14px; gap: 10px; }
+  .past-trip-list .trip-card { box-shadow: none; opacity: 0.94; }
+  .past-trip-list .trip-title { font-size: 16px; }
+  .status-past { background: var(--card-soft); color: var(--muted); border: 1px solid var(--border); }
   .trip-card {
     background: var(--card); border: 1px solid var(--border);
     border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
@@ -2257,7 +2274,9 @@ function mapLinkOf(t) {
   if (/^https?:\/\//i.test(raw) && !isMapService) return raw;
   return naverMapSearchUrl((t && (t.port || t.boat || t.title)) || '낚시');
 }
-function buildTripCard(t) {
+function buildTripCard(t, opts) {
+  // opts.past: 접힌 '지난 출조' 안의 카드 — 신청·취소 버튼 없이 지도·상세만
+  const isPast = !!(opts && opts.past);
   const me = profileName();
   const conf = t.confirmed || [], wait = t.waitlist || [], cap = Number(t.cap || 0);
   const isFull = t.status === 'full' || (cap > 0 && conf.length >= cap);
@@ -2272,15 +2291,22 @@ function buildTripCard(t) {
   const tides = tideText(t);
   const mapUrl = mapLinkOf(t);
   const summary = [t.boat, formatCost(t.cost), cap > 0 ? `${conf.length}/${cap}명` : `${conf.length}명`, `대기 ${wait.length}건`].filter(Boolean).join(' · ');
+  const stateCell = isPast ? '' : ((inConf || inWait)
+          ? (lock.locked
+              ? `<button class="btn-soft cancel-locked" disabled title="${escapeHtml(CANCEL_LOCK_MSG)}">🔒 ${inConf ? '신청 취소' : '대기 취소'} 잠김</button>`
+              : `<button class="btn-danger" onclick="cancelTrip('${escapeJs(t.id)}')">${inConf ? '신청 취소' : '대기 취소'}</button>`)
+          : (isPre
+              ? `<button class="btn-soft pre-locked" disabled title="아직 모집 오픈 전입니다">모집전 (오픈 전)</button>`
+              : `<button class="btn-primary" onclick="onApplyClick('${escapeJs(t.id)}')">${btnText}</button>`));
   return `
-    <article class="trip-card">
+    <article class="trip-card${isPast ? ' past' : ''}">
       <div class="trip-date-box">
         <div class="trip-date-main">${dateHtml}</div>
         ${tides ? `<div class="trip-tide">${escapeHtml(tides)}</div>` : autoTideCardHtml(t)}
       </div>
       <div class="trip-head">
         <h3 class="trip-title">${escapeHtml(t.title)}</h3>
-        ${statusBadge(t)}
+        ${isPast ? '<span class="status-badge status-past">지난 출조</span>' : statusBadge(t)}
       </div>
       <div class="trip-meta">
         <div>등록자: ${escapeHtml(t.author || '-')}</div>
@@ -2291,15 +2317,9 @@ function buildTripCard(t) {
       <div class="trip-actions">
         <a class="btn-primary" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener">네이버 지도 보기</a>
         <button class="btn-soft" onclick="openTripModal('${escapeJs(t.id)}')">상세 보기 · 신청자 명단</button>
-        ${(inConf || inWait)
-          ? (lock.locked
-              ? `<button class="btn-soft cancel-locked" disabled title="${escapeHtml(CANCEL_LOCK_MSG)}">🔒 ${inConf ? '신청 취소' : '대기 취소'} 잠김</button>`
-              : `<button class="btn-danger" onclick="cancelTrip('${escapeJs(t.id)}')">${inConf ? '신청 취소' : '대기 취소'}</button>`)
-          : (isPre
-              ? `<button class="btn-soft pre-locked" disabled title="아직 모집 오픈 전입니다">모집전 (오픈 전)</button>`
-              : `<button class="btn-primary" onclick="onApplyClick('${escapeJs(t.id)}')">${btnText}</button>`)}
+        ${stateCell}
       </div>
-      ${(inConf || inWait) && lock.locked ? `<div class="cancel-lock-note">🔒 ${escapeHtml(CANCEL_LOCK_MSG)}</div>` : ''}
+      ${!isPast && (inConf || inWait) && lock.locked ? `<div class="cancel-lock-note">🔒 ${escapeHtml(CANCEL_LOCK_MSG)}</div>` : ''}
     </article>
   `;
 }
@@ -2449,21 +2469,42 @@ async function cancelTrip(id) {
     console.warn(e);
   }
 }
+/* 오늘(KST)보다 이전에 끝난 출조인지 — 종료일(없으면 시작일)이 오늘보다 앞서면 '지난 출조' */
+function tripEndDateStr(t) {
+  return String((t && (t.endDate || t.date)) || '').slice(0, 10);
+}
+function isPastTrip(t) {
+  const e = tripEndDateStr(t);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e)) return false;
+  return e < kstTodayStr();
+}
+/* '지난 출조' 접기 섹션을 펼쳤는지 — 필터를 바꿔 다시 그려도 그대로 유지 */
+let pastTripsOpen = false;
+function onPastTripsToggle(el) { pastTripsOpen = !!(el && el.open); }
 function renderTrips() {
   const s = loadStore();
   const m = document.getElementById('filterMonth').value;
   const st = document.getElementById('filterStatus').value;
-  const list = s.trips.filter(t => {
+  const matched = s.trips.filter(t => {
     if (m !== 'all' && !(t.date || '').startsWith(m)) return false;
     const cap = Number(t.cap || 0);
     const full = t.status === 'full' || (cap > 0 && (t.confirmed || []).length >= cap);
     const eff = t.status === 'pre' ? 'pre' : (full ? 'full' : 'open');
     return st === 'all' || eff === st;
-  }).sort((a,b) => (a.date || '').localeCompare(b.date || ''));
-  document.getElementById('tripCountText').textContent = `검색 결과 ${list.length}건`;
-  document.getElementById('tripList').innerHTML = list.length
-    ? list.map(buildTripCard).join('')
-    : `<div class="empty-state"><strong>등록된 출조 일정이 없습니다</strong>상단 '출조 등록'에서 일정을 추가해 주세요.</div>`;
+  });
+  const upcoming = matched.filter(t => !isPastTrip(t)).sort((a,b) => (a.date || '').localeCompare(b.date || ''));
+  const past = matched.filter(t => isPastTrip(t)).sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+  document.getElementById('tripCountText').textContent = `예정된 출조 ${upcoming.length}건 (지난 출조 ${past.length}건)`;
+  let html = upcoming.length
+    ? upcoming.map(t => buildTripCard(t)).join('')
+    : `<div class="empty-state"><strong>예정된 출조가 없습니다</strong>${past.length ? '지난 출조는 아래 접힌 목록에서 볼 수 있어요.' : `상단 '출조 등록'에서 일정을 추가해 주세요.`}</div>`;
+  if (past.length) {
+    html += `<details id="pastTripsDetails" class="past-trips-box"${pastTripsOpen ? ' open' : ''} ontoggle="onPastTripsToggle(this)">
+        <summary>🏁 지난 출조 보기 (${past.length}건)</summary>
+        <div class="trip-list past-trip-list">${past.map(t => buildTripCard(t, { past: true })).join('')}</div>
+      </details>`;
+  }
+  document.getElementById('tripList').innerHTML = html;
 }
 function renderMyTrips() {
   const me = profileName();
@@ -3547,7 +3588,7 @@ if (_urlProfile.mode === 'prefill') {
   showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
 }
 restoreProfileFromBackup();
-const APP_BUILD_VERSION = '20261214_1550';
+const APP_BUILD_VERSION = '20261214_1620';
 (function checkAppVersion() {
   try {
     const cur = localStorage.getItem('hc_app_build');
