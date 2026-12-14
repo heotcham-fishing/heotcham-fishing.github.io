@@ -83,6 +83,8 @@
     border: 1px solid var(--border); border-radius: 10px;
     padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
   }
+  /* 모집전(오픈 전) — 누를 수 없는 신청 자리 */
+  .btn-soft:disabled, .btn-soft.pre-locked { opacity: 0.55; cursor: not-allowed; }
   .btn-primary {
     background: var(--teal); color: #fff;
     border: none; border-radius: 12px;
@@ -2243,6 +2245,8 @@ function buildTripCard(t) {
   const isFull = t.status === 'full' || (cap > 0 && conf.length >= cap);
   const inConf = !!findMemberName(conf, me), inWait = !!findMemberName(wait, me);
   const lock = cancelLockOf(t);
+  // 모집전(pre)이고 본인이 명단에 없으면 신청 버튼 대신 잠긴 버튼을 보여 준다
+  const isPre = t.status === 'pre' && !inConf && !inWait;
   const btnText = inConf ? '신청 완료' : (inWait ? '대기 중' : (isFull ? '대기 신청' : '신청하기'));
   const dateHtml = t.endDate && t.endDate !== t.date
     ? `${formatKoreanDate(t.date)}<br>↓<br>${formatKoreanDate(t.endDate)}`
@@ -2273,7 +2277,9 @@ function buildTripCard(t) {
           ? (lock.locked
               ? `<button class="btn-soft cancel-locked" disabled title="${escapeHtml(CANCEL_LOCK_MSG)}">🔒 ${inConf ? '신청 취소' : '대기 취소'} 잠김</button>`
               : `<button class="btn-danger" onclick="cancelTrip('${escapeJs(t.id)}')">${inConf ? '신청 취소' : '대기 취소'}</button>`)
-          : `<button class="btn-primary" onclick="onApplyClick('${escapeJs(t.id)}')">${btnText}</button>`}
+          : (isPre
+              ? `<button class="btn-soft pre-locked" disabled title="아직 모집 오픈 전입니다">모집전 (오픈 전)</button>`
+              : `<button class="btn-primary" onclick="onApplyClick('${escapeJs(t.id)}')">${btnText}</button>`)}
       </div>
       ${(inConf || inWait) && lock.locked ? `<div class="cancel-lock-note">🔒 ${escapeHtml(CANCEL_LOCK_MSG)}</div>` : ''}
     </article>
@@ -2282,6 +2288,8 @@ function buildTripCard(t) {
 /* 게스트가 [신청하기]를 누르면 곧바로 닉네임 선택 창을 띄운다.
    이름을 한 번 고르면 로그인과 신청이 그 자리에서 끝나고, 카드에 신청 상태가 바로 보인다. */
 function onApplyClick(id) {
+  const t = loadStore().trips.find(x => x.id === id);
+  if (t && t.status === 'pre') { showToast('아직 모집 오픈 전입니다'); return; }
   if (!profileName()) { openNickPick(id); return; }
   toggleApply(id);
 }
@@ -2292,6 +2300,11 @@ async function toggleApply(id, opts) {
   const t = s.trips.find(x => x.id === id);
   if (!t) return;
   t.confirmed = t.confirmed || []; t.waitlist = t.waitlist || [];
+  // 모집전(pre)에는 아직 아무도 신청할 수 없다 (이미 명단에 있는 본인의 취소는 그대로 허용)
+  if (t.status === 'pre' && !findMemberName(t.confirmed, me) && !findMemberName(t.waitlist, me)) {
+    showToast('아직 모집 오픈 전입니다');
+    return;
+  }
   if (findMemberName(t.confirmed, me) || findMemberName(t.waitlist, me)) {
     showToast(me + ' 님은 이미 신청·대기 중인 출조예요');
     return;
