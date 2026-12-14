@@ -2239,6 +2239,21 @@ function statusBadge(t) {
   if (t.status === 'full' || (cap > 0 && c >= cap)) return '<span class="status-badge status-full">마감</span>';
   return '<span class="status-badge status-open">모집중</span>';
 }
+/* 지도 보기: 카카오맵 대신 네이버 지도로 연다.
+   시트에 예전에 저장된 카카오맵·네이버지도 링크는 쓰지 않고, 출항지(없으면 선사·출조명) 기준
+   검색 링크를 새로 만든다. PC에서는 네이버 지도(map.naver.com), 휴대폰에서는
+   네이버 모바일 지도(m.map.naver.com)로 보낸다. 운영진이 직접 넣은 다른 링크는 그대로 쓴다. */
+function naverMapSearchUrl(keyword) {
+  const q = encodeURIComponent(String(keyword || '낚시'));
+  const mobile = /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent || '');
+  return mobile ? `https://m.map.naver.com/search?query=${q}` : `https://map.naver.com/p/search/${q}`;
+}
+function mapLinkOf(t) {
+  const raw = String((t && t.mapUrl) || '').trim();
+  const isMapService = /^https?:\/\/(?:[a-z0-9-]+\.)*map\.(?:kakao|naver)\.com\//i.test(raw);
+  if (/^https?:\/\//i.test(raw) && !isMapService) return raw;
+  return naverMapSearchUrl((t && (t.port || t.boat || t.title)) || '낚시');
+}
 function buildTripCard(t) {
   const me = profileName();
   const conf = t.confirmed || [], wait = t.waitlist || [], cap = Number(t.cap || 0);
@@ -2252,7 +2267,7 @@ function buildTripCard(t) {
     ? `${formatKoreanDate(t.date)}<br>↓<br>${formatKoreanDate(t.endDate)}`
     : formatKoreanDate(t.date);
   const tides = tideText(t);
-  const mapUrl = t.mapUrl || `https://map.kakao.com/link/search/${encodeURIComponent(t.port || t.boat || t.title || '낚시')}`;
+  const mapUrl = mapLinkOf(t);
   const summary = [t.boat, formatCost(t.cost), cap > 0 ? `${conf.length}/${cap}명` : `${conf.length}명`, `대기 ${wait.length}건`].filter(Boolean).join(' · ');
   return `
     <article class="trip-card">
@@ -2271,7 +2286,7 @@ function buildTripCard(t) {
         ${t.memo ? `<div class="trip-memo">${escapeHtml(t.memo)}</div>` : ''}
       </div>
       <div class="trip-actions">
-        <a class="btn-primary" href="${mapUrl}" target="_blank" rel="noopener">카카오맵 보기</a>
+        <a class="btn-primary" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener">네이버 지도 보기</a>
         <button class="btn-soft" onclick="openTripModal('${escapeJs(t.id)}')">상세 보기 · 신청자 명단</button>
         ${(inConf || inWait)
           ? (lock.locked

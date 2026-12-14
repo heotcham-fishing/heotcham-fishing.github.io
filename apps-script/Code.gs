@@ -36,7 +36,7 @@ const SHEET_TRIPS = '통합 일정표';
 const SHEET_PARTS = '참가자 명단';
 const SHEET_MEMBERS = '전체 회원 명부';
 
-const TRIP_HEADERS = ['출조ID', '출조일', '종료일(연박시)', '7물때식', '8물때식', '구분', '출조명', '상태', '등록자', '출항지', '선사·장소', '선비(원)', '정원', '확정', '대기', '잔여', '비고', '카카오맵 링크'];
+const TRIP_HEADERS = ['출조ID', '출조일', '종료일(연박시)', '7물때식', '8물때식', '구분', '출조명', '상태', '등록자', '출항지', '선사·장소', '선비(원)', '정원', '확정', '대기', '잔여', '비고', '네이버지도 링크'];
 const PART_HEADERS = ['출조ID', '출조일', '출조명', '닉네임', '구분(확정/대기)', '입금상태', '참석여부', '신청일시', '비고'];
 const MEMBER_HEADERS = ['닉네임', '역할', '상태', '가입일', '비고'];
 
@@ -500,7 +500,7 @@ function editTrip(ctx, tripId, trip) {
     ''
   ];
 
-  // 카카오맵 링크: 직접 넘겨 주면 그것을, 아니면 주소가 바뀌었을 때만 새로 만든다.
+  // 네이버 지도 링크: 직접 넘겨 주면 그것을, 아니면 주소가 바뀌었을 때만 새로 만든다.
   var mapUrl = '';
   if (trip.mapUrl !== undefined) mapUrl = str(trip.mapUrl);
   else if (trip.map !== undefined) mapUrl = str(trip.map);
@@ -1008,8 +1008,9 @@ function normalizeRole(v) {
 }
 
 function mapUrlOf(trip) {
+  // 카카오맵 대신 네이버 지도 검색 링크를 저장한다. (화면에서는 기기(PC/휴대폰)에 맞춰 다시 만든다)
   var q = str(trip.port) || str(trip.boat) || str(trip.title) || '낚시';
-  return 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
+  return 'https://map.naver.com/p/search/' + encodeURIComponent(q);
 }
 
 function newId() {
