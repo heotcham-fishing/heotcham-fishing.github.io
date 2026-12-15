@@ -409,6 +409,66 @@
     box-shadow: 0 12px 36px rgba(0,0,0,0.3);
   }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  /* ===== 배 자리 추첨 (운영진 전용) ===== */
+  .seat-head { margin-bottom: 8px; }
+  .seat-head-title { font-size: 15.5px; font-weight: 800; }
+  .seat-head-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .seat-meta {
+    font-size: 12.5px; font-weight: 700; color: var(--teal-dark);
+    background: #eaf6f8; border: 1px solid #cfe8ec; border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 12px;
+  }
+  .seat-sec { border: 1px solid var(--border); border-radius: 14px; padding: 11px 11px 12px; margin-bottom: 10px; background: var(--card); }
+  .seat-sec-title { font-size: 13.5px; font-weight: 800; }
+  .seat-sec-hint { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+  .seat-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+  .seat-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--pill-bg); color: var(--pill-text); border-radius: 999px;
+    padding: 5px 10px; font-size: 12px; font-weight: 700;
+  }
+  .seat-chip.driver { background: #fef3c7; color: #92400e; }
+  .seat-chip button, .seat-x {
+    border: none; background: none; padding: 0 2px; color: inherit;
+    font-size: 12px; font-weight: 900; cursor: pointer; line-height: 1; font-family: inherit;
+  }
+  .seat-group-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card-soft); border-radius: 10px; padding: 7px 10px; margin: 6px 0;
+    font-size: 12.5px; font-weight: 700;
+  }
+  .seat-group-text { min-width: 0; overflow-wrap: anywhere; }
+  .seat-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .seat-add-row.one { grid-template-columns: 1fr; }
+  .seat-add-row select { padding: 9px 10px; font-size: 13px; border-radius: 10px; }
+  .seat-add-btn { width: 100%; margin-top: 6px; }
+  .seat-draw-btn { width: 100%; margin: 14px 0 10px; }
+  .seat-map { background: var(--card-soft); border-radius: 18px 18px 12px 12px; padding: 8px 8px 10px; }
+  .seat-boat-tip { text-align: center; font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.5px; }
+  .seat-deck { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 5px 0; }
+  .seat-col-head { text-align: center; font-size: 11.5px; font-weight: 900; color: var(--teal); padding-bottom: 1px; }
+  .seat-cell {
+    display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 28px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 4px 6px;
+  }
+  .seat-cell .seat-no { flex: 0 0 auto; min-width: 15px; font-size: 10.5px; font-weight: 900; color: var(--muted); }
+  .seat-cell .seat-nm { min-width: 0; font-size: 11.5px; font-weight: 700; overflow-wrap: anywhere; }
+  .seat-cell.driver { background: #fef3c7; border-color: #fde68a; }
+  .seat-cell.group { background: #eaf6f8; border-color: #cfe8ec; }
+  .seat-cell.empty { background: transparent; border-style: dashed; }
+  .seat-cell.none { border-color: transparent; background: transparent; }
+  .seat-legend { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 6px; }
+  .seat-notes { margin-top: 6px; }
+  .seat-note { font-size: 12px; color: #92400e; font-weight: 700; line-height: 1.5; margin-top: 3px; }
+  .seat-copy-btn { width: 100%; margin-top: 10px; }
+  .seat-copy-details { margin-top: 8px; }
+  .seat-copy-details summary { font-size: 12.5px; font-weight: 800; color: var(--teal-dark); cursor: pointer; padding: 4px 0; }
+  .seat-copy-box {
+    margin-top: 6px; font-size: 13px; font-weight: 600; line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word;
+    -webkit-user-select: text; user-select: text;
+  }
+  @media (max-width: 380px) { .seat-add-row { grid-template-columns: 1fr; } }
   .toast {
     position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--navy-deep); color: #fff; padding: 10px 16px;
@@ -1183,6 +1243,16 @@
       <button class="btn-soft" onclick="closeModal('shareLinkModal')">닫기</button>
     </div>
     <div id="shareLinkBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="seatModal" onclick="if(event.target===this) closeSeatDraw()">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:18px;" id="seatModalTitle">🎲 자리 추첨</h3>
+      <button class="btn-soft" onclick="closeSeatDraw()">닫기</button>
+    </div>
+    <div id="seatModalBody"></div>
   </div>
 </div>
 
@@ -2080,6 +2150,402 @@ async function copyShareLink() {
   const ok = await copyTextToClipboard(shareLinkCurrent);
   showToast(ok ? '링크를 복사했어요 — 카톡에 붙여 넣으세요' : '링크를 길게 눌러 복사해 주세요');
 }
+function seatTrips() { return loadStore().trips; }
+function seatActAttr(op, idx) {
+  return 'onclick="seatAct(\'' + op + '\'' + (idx === undefined ? '' : ', ' + idx) + ')"';
+}
+/* 추첨 결과는 이 기기에 저장해 둔다 — 창을 닫아도 같은 자리표가 다시 뜨고, [다시 추첨]을 눌러야만 바뀐다 */
+function seatSaveState(id, st) {
+  try {
+    const all = JSON.parse(lsGet('hc_seat_draws_v1') || '{}');
+    all[id] = { drivers: st.drivers, groups: st.groups, result: st.result };
+    lsSet('hc_seat_draws_v1', JSON.stringify(all));
+  } catch (e) {}
+}
+function seatLoadState(id) {
+  try { const all = JSON.parse(lsGet('hc_seat_draws_v1') || '{}'); return all[id] || null; } catch (e) { return null; }
+}
+/* ================= 배 자리 추첨 (운영진 전용) ================= */
+/* 모든 출조 상세에서 쓸 수 있다. 운영진(isStaff())만 버튼이 보이고 열 수 있다.
+   운영진이라고 자리를 따로 고정하지 않는다 — 운영진도 다른 회원과 똑같이 추첨한다.
+   순서: ① 운전자 지정석 ② 일행 붙어앉기(같은 현 연속 번호) ③ 나머지는 Fisher-Yates 로 섞어 랜덤 배정.
+   결과는 카톡방에 그대로 붙일 수 있게 복사한다. */
+const seatStates = {};
+let seatTripId = '';
+
+function seatStateOf(t) {
+  if (!seatStates[t.id]) {
+    const saved = seatLoadState(t.id);
+    seatStates[t.id] = {
+      drivers: (saved && Array.isArray(saved.drivers)) ? saved.drivers : [],
+      groups: (saved && Array.isArray(saved.groups)) ? saved.groups : [],
+      buffer: [],
+      result: (saved && saved.result) ? saved.result : null
+    };
+  }
+  return seatStates[t.id];
+}
+function seatSave(t) {
+  try { seatSaveState(t.id, seatStateOf(t)); } catch (e) {}
+}
+/* 배 자리: 정원(cap)이 있으면 그 수만큼, 없으면 확정 인원만큼. 좌현·우현 둘로 나눈다 */
+function seatLayout(t) {
+  const conf = (t.confirmed || []).slice();
+  const cap = Number(t.cap || 0) || 0;
+  const total = Math.max(cap, conf.length);
+  const L = Math.ceil(total / 2);
+  return { conf: conf, cap: cap, total: total, L: L, R: total - L };
+}
+function seatKey(side, no) { return side + no; }
+function seatLabel(side, no) { return (side === 'L' ? '좌현 ' : '우현 ') + no + '번'; }
+function seatDisp(n) { return String(n == null ? '' : n).replace(/\s+/g, ' ').trim(); }
+function seatShuffle(a) {             // Fisher-Yates
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+/* 한 현에서 비어 있는 연속 구간 */
+function seatFreeRuns(lay, assign) {
+  const out = [];
+  ['L', 'R'].forEach(function (side) {
+    const max = side === 'L' ? lay.L : lay.R;
+    let start = 0;
+    for (let no = 1; no <= max + 1; no++) {
+      const free = no <= max && !assign[seatKey(side, no)];
+      if (free && start === 0) start = no;
+      if (!free && start !== 0) { out.push({ side: side, from: start, to: no - 1 }); start = 0; }
+    }
+  });
+  return out;
+}
+function seatDrawNow(t, st) {
+  const lay = seatLayout(t);
+  const assign = {};
+  const used = {};
+  const notes = [];
+  const exists = function (side, no) {
+    const max = side === 'L' ? lay.L : lay.R;
+    return no >= 1 && no <= max;
+  };
+  /* ① 운전자 지정석 */
+  (st.drivers || []).forEach(function (d) {
+    const nm = findMemberName(lay.conf, d.name);
+    if (!nm) { notes.push(seatDisp(d.name) + ' 님은 확정 명단에 없어 지정석을 건너뛰었어요'); return; }
+    if (used[nm]) return;
+    if (!exists(d.side, d.no)) { notes.push(seatDisp(nm) + ' 님 지정석이 배 자리 밖이어서 추첨으로 배정했어요'); return; }
+    const k = seatKey(d.side, d.no);
+    if (assign[k]) { notes.push(seatLabel(d.side, d.no) + '은 이미 지정석이라 ' + seatDisp(nm) + ' 님은 추첨으로 배정했어요'); return; }
+    assign[k] = { name: nm, tag: 'driver' };
+    used[nm] = true;
+  });
+  /* ② 일행 붙어앉기 — 같은 현 연속 번호 */
+  const broken = [];
+  (st.groups || []).forEach(function (g) {
+    const names = [], added = [];
+    (g || []).forEach(function (n) {
+      const nm = findMemberName(lay.conf, n);
+      if (!nm || used[nm] || names.indexOf(nm) >= 0) return;
+      names.push(nm); added.push(nm); used[nm] = true;
+    });
+    if (names.length < 2) { added.forEach(function (n) { used[n] = false; }); return; }
+    const starts = [];
+    seatFreeRuns(lay, assign).forEach(function (r) {
+      const len = r.to - r.from + 1;
+      if (len < names.length) return;
+      for (let s = r.from; s <= r.to - names.length + 1; s++) starts.push({ side: r.side, start: s });
+    });
+    if (!starts.length) {                     // 붙어 앉을 자리가 없으면 따로 배정
+      added.forEach(function (n) { used[n] = false; });
+      broken.push(names);
+      return;
+    }
+    const pick = starts[Math.floor(Math.random() * starts.length)];
+    names.forEach(function (nm, i) { assign[seatKey(pick.side, pick.start + i)] = { name: nm, tag: 'group' }; });
+  });
+  if (broken.length) {
+    notes.push('붙어 앉을 자리가 없어 따로 배정한 일행: ' + broken.map(function (g) {
+      return g.map(seatDisp).join('·');
+    }).join(' / '));
+  }
+  /* ③ 나머지 — 자리와 사람을 각각 섞어서 랜덤 배정 */
+  const rest = lay.conf.filter(function (n) { return !used[n]; });
+  seatShuffle(rest);
+  const free = [];
+  ['L', 'R'].forEach(function (side) {
+    const max = side === 'L' ? lay.L : lay.R;
+    for (let no = 1; no <= max; no++) if (!assign[seatKey(side, no)]) free.push({ side: side, no: no });
+  });
+  seatShuffle(free);
+  rest.forEach(function (nm, i) {
+    const s = free[i];
+    if (!s) return;
+    assign[seatKey(s.side, s.no)] = { name: nm, tag: 'single' };
+  });
+  return { lay: lay, assign: assign, notes: notes, at: Date.now() };
+}
+/* 저장해 둔 결과가 지금 확정 명단과 맞는지 (명단이 바뀌면 다시 추첨해야 한다) */
+function seatResultStale(res, conf) {
+  if (!res || !res.assign) return true;
+  const have = {};
+  Object.keys(res.assign).forEach(function (k) { have[res.assign[k].name] = true; });
+  const cur = {};
+  conf.forEach(function (n) { cur[n] = true; });
+  if (Object.keys(have).length !== conf.length) return true;
+  return Object.keys(have).some(function (n) { return !cur[n]; });
+}
+/* ---------- 화면 ---------- */
+function seatModalHtml(t) {
+  const st = seatStateOf(t);
+  const lay = seatLayout(t);
+  const driverNames = st.drivers.map(function (d) { return d.name; });
+  const busied = driverNames.slice();
+  st.groups.forEach(function (g) { g.forEach(function (n) { busied.push(n); }); });
+  st.buffer.forEach(function (n) { busied.push(n); });
+  const availDriver = lay.conf.filter(function (n) { return driverNames.indexOf(n) < 0; });
+  const availGroup = lay.conf.filter(function (n) { return busied.indexOf(n) < 0; });
+  const takenSeat = {};
+  st.drivers.forEach(function (d) { takenSeat[seatKey(d.side, d.no)] = true; });
+  const seatOpts = [];
+  ['L', 'R'].forEach(function (side) {
+    const max = side === 'L' ? lay.L : lay.R;
+    for (let no = 1; no <= max; no++) if (!takenSeat[seatKey(side, no)]) seatOpts.push({ side: side, no: no });
+  });
+  const opt = function (v, label) { return '<option value="' + v + '">' + escapeHtml(label) + '</option>'; };
+
+  const driversHtml = st.drivers.length
+    ? '<div class="seat-chip-row">' + st.drivers.map(function (d, i) {
+        return '<span class="seat-chip driver">🚗 ' + escapeHtml(seatDisp(d.name)) + ' · ' + seatLabel(d.side, d.no) +
+          '<button type="button" ' + seatActAttr('driver-del', i) + ' aria-label="지정 취소">✕</button></span>';
+      }).join('') + '</div>'
+    : '<div class="field-hint">지정한 운전자가 없어요. 없으면 그냥 추첨하면 됩니다.</div>';
+
+  const groupsHtml = st.groups.length
+    ? st.groups.map(function (g, i) {
+        return '<div class="seat-group-row"><span class="seat-group-text">👥 ' +
+          escapeHtml(g.map(seatDisp).join(' · ')) + ' <b>' + g.length + '명</b></span>' +
+          '<button type="button" class="seat-x" ' + seatActAttr('group-del', i) + ' aria-label="묶음 삭제">✕</button></div>';
+      }).join('')
+    : '<div class="field-hint">붙여 앉힐 일행이 없으면 그냥 추첨하면 됩니다.</div>';
+
+  const bufferHtml = st.buffer.length
+    ? '<div class="seat-chip-row">' + st.buffer.map(function (n, i) {
+        return '<span class="seat-chip">' + escapeHtml(seatDisp(n)) +
+          '<button type="button" ' + seatActAttr('buffer-del', i) + ' aria-label="빼기">✕</button></span>';
+      }).join('') + '</div>'
+    : '<div class="field-hint">아래에서 사람을 골라 [묶음에 넣기]를 누르면 여기에 쌓입니다.</div>';
+
+  const resultHtml = st.result ? seatResultHtml(t, st) : '';
+
+  return `
+    <div class="seat-head">
+      <div class="seat-head-title">${escapeHtml(t.title)}</div>
+      <div class="seat-head-sub">${formatKoreanDate(t.date)}${t.endDate && t.endDate !== t.date ? ' ~ ' + formatKoreanDate(t.endDate) : ''} · ${escapeHtml(t.port || '-')} · ${escapeHtml(t.boat || '-')}</div>
+    </div>
+    <div class="seat-meta">정원 <b>${lay.total}</b>자리 · 확정 <b>${lay.conf.length}</b>명 · 좌현 ${lay.L} · 우현 ${lay.R}</div>
+
+    <div class="seat-sec">
+      <div class="seat-sec-title">🚗 운전자 지정석 <span class="seat-sec-hint">카풀 운전자 자리를 먼저 잡아 둡니다 (여러 명 가능)</span></div>
+      ${driversHtml}
+      ${availDriver.length && seatOpts.length ? `
+      <div class="seat-add-row">
+        <select id="seatDriverName" aria-label="운전자">${availDriver.map(function (n) { return opt(n, seatDisp(n)); }).join('')}</select>
+        <select id="seatDriverSeat" aria-label="운전자 자리">${seatOpts.map(function (s) { return opt(s.side + ':' + s.no, seatLabel(s.side, s.no)); }).join('')}</select>
+      </div>
+      <button type="button" class="btn-soft seat-add-btn" ${seatActAttr('driver-add')}>+ 운전자 자리 지정</button>` : `<div class="field-hint">지정할 수 있는 사람이나 빈 자리가 없습니다.</div>`}
+    </div>
+
+    <div class="seat-sec">
+      <div class="seat-sec-title">👥 일행 붙어앉기 <span class="seat-sec-hint">같은 현 연속 번호로 붙여 앉힙니다</span></div>
+      ${groupsHtml}
+      ${bufferHtml}
+      <div class="seat-add-row one">
+        <select id="seatGroupName" aria-label="일행">${availGroup.length ? availGroup.map(function (n) { return opt(n, seatDisp(n)); }).join('') : '<option value="">넣을 사람이 없습니다</option>'}</select>
+      </div>
+      <div class="seat-add-row">
+        <button type="button" class="btn-soft" ${seatActAttr('group-add')} ${availGroup.length ? '' : 'disabled'}>묶음에 넣기</button>
+        <button type="button" class="btn-soft" ${seatActAttr('group-save')} ${st.buffer.length >= 2 ? '' : 'disabled'}>이 묶음 저장 (${st.buffer.length}명)</button>
+      </div>
+    </div>
+
+    <button type="button" class="btn-primary seat-draw-btn" ${seatActAttr('draw')}>${st.result ? '🔄 다시 추첨' : '🎲 자리 추첨'}</button>
+    ${resultHtml}
+  `;
+}
+function seatCellHtml(res, side, no) {
+  const lay = res.lay;
+  const max = side === 'L' ? lay.L : lay.R;
+  if (no > max) return '<div class="seat-cell none"></div>';
+  const a = res.assign[seatKey(side, no)];
+  if (!a) return `<div class="seat-cell empty"><span class="seat-no">${no}</span><span class="seat-nm">—</span></div>`;
+  const cls = a.tag === 'driver' ? ' driver' : (a.tag === 'group' ? ' group' : '');
+  const mark = a.tag === 'driver' ? ' 🚗' : (a.tag === 'group' ? ' 👥' : '');
+  return `<div class="seat-cell${cls}"><span class="seat-no">${no}</span><span class="seat-nm">${escapeHtml(seatDisp(a.name))}${mark}</span></div>`;
+}
+function seatMapHtml(res) {
+  const lay = res.lay;
+  const max = Math.max(lay.L, lay.R);
+  let rows = '';
+  for (let no = 1; no <= max; no++) rows += seatCellHtml(res, 'L', no) + seatCellHtml(res, 'R', no);
+  return `<div class="seat-map">
+      <div class="seat-boat-tip">▲ 선수 (배 앞)</div>
+      <div class="seat-deck">
+        <div class="seat-col-head">좌현</div><div class="seat-col-head">우현</div>
+        ${rows}
+      </div>
+      <div class="seat-boat-tip">▼ 선미 (배 뒤)</div>
+    </div>`;
+}
+function seatResultHtml(t, st) {
+  const res = st.result;
+  const notes = (res.notes || []).map(function (n) {
+    return `<div class="seat-note">· ${escapeHtml(n)}</div>`;
+  }).join('');
+  return `<div class="seat-result">
+      ${seatMapHtml(res)}
+      <div class="seat-legend">🚗 운전자 지정석 · 👥 일행 붙어앉기 · — 빈자리</div>
+      ${notes ? `<div class="seat-notes">${notes}</div>` : ''}
+      <button type="button" class="btn-primary seat-copy-btn" ${seatActAttr('copy')}>📋 자리표 복사</button>
+      <details class="seat-copy-details">
+        <summary>복사 문구 미리보기</summary>
+        <div class="readonly-box seat-copy-box" id="seatCopyText">${escapeHtml(seatText(t, res))}</div>
+      </details>
+      <div class="field-hint">복사한 문구를 카톡방에 그대로 붙여 넣으면 됩니다. 다시 추첨하면 자리가 새로 뽑힙니다.</div>
+    </div>`;
+}
+/* 카톡방에 붙일 자리표 */
+function seatText(t, res) {
+  const lay = res.lay;
+  const lines = [];
+  lines.push('🎣 ' + t.title + ' 자리표');
+  lines.push(formatKoreanDate(t.date) + (t.port ? ' · ' + t.port : '') + (t.boat ? ' ' + t.boat : ''));
+  lines.push('확정 ' + lay.conf.length + '명 (좌현 ' + lay.L + ' · 우현 ' + lay.R + ')');
+  lines.push('');
+  ['L', 'R'].forEach(function (side) {
+    lines.push(side === 'L' ? '⬅️ 좌현' : '➡️ 우현');
+    const max = side === 'L' ? lay.L : lay.R;
+    for (let no = 1; no <= max; no++) {
+      const a = res.assign[seatKey(side, no)];
+      const mark = !a ? '' : (a.tag === 'driver' ? ' 🚗' : (a.tag === 'group' ? ' 👥' : ''));
+      lines.push(no + '번 ' + (a ? seatDisp(a.name) + mark : '—'));
+    }
+    lines.push('');
+  });
+  if (Object.keys(res.assign).some(function (k) { return res.assign[k].tag !== 'single'; })) {
+    lines.push('🚗 운전자 · 👥 일행');
+  }
+  lines.push('※ 1번이 배 앞(선수) 쪽입니다');
+  return lines.join('\n').replace(/\n+$/, '');
+}
+/* ---------- 열기 / 닫기 / 버튼 ---------- */
+function openSeatDraw(tripId) {
+  if (!isStaff()) { showToast('운영진만 자리 추첨을 할 수 있습니다'); return; }
+  const t = seatTrips().find(function (x) { return x.id === tripId; });
+  if (!t) return;
+  seatTripId = tripId;
+  const st = seatStateOf(t);
+  if (st.result && seatResultStale(st.result, (t.confirmed || []))) st.result = null;   // 명단이 바뀌었으면 다시 뽑게 한다
+  renderSeatModal();
+  document.getElementById('seatModal').classList.add('open');
+}
+function closeSeatDraw() {
+  const el = document.getElementById('seatModal');
+  if (el) el.classList.remove('open');
+}
+function renderSeatModal() {
+  const t = seatTrips().find(function (x) { return x.id === seatTripId; });
+  if (!t) return;
+  const titleEl = document.getElementById('seatModalTitle');
+  if (titleEl) titleEl.textContent = '🎲 자리 추첨';
+  const body = document.getElementById('seatModalBody');
+  if (body) body.innerHTML = seatModalHtml(t);
+}
+function seatRemoveName(st, name) {
+  st.buffer = st.buffer.filter(function (n) { return !sameMember(n, name); });
+  st.groups = st.groups.map(function (g) {
+    return g.filter(function (n) { return !sameMember(n, name); });
+  }).filter(function (g) { return g.length >= 2; });
+}
+function seatAct(op, idx) {
+  const t = seatTrips().find(function (x) { return x.id === seatTripId; });
+  if (!t) return;
+  if (!isStaff()) { showToast('운영진만 자리 추첨을 할 수 있습니다'); return; }
+  const st = seatStateOf(t);
+  const lay = seatLayout(t);
+  if (op === 'driver-add') {
+    const nameEl = document.getElementById('seatDriverName');
+    const seatEl = document.getElementById('seatDriverSeat');
+    const name = nameEl ? nameEl.value : '';
+    const val = seatEl ? seatEl.value : '';
+    if (!name || !val) { showToast('운전자와 자리를 골라 주세요'); return; }
+    const p = val.split(':');
+    const no = Number(p[1]) || 0;
+    seatRemoveName(st, name);                 // 일행 묶음에 있던 사람이면 그쪽에서 뺀다
+    st.drivers.push({ name: name, side: p[0], no: no });
+    st.result = null; seatSave(t); renderSeatModal();
+    showToast(seatDisp(name) + ' 님을 ' + seatLabel(p[0], no) + '에 지정했어요');
+    return;
+  }
+  if (op === 'driver-del') {
+    st.drivers.splice(Number(idx) || 0, 1); st.result = null; seatSave(t); renderSeatModal(); return;
+  }
+  if (op === 'group-add') {
+    const el = document.getElementById('seatGroupName');
+    const name = el ? el.value : '';
+    if (!name) { showToast('넣을 사람을 골라 주세요'); return; }
+    if (st.buffer.some(function (n) { return sameMember(n, name); })) { showToast('이미 넣은 사람입니다'); return; }
+    st.buffer.push(name); seatSave(t); renderSeatModal(); return;
+  }
+  if (op === 'buffer-del') {
+    st.buffer.splice(Number(idx) || 0, 1); seatSave(t); renderSeatModal(); return;
+  }
+  if (op === 'group-save') {
+    if (st.buffer.length < 2) { showToast('두 명 이상 넣어야 묶음이 됩니다'); return; }
+    st.groups.push(st.buffer.slice());
+    st.buffer = []; st.result = null; seatSave(t); renderSeatModal();
+    showToast('일행 묶음을 저장했어요 — 추첨할 때 붙여 앉힙니다');
+    return;
+  }
+  if (op === 'group-del') {
+    st.groups.splice(Number(idx) || 0, 1); st.result = null; seatSave(t); renderSeatModal(); return;
+  }
+  if (op === 'draw') {
+    if (!lay.conf.length) { showToast('확정 명단이 없어 추첨할 수 없어요'); return; }
+    st.result = seatDrawNow(t, st); seatSave(t); renderSeatModal();
+    const box = document.getElementById('seatCopyText');
+    if (box) { const d = box.closest('details'); if (d) d.open = false; }
+    showToast('자리를 추첨했습니다 — 마음에 안 들면 다시 추첨하세요');
+    return;
+  }
+  if (op === 'copy') { seatCopy(t); return; }
+  if (op === 'close') { closeSeatDraw(); return; }
+}
+function seatSelectBox() {
+  try {
+    const box = document.getElementById('seatCopyText');
+    if (!box) return false;
+    const det = box.closest('details');
+    if (det) det.open = true;
+    const range = document.createRange();
+    range.selectNodeContents(box);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return true;
+  } catch (e) { return false; }
+}
+async function seatCopy(t) {
+  const st = seatStateOf(t);
+  if (!st.result) { showToast('먼저 자리를 추첨해 주세요'); return; }
+  const text = seatText(t, st.result);
+  let ok = false;
+  try { ok = await copyTextToClipboard(text); } catch (e) { ok = false; }
+  if (ok) { showToast('자리표를 복사했어요 — 카톡방에 붙여 넣으세요'); return; }
+  const selected = seatSelectBox();
+  showToast(selected ? '자리표를 선택했어요 — 길게 눌러 복사하세요' : '자리표를 길게 눌러 복사해 주세요');
+}
+
 /* ================= 물때 · 조류세기 · 월간 달력 ================= */
 /* 음력 일자표: 2025~2028년. 각 해 1월 1일부터 하루에 한 글자(A~Z=1~26일, a~d=27~30일) */
 const LUNAR_DAY_TABLE = {
@@ -3576,6 +4042,7 @@ function openTripModal(id) {
     ${promotionNoticeHtml(t)}
     <div style="display:flex; gap:8px; margin-bottom:12px;">
       <button type="button" class="btn-soft" style="flex:1;" onclick="copyTripLink('${escapeJs(t.id)}')">🔗 출조 바로가기 링크 복사</button>
+      ${staff ? `<button type="button" class="btn-soft" style="flex:1;" onclick="openSeatDraw('${escapeJs(t.id)}')">🎲 자리 추첨</button>` : ''}
     </div>
     ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제와 인원체크 · 입금 표시를 바로 할 수 있습니다.</div>' : ''}
     ${payBar}
@@ -4454,7 +4921,7 @@ if (_urlProfile.mode === 'prefill') {
   showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
 }
 restoreProfileFromBackup();
-const APP_BUILD_VERSION = '20261215_1345';
+const APP_BUILD_VERSION = '20261215_1325';
 (function checkAppVersion() {
   try {
     const cur = localStorage.getItem('hc_app_build');
