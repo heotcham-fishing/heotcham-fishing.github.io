@@ -2475,6 +2475,11 @@ function closeSeatDraw() {
   seatResetArmed = false;
   const el = document.getElementById('seatModal');
   if (el) el.classList.remove('open');
+  /* 추첨하거나 초기화한 결과가 출조 상세의 확정 명단에 바로 보이도록 다시 그린다 */
+  try {
+    const tripEl = document.getElementById('tripModal');
+    if (seatTripId && tripEl && tripEl.classList.contains('open') && typeof openTripModal === 'function') openTripModal(seatTripId);
+  } catch (e) {}
 }
 function renderSeatModal() {
   const t = seatTrips().find(function (x) { return x.id === seatTripId; });
@@ -4961,7 +4966,7 @@ if (_urlProfile.mode === 'prefill') {
   showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
 }
 restoreProfileFromBackup();
-const APP_BUILD_VERSION = '20261215_1430';
+const APP_BUILD_VERSION = '20261215_1445';
 (function checkAppVersion() {
   try {
     const cur = localStorage.getItem('hc_app_build');
