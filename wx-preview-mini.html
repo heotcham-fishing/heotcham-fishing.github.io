@@ -187,7 +187,7 @@ window.fetch = function (url, opt) {
    - 출항지 좌표: 아래 항구 표 → 지오코딩 순서로 찾는다 (모르는 지명만)
    - 같은 항구·날짜는 캐시에 두어 다시 열 때 바로 뜬다 */
 const WX_SOURCE = 'miniapp';
-const WX_TAB_ATTR = function () { return 'data-act="wx-day"'; };
+const WX_TAB_ATTR = function (d) { return 'data-act="wx-day" data-date="' + d + '"'; };
 const WX_RETRY_ATTR = function () { return 'data-act="wx-retry"'; };
 const WX_HOURS = [0, 3, 6, 9, 12, 15, 18, 21];
 /* [별칭들, 위도, 경도] — 앞쪽 항구가 먼저 잡히도록 구체적인 이름을 위에 둔다 */
