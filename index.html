@@ -702,7 +702,11 @@
     display: block; font-size: clamp(7.5px, 2.05vw, 9px); font-weight: 700;
     color: #a9bccf; letter-spacing: -0.4px;
   }
-  .wx-arrow { display: inline-block; font-size: clamp(11px, 3.2vw, 14px); line-height: 1.1; color: #c9d8e6; }
+  .wx-dir { height: 15px; }
+  .wx-arrow {
+    display: inline-block; font-size: clamp(7px, 2.05vw, 9px); line-height: 1;
+    color: #c2d3e3; transform-origin: 50% 50%; vertical-align: middle;
+  }
   .wx-good { color: #34d399; }
   .wx-mid { color: #fbbf24; }
   .wx-bad { color: #f87171; }
@@ -2610,9 +2614,9 @@ function wxTableHtml(day, t) {
   /* 풍향 — 바람이 가는 쪽으로 화살표를 돌린다 */
   h += lbl('풍향');
   hs.forEach(function (x) {
-    if (x.dir == null) { h += cell('-', 'wx-mute'); return; }
+    if (x.dir == null) { h += cell('-', 'wx-mute wx-dir'); return; }
     const deg = Math.round((x.dir + 180) % 360);
-    h += cell('<span class="wx-arrow" style="transform:rotate(' + deg + 'deg)">↑</span>');
+    h += cell('<span class="wx-arrow" style="transform:rotate(' + deg + 'deg)">▲</span>', 'wx-dir');
   });
   /* 파고 */
   if (showWave) {
