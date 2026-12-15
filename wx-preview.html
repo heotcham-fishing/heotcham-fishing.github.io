@@ -37,9 +37,9 @@
   .wx-sys { font-size: 9.5px; font-weight: 700; color: #7d8fa4; }
   .wx-sun { margin-left: auto; font-size: 10.5px; color: #9db2c8; white-space: nowrap; }
   .wx-sun b { color: #f1f6fb; font-weight: 800; }
-  .wx-tabs { display: flex; gap: 5px; padding: 8px 10px 0; }
+  .wx-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 10px 0; }
   .wx-tab {
-    flex: 1 1 0; padding: 4px 0 5px; border-radius: 8px; border: 1px solid #26374a;
+    padding: 4px 10px 5px; border-radius: 8px; border: 1px solid #26374a;
     background: #182233; color: #9db2c8; font-family: inherit;
     font-size: 10.5px; font-weight: 800; cursor: pointer;
   }
@@ -285,9 +285,20 @@ function wxHHMM(iso) {
   const m = /T(\d{2}:\d{2})/.exec(String(iso || ''));
   return m ? m[1] : '';
 }
+function wxMonthDay(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d.getTime())) return dateStr;
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+}
+/* 화면에 보이는 값(정수 반올림)과 색이 어긋나지 않게 반올림한 값으로 판정한다 */
 function wxWindLevel(v) {
   if (v == null || isNaN(v)) return null;
-  return v <= 6 ? 'good' : (v <= 9 ? 'mid' : 'bad');
+  const n = Math.round(v);
+  return n <= 6 ? 'good' : (n <= 9 ? 'mid' : 'bad');
+}
+function wxShowWave(t, day) {
+  if (!day || (t && t.kind === '행사')) return false;
+  return (day.hours || []).some(function (x) { return x.wave != null; });
 }
 function wxWaveLevel(v) {
   if (v == null || isNaN(v)) return null;
@@ -520,7 +531,8 @@ function wxRender(t) {
 function wxHeadHtml(t, date, day) {
   const dt = date ? new Date(date + 'T00:00:00') : null;
   const ok = dt && !isNaN(dt.getTime());
-  const md = ok ? (dt.getMonth() + 1) + '.' + dt.getDate() : '-';
+  const curYear = Number(kstTodayStr().slice(0, 4));
+  const md = ok ? ((dt.getFullYear() !== curYear ? dt.getFullYear() + '. ' : '') + (dt.getMonth() + 1) + '.' + dt.getDate()) : '-';
   const wd = ok ? TIDE_WD[dt.getDay()] : '';
   const ti = date ? tideInfoOf(date, 7) : null;
   const ti8 = date ? tideInfoOf(date, 8) : null;
@@ -549,13 +561,13 @@ function wxBodyHtml(t, st) {
   if (st.err) return wxNoticeHtml(st.err, d);
   const day = st.data[d];
   if (!day) return '<div class="wx-loading">기상 예보 불러오는 중…</div>';
-  return wxTableHtml(day, { event: t.kind === '행사' });
+  return wxTableHtml(day, t);
 }
 function wxNoticeHtml(kind, date) {
   let main = '', sub = '', retry = '';
   if (kind === 'future') {
     main = '기상·파고 예보는 출조 16일 전부터 제공됩니다';
-    sub = wxPrettyDate(wxAddDays(date, -15)) + '부터 이 자리에 ' + (Number(date.slice(5, 7)) + '.' + Number(date.slice(8, 10))) + ' 예보가 채워집니다.<br>지금은 출항지·날짜·물때까지 확인할 수 있어요.';
+    sub = wxPrettyDate(wxAddDays(date, -15)) + '부터 이 자리에 ' + wxMonthDay(date) + ' 예보가 채워집니다.<br>지금은 출항지·날짜·물때까지 확인할 수 있어요.';
   } else if (kind === 'old') {
     main = '지난 출조라 기상 기록이 남아 있지 않습니다';
     sub = '기상 기록은 최근 3개월 것만 볼 수 있어요.';
@@ -571,9 +583,9 @@ function wxNoticeHtml(kind, date) {
     + (sub ? '<div class="wx-note-sub">' + sub + '</div>' : '')
     + retry + '</div>';
 }
-function wxTableHtml(day, opts) {
+function wxTableHtml(day, t) {
   const hs = day.hours || [];
-  const showWave = !opts.event && hs.some(function (x) { return x.wave != null; });
+  const showWave = wxShowWave(t, day);
   const showSst = showWave && hs.some(function (x) { return x.sst != null; });
   const lbl = function (name) { return '<div class="wx-cell wx-lbl wx-b">' + name + '</div>'; };
   const cell = function (inner, cls) { return '<div class="wx-cell wx-b' + (cls ? ' ' + cls : '') + '">' + inner + '</div>'; };
@@ -633,9 +645,10 @@ function wxFootHtml(st) {
   let h = '';
   if (day) {
     h += '<span class="wx-good"><b>■</b></span> 바람 ≤6 좋음 · <span class="wx-mid"><b>■</b></span> ≤9 보통 · <span class="wx-bad"><b>■</b></span> 9 초과 나쁨<br>';
-    h += '<span class="wx-good"><b>■</b></span> 파고 ≤0.8 좋음 · <span class="wx-mid"><b>■</b></span> ≤1.3 보통 · <span class="wx-bad"><b>■</b></span> 1.3 초과 나쁨<br>';
+    if (wxShowWave(st.trip, day)) h += '<span class="wx-good"><b>■</b></span> 파고 ≤0.8 좋음 · <span class="wx-mid"><b>■</b></span> ≤1.3 보통 · <span class="wx-bad"><b>■</b></span> 1.3 초과 나쁨<br>';
   }
-  h += '기상·파고 Open-Meteo · 물때는 음력 자동 계산 · ' + wxClockText() + ' 기준';
+  const past = st.date && st.date < kstTodayStr() ? '지난 날짜 기록 · ' : '';
+  h += past + '기상·파고 Open-Meteo · 물때는 음력 자동 계산 · ' + wxClockText() + ' 기준';
   return '<div class="wx-foot">' + h + '</div>';
 }
 
