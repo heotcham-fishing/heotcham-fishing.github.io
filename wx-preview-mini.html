@@ -378,18 +378,7 @@ async function wxFetchRange(lat, lon, from, to) {
     if (!j || j.ok === false) throw new Error((j && j.error) || 'weather');
     return { forecast: j.forecast, marine: j.marine };
   }
-  const fu = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon
-    + '&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m'
-    + '&daily=sunrise,sunset&wind_speed_unit=ms&timezone=Asia%2FSeoul'
-    + '&start_date=' + from + '&end_date=' + to;
-  const mu = 'https://marine-api.open-meteo.com/v1/marine?latitude=' + lat + '&longitude=' + lon
-    + '&hourly=wave_height,sea_surface_temperature&timezone=Asia%2FSeoul'
-    + '&start_date=' + from + '&end_date=' + to;
-  const both = await Promise.all([
-    fetch(fu, { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }),
-    fetch(mu, { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; })
-  ]);
-  return { forecast: both[0], marine: both[1] };
+  throw new Error('이 미니앱은 백엔드(api/weather)로만 예보를 받습니다');
 }
 function wxDayFromApi(date, fc, mr) {
   const h = (fc && fc.hourly) || {};
@@ -455,22 +444,7 @@ async function wxGeocodePlace(port) {
       if (j && j.ok && j.lat != null) found = { lat: Number(j.lat), lon: Number(j.lon) };
     } catch (e) {}
   } else {
-    try {
-      const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=1&language=ko&countryCode=KR');
-      const j = await r.json();
-      const hit = ((j && j.results) || [])[0];
-      if (hit && hit.latitude != null) found = { lat: hit.latitude, lon: hit.longitude };
-    } catch (e) {}
-    if (!found) {
-      /* 우리말 항구 이름은 Open-Meteo 지오코딩에 없을 때가 많아 사이트 장소 검색과 같은 Nominatim으로 한 번 더 */
-      try {
-        const base = q.replace(/(항|포구)$/, '') || q;
-        const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&limit=1&accept-language=ko&q=' + encodeURIComponent(base), { headers: { 'Accept': 'application/json' } });
-        const list = await r.json();
-        const hit = (list || [])[0];
-        if (hit && hit.lat) found = { lat: Number(hit.lat), lon: Number(hit.lon) };
-      } catch (e) {}
-    }
+    /* 미니앱은 백엔드가 좌표를 찾는다 */
   }
   if (found) { saved[q] = found; wxLsSet('hc_wx_coord_v1', saved); }
   return found;

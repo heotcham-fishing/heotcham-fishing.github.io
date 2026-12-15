@@ -8,9 +8,7 @@
   body { margin: 0; background: #eef2f6; font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', sans-serif; padding: 18px 0 40px; }
   .phone { width: 336px; margin: 0 auto 22px; background: #fff; border-radius: 20px; padding: 18px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); }
   .phone.wide { width: 560px; }
-  .cap { font: 700 12px/1.4 sans-serif; color: #64748b; margin: 0 0 8px; }
   h2 { font: 800 13px sans-serif; color: #334155; width: 336px; margin: 26px auto 8px; }
-  .modal-like { max-width: 560px; }
 </style>
 <style>
   /* ---------- 출조 상세: 다크 기상·물때표 (물때와날씨 형식) ---------- */
@@ -666,23 +664,10 @@ const TRIPS = {
 };
 const key = new URLSearchParams(location.search).get('t') || '20';
 const trip = TRIPS[key] || TRIPS['20'];
-const stage = document.getElementById('stage');
-stage.innerHTML = '<h2>폭 336px (모달 안쪽 · 휴대폰 360px 화면)</h2>'
-  + '<div class="phone"><div class="wx-card" id="wxCard"><div class="wx-loading">불러오는 중…</div></div></div>'
-  + '<h2>폭 528px (넓은 화면)</h2>'
-  + '<div class="phone wide"><div class="wx-card" id="wxCard2"></div></div>';
+document.getElementById('stage').innerHTML =
+  '<h2>폭 336px (모달 안쪽 · 휴대폰 360px 화면)</h2>'
+  + '<div class="phone"><div class="wx-card" id="wxCard"><div class="wx-loading">불러오는 중…</div></div></div>';
 wxStart(trip);
-/* 넓은 화면용 사본 — 같은 자료로 한 번 더 그린다 */
-const _render = wxRender;
-wxRender = function (t) {
-  const card = document.getElementById('wxCard');
-  if (card) _render(t);
-  const st = wxView(t);
-  const wide = document.getElementById('wxCard2');
-  if (wide) wide.innerHTML = wxHeadHtml(t, st.date, st.data[st.date] || null)
-    + (st.days.length > 1 ? '<div class="wx-tabs">' + st.days.map(function (d) { return wxTabHtml(d, st.date); }).join('') + '</div>' : '')
-    + '<div>' + wxBodyHtml(t, st) + '</div>' + wxFootHtml(st);
-};
 </script>
 </body>
 </html>
