@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04121d">
+<title>헛챔질러 선상낚시</title>
+<style>
+:root{
+  --bg:#04121d; --bg2:#071c2a; --panel:#0a2233; --panel2:#0e2c3f;
+  --line:#143445; --line2:#1f4d64; --brass:#6b5524;
+  --ink:#e9f5f9; --muted:#8aa9b8; --dim:#5d7c8c;
+  --teal:#2fd3c0; --gold:#f6c35c; --coral:#ff6b57; --violet:#b779f0; --lamp:#9dffd6;
+  color-scheme: dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(120% 55% at 50% 0%, #0b2a3d 0%, #04121d 65%) no-repeat, var(--bg);
+  color:var(--ink);
+  font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  font-size:14px; line-height:1.35;
+  -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:contain;
+}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input{font:inherit}
+.num{font-family:'JetBrains Mono','SFMono-Regular',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.disp{font-family:'Jua','Pretendard',sans-serif;font-weight:400;letter-spacing:-.3px}
+
+/* ---------- 상단 바 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;
+  padding:calc(9px + env(safe-area-inset-top)) 12px 9px;
+  background:linear-gradient(180deg,#04121d 74%,rgba(4,18,29,.86));
+  border-bottom:1px solid var(--line);backdrop-filter:blur(10px);
+}
+.brand{display:flex;flex-direction:column;min-width:0;flex:1}
+.brand b{font-family:'Jua','Pretendard',sans-serif;font-size:17px;letter-spacing:-.5px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{font-size:8px;color:var(--dim);letter-spacing:.13em;margin-top:2px}
+.lvbox{display:flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid var(--line2);border-radius:10px;background:#0a2233;flex:0 0 auto}
+.lvbox b{font-family:'Jua',sans-serif;font-size:11px;color:#a9d6e2}
+.lvbox .num{font-size:12px;color:var(--teal);font-weight:700}
+.lvbar{width:22px;height:4px;border-radius:2px;background:#12303f;overflow:hidden}
+.lvbar i{display:block;height:100%;width:4%;background:linear-gradient(90deg,#1b8f83,var(--teal));transition:width .3s}
+.goldbox{display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:10px;flex:0 0 auto;
+  background:linear-gradient(180deg,#2a2209,#191406);border:1px solid #4a3a12}
+.goldbox svg{width:12px;height:12px}
+.goldbox .num{font-size:12.5px;color:var(--gold);font-weight:700}
+.chatbtn{position:relative;flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(180deg,#14495a,#0d3242);border:1px solid #2b7c86;font-size:15px}
+.chatbtn:active{transform:scale(.95)}
+.chatbtn i{position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;border-radius:8px;background:var(--coral);
+  color:#fff;font-size:9px;font-weight:700;font-style:normal;display:none;place-items:center;padding:0 3px;line-height:15px;text-align:center}
+.chatbtn i.on{display:grid}
+
+/* ---------- 탭 ---------- */
+.tab{display:none}
+.tab.on{display:block}
+.app{max-width:760px;margin:0 auto;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+
+/* ---------- 선상 씬 ---------- */
+.sea-card{position:relative;background:var(--bg2);border-bottom:1px solid var(--line);overflow:hidden}
+.sea{display:block;width:100%;height:auto;aspect-ratio:390 / 280}
+@media(min-width:640px){.sea-card{border-radius:0 0 18px 18px;margin:0 0 2px}}
+.scene-hud{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+.hud-l{min-width:0}
+.hud-pt{font-family:'Jua',sans-serif;font-size:19px;line-height:1.05;letter-spacing:-.6px;text-shadow:0 2px 12px #04121d,0 0 2px #04121d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.hud-meta{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10px;color:#b6dbe6;text-shadow:0 1px 6px #04121d;white-space:nowrap}
+.hud-meta .dot{width:6px;height:6px;border-radius:50%;background:var(--lamp);box-shadow:0 0 9px var(--lamp);flex:0 0 auto}
+.hud-meta .sep{opacity:.45}
+.hud-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+.tidepill{font-size:10px;font-weight:700;color:#c9f6ee;background:rgba(6,30,42,.82);border:1px solid #2a7c72;
+  padding:4px 8px;border-radius:9px;white-space:nowrap;backdrop-filter:blur(4px)}
+.bonuspill{font-size:9px;font-weight:700;color:#241503;background:linear-gradient(180deg,#ffd980,#f0a93c);
+  padding:3px 7px;border-radius:8px;white-space:nowrap;box-shadow:0 2px 12px rgba(240,169,60,.35)}
+.bonuspill.off{background:rgba(10,36,50,.8);color:#7b9aa9;box-shadow:none;border:1px solid #1d4459}
+
+/* ---------- 해황 계기판 ---------- */
+.instr{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 0;
+  background:linear-gradient(180deg,#0b2534,#081d29);border-top:1px solid rgba(107,85,36,.55);border-bottom:1px solid var(--line)}
+.icell{padding:6px 2px 7px;text-align:center;position:relative;min-width:0}
+.icell+.icell::before{content:'';position:absolute;left:0;top:7px;bottom:7px;width:1px;background:linear-gradient(180deg,transparent,#1c4459,transparent)}
+.icell em{display:block;font-style:normal;font-size:8.5px;color:#6f90a0;letter-spacing:.04em;margin-bottom:1px}
+.icell b{font-family:'JetBrains Mono',monospace;font-size:14px;color:#eafdff;font-weight:700;line-height:1}
+.icell b small{font-size:8.5px;color:#8fb9c6;margin-left:1px;font-weight:400}
+.icell.hi b{color:var(--gold)}
+
+/* ---------- 입질 / 게이지 ---------- */
+.actbar{display:flex;align-items:stretch;gap:9px;padding:9px 12px 10px;
+  background:linear-gradient(180deg,#082132,#0a2233);border-top:1px solid rgba(31,77,100,.45)}
+.gaugewrap{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.gauge-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.glabel{font-family:'Jua',sans-serif;font-size:13px;color:#cfeaf2;white-space:nowrap}
+.gnote{font-size:9.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;min-width:0;flex:0 1 auto}
+.gauge{position:relative;height:9px;border-radius:5px;background:#0c2a3a;border:1px solid #17455b;overflow:hidden}
+.gauge i{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:4px;background:linear-gradient(90deg,#1b8f83,var(--teal))}
+.sea-card.bite .gauge i{background:linear-gradient(90deg,#d8503a,var(--coral))}
+.sea-card.bite .glabel{color:#ffc2b6}
+.hook{flex:0 0 92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border-radius:14px;background:#123343;border:1px solid #21566e;color:#8fb2c2;
+  transition:transform .1s,background .15s,color .15s}
+.hook b{font-family:'Jua',sans-serif;font-size:14px;letter-spacing:-.3px}
+.hook span{font-size:8.5px;color:var(--dim)}
+.hook.live{background:linear-gradient(180deg,#ffd06a,#f09a2e);border-color:#ffe6b0;color:#241503;animation:pulse 1s infinite}
+.hook.live b{font-size:16px}
+.hook.live span{color:#5c3a06}
+.hook.full{background:linear-gradient(180deg,#2c5266,#173241);border-color:#3d728a;color:#dceff7}
+.hook.full b{font-size:15px}
+.hook.full span{color:#8fb9c6}
+.hook:active{transform:scale(.96)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,180,60,.55)}70%{box-shadow:0 0 0 13px rgba(255,180,60,0)}100%{box-shadow:0 0 0 0 rgba(255,180,60,0)}}
+
+/* ---------- 상태 스트립 ---------- */
+.statusbar{display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:10px;color:#9fc7d4;
+  background:#061a26;border-bottom:1px solid var(--line)}
+.statusbar .st{flex:1;min-width:0;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusbar .st b{color:#cfeaf2;font-weight:700}
+.statusbar .st i{width:5px;height:5px;border-radius:50%;background:var(--teal);flex:0 0 auto}
+.statusbar .crew{flex:0 0 auto;display:flex;align-items:center;gap:3px;padding:2px 6px;border-radius:8px;
+  background:#122c3c;border:1px solid #24576c;color:#bfe6ef;font-weight:700}
+.statusbar .cap{flex:0 0 auto;font-family:'JetBrains Mono',monospace;color:#cfeaf2}
+
+/* ---------- 어획 카드 ---------- */
+.catchcard{position:absolute;left:10px;right:10px;top:64px;display:none;gap:9px;align-items:center;
+  padding:7px 10px;border-radius:13px;background:rgba(6,26,38,.94);border:1px solid var(--line2);
+  box-shadow:0 12px 30px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.catchcard.on{display:flex;animation:down .24s ease-out}
+@keyframes down{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.cc-art{flex:0 0 48px;height:32px}.cc-txt{flex:1;min-width:0}
+.cc-name{font-family:'Jua',sans-serif;font-size:15px;display:flex;align-items:center;gap:5px}
+.cc-name .tag{font-size:8.5px;font-family:'Pretendard',sans-serif;font-weight:700;padding:1px 5px;border-radius:6px}
+.cc-sub{font-size:10.5px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:1px}
+.cc-tag{flex:0 0 auto;font-size:10px;font-weight:700;color:#a9f2e6;background:#07231f;border:1px solid #1f5b57;padding:4px 7px;border-radius:9px;white-space:nowrap}
+.cc-tag.warn{color:#ffd98a;background:#241c09;border-color:#6b5320}
+
+/* ---------- 포인트 칩 ---------- */
+.ptrow{display:flex;gap:6px;overflow-x:auto;padding:9px 12px 2px;scrollbar-width:none;min-width:0;
+  -webkit-mask-image:linear-gradient(90deg,#000 92%,rgba(0,0,0,.1));mask-image:linear-gradient(90deg,#000 92%,rgba(0,0,0,.1))}
+.ptrow::-webkit-scrollbar{display:none}
+.ptchip{flex:0 0 auto;padding:6px 10px;border-radius:11px;border:1px solid var(--line2);background:#0a2233;
+  display:flex;flex-direction:column;gap:1px;text-align:left;min-width:0}
+.ptchip b{font-family:'Jua',sans-serif;font-size:12.5px;white-space:nowrap;font-weight:400}
+.ptchip span{font-size:9px;color:var(--dim);white-space:nowrap}
+.ptchip.on{background:linear-gradient(180deg,#14495a,#0e3444);border-color:#318f90;box-shadow:inset 0 0 0 1px rgba(47,211,192,.22)}
+.ptchip.on b{color:#bff5ec}
+.ptchip.on span{color:#7fc9c1}
+.ptchip.locked span{color:#8a7a3a}
+
+/* ---------- 대물 소식 ---------- */
+.feedrow{display:flex;align-items:center;gap:6px;padding:7px 9px;border-radius:11px;margin-bottom:5px;
+  background:linear-gradient(90deg,#0b2636,#0a2130 70%);border:1px solid var(--line);font-size:11px;min-width:0;
+  animation:up .26s ease-out}
+.feedrow.mine{border-color:#2b7c86;background:linear-gradient(90deg,#0f3a4a,#0a2b3c)}
+.feedrow .bar{width:3px;height:16px;border-radius:2px;background:#2b7c86;flex:0 0 auto}
+.feedrow.mine .bar{background:var(--gold)}
+.feedrow .who{font-weight:700;color:#dceff7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px;flex:0 0 auto}
+.feedrow .pt{font-size:9px;color:#7fa0b1;white-space:nowrap;flex:0 0 auto}
+.feedrow .sp{color:#bcd8e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;text-align:right}
+.feedrow .cm{font-family:'JetBrains Mono',monospace;font-weight:700;color:#eafdff;flex:0 0 auto}
+.feedrow .big{font-size:8.5px;font-weight:700;color:#241503;background:linear-gradient(180deg,#ffd980,#f0a93c);
+  padding:1px 5px;border-radius:5px;flex:0 0 auto}
+
+/* ---------- 섹션 공통 ---------- */
+.sec{margin:11px 12px 0}
+.sec:last-child{margin-bottom:12px}
+.sechead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.sechead h2{margin:0;font-family:'Jua',sans-serif;font-size:15px;font-weight:400;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
+.sechead h2 em{font-style:normal;font-size:10.5px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.headbtns{display:flex;gap:5px;flex:0 0 auto}
+.sellall{padding:6px 10px;border-radius:9px;font-size:11px;font-weight:700;color:#ffd98a;background:#241c09;border:1px solid #6b5320;white-space:nowrap}
+.sellall:active{transform:scale(.97)}
+.autotg{padding:6px 9px;border-radius:9px;font-size:10.5px;font-weight:700;color:#7f9db0;background:#0b2634;border:1px solid #173f52;white-space:nowrap}
+.autotg.on{color:#a9f2e6;border-color:#1f5b57;background:#07231f}
+.empty{padding:22px 10px;text-align:center;color:var(--dim);font-size:12px;border:1px dashed #1a4256;border-radius:13px;line-height:1.6}
+.tip{margin-top:10px;padding:10px 11px;border-radius:12px;background:#0a2233;border:1px solid var(--line);font-size:11px;color:#a8c6d3;line-height:1.55}
+.tip b{color:var(--gold);font-weight:700}
+.foot{margin:14px 12px 0;font-size:9.5px;color:#4f6c7c;line-height:1.6;text-align:center}
+
+/* ---------- 쿨러 ---------- */
+.plate{display:flex;gap:8px;padding:10px 11px;border-radius:14px;margin:0 0 9px;
+  background:linear-gradient(180deg,#102e3e,#0a2130);border:1px solid #24576c}
+.plate>div{flex:1;min-width:0}
+.plate em{display:block;font-style:normal;font-size:9.5px;color:#7fa0b1;margin-bottom:2px}
+.plate b{font-size:19px;font-family:'Jua',sans-serif;color:#eafdff;font-weight:400}
+.plate b.gold{color:var(--gold)}
+.plate b small{font-size:11px;color:#8fb9c6;margin-left:1px;font-family:'Pretendard',sans-serif}
+.freshbar{display:flex;align-items:center;gap:6px;font-size:9.5px;color:#7fa0b1;margin:-3px 0 9px}
+.freshbar .fbar{flex:1;height:5px;border-radius:3px;background:#0c2a3a;border:1px solid #17455b;overflow:hidden}
+.freshbar .fbar i{display:block;height:100%;background:linear-gradient(90deg,#2fd3c0,#f6c35c)}
+.crow{margin-bottom:7px;border-radius:13px;background:linear-gradient(180deg,#0b2534,#091e2b);border:1px solid var(--line);padding:8px 9px}
+.crow.locked{border-color:#5a4715;background:linear-gradient(180deg,#1d1a0e,#141308)}
+.crow .top{display:flex;gap:8px;align-items:center}
+.crow .art{flex:0 0 44px;height:29px}
+.crow .mid{flex:1;min-width:0}
+.crow .nm{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
+.crow .nm i{font-style:normal;font-size:8.5px;padding:1px 5px;border-radius:6px;font-weight:700;flex:0 0 auto}
+.crow .nm .lk{font-size:9px;flex:0 0 auto}
+.crow .sb{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .cbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:7px}
+.crow .cbtns button{padding:6px 0;border-radius:8px;font-size:10px;font-weight:700;border:1px solid #1f4d64;background:#0d2a39;color:#bcd8e3;white-space:nowrap}
+.crow .cbtns button.sell{color:#ffd98a;border-color:#6b5320;background:#241c09}
+.crow .cbtns button.dex{color:#a9f2e6;border-color:#1f5b57;background:#07231f}
+.crow .cbtns button.aq{color:#9fc6ff;border-color:#274b7a;background:#0a1c30}
+.crow .cbtns button.lk{color:#d8c48a;border-color:#4d3f16;background:#191405}
+.crow .cbtns button:active{transform:scale(.97)}
+@media(min-width:640px){#coolerList{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:start}}
+
+/* ---------- 지도 ---------- */
+.mapwrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid #5c4a1c;
+  box-shadow:0 0 0 1px rgba(246,195,92,.12) inset,0 10px 30px rgba(0,0,0,.35);background:#06212e}
+#mapSvg{display:block;width:100%;height:auto;aspect-ratio:240 / 340}
+.mapmk{cursor:pointer}
+.mapmk .ring{transition:stroke .2s}
+.mk-cur{animation:mkpulse 2.2s ease-in-out infinite}
+@keyframes mkpulse{0%,100%{opacity:.25;r:9}50%{opacity:.7;r:15}}
+.maplegend{display:flex;gap:10px;flex-wrap:wrap;font-size:9.5px;color:#8fb9c6;margin-top:7px;padding:0 2px}
+.maplegend span{display:flex;align-items:center;gap:4px}
+.maplegend i{width:7px;height:7px;border-radius:50%;display:block}
+.ptcard{margin-top:9px;padding:11px;border-radius:15px;border:1px solid #2b7c86;background:linear-gradient(155deg,#11485a,#0a2b3c 72%)}
+.ptcard .pc1{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ptcard h3{margin:0;font-family:'Jua',sans-serif;font-size:16px;font-weight:400;letter-spacing:-.3px}
+.ptcard .pc1 span{display:block;font-size:10px;color:#9fc7d4;margin-top:2px}
+.ptcard .lvl{flex:0 0 auto;font-size:9.5px;font-weight:700;padding:3px 7px;border-radius:8px;
+  background:#07231f;border:1px solid #1f5b57;color:#a9f2e6;white-space:nowrap}
+.ptcard .lvl.no{background:#241c09;border-color:#6b5320;color:#ffd98a}
+.ptcard .fishchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.ptcard .fishchips span{font-size:10px;padding:3px 7px;border-radius:8px;background:rgba(4,18,29,.55);border:1px solid #1f4d64;color:#c6e4ee}
+.ptcard .go{margin-top:10px;width:100%;padding:10px;border-radius:11px;font-weight:700;font-size:12.5px;
+  background:linear-gradient(180deg,#1fa294,#12766e);border:1px solid #3ac7b7;color:#04241f;text-align:center}
+.ptcard .go.lock{background:#0d2b36;border-color:#1a4050;color:#8fb9c6}
+.ptcard .go:active{transform:scale(.99)}
+
+/* ---------- 미션 ---------- */
+.mcard{padding:10px 11px;border-radius:14px;margin-bottom:7px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#0b2534,#081d29)}
+.mcard.done{border-color:#2b7c86;background:linear-gradient(180deg,#10414f,#0a2b3c)}
+.mcard .mh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mcard .mh b{font-family:'Jua',sans-serif;font-size:13.5px;font-weight:400;color:#dceff7}
+.mcard .mh em{font-style:normal;font-size:9.5px;font-family:'JetBrains Mono',monospace;color:var(--gold);white-space:nowrap}
+.mcard .mb{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#9fc7d4;margin-top:3px}
+.mcard .mb span{font-family:'JetBrains Mono',monospace;color:#cfeaf2}
+.mcard .bar{height:5px;border-radius:3px;background:#0c2a3a;border:1px solid #17455b;overflow:hidden;margin:6px 0 0}
+.mcard .bar i{display:block;height:100%;background:linear-gradient(90deg,#7a5cff,#2fd3c0);transition:width .4s}
+.mcard .claim{margin-top:7px;width:100%;padding:8px;border-radius:10px;font-weight:700;font-size:11.5px;
+  background:linear-gradient(180deg,#ffd980,#f0a93c);border:1px solid #ffe6b0;color:#241503}
+.mcard .claim:active{transform:scale(.99)}
+
+/* ---------- 상점 ---------- */
+.filters{display:flex;gap:5px;padding:2px 0 9px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.filters::-webkit-scrollbar{display:none}
+.fchip{flex:0 0 auto;padding:7px 11px;border-radius:10px;font-size:11px;font-weight:700;
+  background:#0a2233;border:1px solid var(--line2);color:#8fb2c2;white-space:nowrap}
+.fchip.on{background:linear-gradient(180deg,#2a2209,#191406);border-color:#6b5320;color:var(--gold)}
+.gcard{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;margin-bottom:8px;
+  border:1px solid var(--line);background:linear-gradient(180deg,#0b2534,#081d29)}
+.gicon{flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+  background:#0d3142;border:1px solid #1c4c62}
+.gmid{flex:1;min-width:0}
+.gmid .t{font-family:'Jua',sans-serif;font-size:14px;display:flex;gap:6px;align-items:baseline}
+.gmid .t em{font-style:normal;font-size:10px;color:var(--teal);font-family:'JetBrains Mono',monospace}
+.gmid .d{font-size:10.5px;color:var(--muted);margin-top:2px}
+.pips{display:flex;gap:2px;margin-top:5px}
+.pips i{width:9px;height:4px;border-radius:2px;background:#123646}
+.pips i.on{background:linear-gradient(90deg,#1f9a8c,var(--teal))}
+.upbtn{flex:0 0 auto;min-width:76px;padding:8px 9px;border-radius:11px;text-align:center;
+  background:linear-gradient(180deg,#1a4d46,#0f3a36);border:1px solid #2a7c72;color:#c8f6ee;font-weight:700;font-size:11px}
+.upbtn .num{display:block;font-size:11px;color:#ffe4a8;margin-top:1px}
+.upbtn.max{background:#0d2b36;border-color:#1a4050;color:#5d7c8c}
+.upbtn.no{background:#1a2330;border-color:#2a3c4a;color:#59707e}
+.upbtn.on{background:linear-gradient(180deg,#2a2209,#191406);border-color:#6b5320;color:var(--gold)}
+.upbtn:active{transform:scale(.98)}
+.gcard.rig{border-color:#24576c}
+.gcard.rig.eq{background:linear-gradient(180deg,#10414f,#0a2b3c);border-color:#2b7c86}
+
+/* ---------- 내정보 ---------- */
+.mycard{padding:13px;border-radius:16px;background:linear-gradient(155deg,#11485a,#0a2b3c 72%);border:1px solid #2b7c86;margin-bottom:9px}
+.mycard .r1{display:flex;align-items:center;gap:9px}
+.mycard .ava{flex:0 0 42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;
+  background:#0b2b3a;border:1px solid #2b7c86}
+.mycard .who{flex:1;min-width:0}
+.mycard .who b{display:block;font-family:'Jua',sans-serif;font-size:15px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mycard .who span{font-size:10px;color:#9fc7d4}
+.mycard .rk{flex:0 0 auto;font-family:'Jua',sans-serif;font-size:12px;color:#04121d;background:linear-gradient(180deg,#ffd980,#f0a93c);padding:2px 9px;border-radius:9px;white-space:nowrap}
+.mycard .stats{display:flex;gap:12px;margin-top:10px}
+.mycard .stats div{min-width:0;flex:1}
+.mycard .stats em{display:block;font-style:normal;font-size:9px;color:#8fb9c6;margin-bottom:2px}
+.mycard .stats b{font-family:'JetBrains Mono',monospace;font-size:14px;color:#eafdff}
+.mycard .stats b small{font-size:9.5px;color:#9fc7d4;margin-left:1px}
+.nickrow{display:flex;gap:6px;margin-top:9px}
+.nickrow input{flex:1;min-width:0;padding:8px 10px;border-radius:9px;background:rgba(4,18,29,.6);
+  border:1px solid #24576c;color:#eafdff;font-size:12px}
+.nickrow input::placeholder{color:#5d7c8c}
+.nickrow button{flex:0 0 auto;padding:8px 12px;border-radius:9px;font-size:11.5px;font-weight:700;
+  background:linear-gradient(180deg,#1fa294,#12766e);border:1px solid #3ac7b7;color:#04241f}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.slot{padding:8px 7px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,#0b2534,#081d29);min-width:0}
+.slot .si{font-size:15px;line-height:1}
+.slot .sn{font-size:9.5px;color:#7fa0b1;margin-top:3px}
+.slot .sv{font-size:11.5px;font-weight:700;color:#dceff7;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .sv em{font-style:normal;font-size:9.5px;color:var(--teal);font-family:'JetBrains Mono',monospace}
+.rrow{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;margin-bottom:6px;
+  border:1px solid var(--line);background:linear-gradient(180deg,#0b2534,#091e2b)}
+.rrow.me{border-color:#2b7c86;background:linear-gradient(180deg,#10414f,#0a2b3c)}
+.rrow .no{flex:0 0 20px;font-family:'Jua',sans-serif;font-size:13px;color:#7fa0b1;text-align:center}
+.rrow.me .no{color:var(--gold)}
+.rrow .who{flex:1;min-width:0}
+.rrow .who b{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .who span{font-size:9.5px;color:var(--dim)}
+.rrow .v{flex:0 0 auto;text-align:right}
+.rrow .v b{font-family:'JetBrains Mono',monospace;font-size:13.5px;color:#d9f2f8}
+.rrow .v b small{font-size:9px;color:#8fb9c6}
+.rrow .v span{display:block;font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace}
+
+/* ---------- 수족관 ---------- */
+.subtabs{display:flex;gap:5px;margin:0 12px}
+.subtab{flex:1;padding:8px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;
+  background:#0a2233;border:1px solid var(--line2);color:#8fb2c2}
+.subtab.on{background:linear-gradient(180deg,#14495a,#0e3444);border-color:#318f90;color:#bff5ec}
+.tank{position:relative;margin:10px 12px 0;border-radius:16px;overflow:hidden;border:1px solid #24576c;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.55);height:216px;background:#07222e}
+.tank svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.aq-fish{position:absolute;width:70px;animation:aqR linear infinite;will-change:left}
+.aq-fish svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.aq-fish.rev{animation-name:aqL}
+.aq-fish.rev svg{transform:scaleX(-1)}
+.aq-fish .inner{animation:aqbob 4.2s ease-in-out infinite alternate}
+@keyframes aqR{from{left:104%}to{left:-20%}}
+@keyframes aqL{from{left:-20%}to{left:104%}}
+@keyframes aqbob{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+.aqb{position:absolute;bottom:6px;width:4px;height:4px;border-radius:50%;background:#cdf6ef;opacity:.4;
+  animation:aqrise linear infinite}
+@keyframes aqrise{from{transform:translateY(0);opacity:.45}to{transform:translateY(-190px);opacity:0}}
+.tanknote{margin:8px 12px 0;font-size:10px;color:#7fa0b1;display:flex;justify-content:space-between;gap:8px}
+.themes{display:flex;gap:5px;margin:9px 12px 0;overflow-x:auto;scrollbar-width:none}
+.themes::-webkit-scrollbar{display:none}
+.thchip{flex:0 0 auto;padding:7px 11px;border-radius:10px;font-size:10.5px;font-weight:700;
+  background:#0a2233;border:1px solid var(--line2);color:#8fb2c2;white-space:nowrap}
+.thchip.on{background:linear-gradient(180deg,#14495a,#0e3444);border-color:#318f90;color:#bff5ec}
+.dexbar{height:8px;border-radius:4px;background:#0c2a3a;border:1px solid #17455b;overflow:hidden;margin:2px 0 10px}
+.dexbar i{display:block;height:100%;background:linear-gradient(90deg,#7a5cff,#b779f0,var(--gold));transition:width .4s}
+.dexgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+@media(min-width:560px){.dexgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dcard{padding:8px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(180deg,#0b2534,#081d29);min-width:0}
+.dcard .art{display:block;width:100%;height:56px}
+.dcard.locked .art{filter:brightness(.22) saturate(.25)}
+.dcard .nm{font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:3px}
+.dcard .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard .rt{flex:0 0 auto;font-size:8px;font-weight:700;padding:1px 4px;border-radius:5px}
+.dcard .mt{font-size:9.5px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.grp{font-family:'Jua',sans-serif;font-size:12.5px;color:#9fc7d4;margin:12px 0 6px;display:flex;align-items:center;gap:6px}
+.grp i{display:block;width:5px;height:5px;border-radius:50%;background:var(--teal)}
+.grp em{font-style:normal;font-size:10px;color:var(--dim);font-family:'JetBrains Mono',monospace}
+
+/* ---------- 플로팅 채팅 ---------- */
+.fab{position:fixed;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:35;transition:opacity .18s,transform .18s;
+  display:flex;align-items:center;gap:6px;padding:9px 13px 9px 11px;border-radius:22px;
+  background:linear-gradient(180deg,#14495a,#0b2c3b);border:1px solid #2b7c86;color:#cfeaf2;
+  font-size:11px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.fab b{font-size:15px;line-height:1}
+.fab i{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:9px;background:var(--coral);
+  color:#fff;font-size:9px;font-weight:700;font-style:normal;line-height:16px;text-align:center;display:none;padding:0 3px}
+.fab i.on{display:block}
+.fab:active{transform:scale(.97)}
+.fab.hide{opacity:0;pointer-events:none;transform:translateY(8px)}
+.aqrow{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:11px;margin-bottom:5px;
+  background:linear-gradient(180deg,#0b2534,#091e2b);border:1px solid var(--line)}
+.aqrow .art{flex:0 0 40px;height:26px}
+.aqrow .mid{flex:1;min-width:0}
+.aqrow .mid b{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aqrow .mid span{font-size:9.5px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.aqrow button{flex:0 0 auto;padding:6px 9px;border-radius:8px;font-size:10px;font-weight:700;
+  color:#9fc6ff;border:1px solid #274b7a;background:#0a1c30}
+
+/* ---------- 채팅 시트 ---------- */
+.chat{position:fixed;inset:0;z-index:90;display:none;background:rgba(2,10,16,.6);backdrop-filter:blur(2px)}
+.chat.on{display:block}
+.chat-panel{position:absolute;left:0;right:0;bottom:0;max-height:82vh;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#0d2b3c,#061826);border-top:1px solid #2b7c86;
+  border-radius:18px 18px 0 0;padding:0 0 calc(6px + env(safe-area-inset-bottom));animation:up .24s ease-out}
+@media(min-width:640px){.chat-panel{max-width:560px;margin:0 auto;left:0;right:0;border-radius:18px 18px 0 0}}
+.chat-head{display:flex;align-items:center;gap:8px;padding:11px 13px 8px}
+.chat-head b{font-family:'Jua',sans-serif;font-size:15px;font-weight:400}
+.chat-head span{flex:1;font-size:10px;color:#7fa0b1}
+.chat-head button{width:28px;height:28px;border-radius:9px;background:#0a2233;border:1px solid var(--line2);color:#9fc7d4;font-size:13px}
+.otrow{display:flex;gap:6px;margin:0 13px 8px;align-items:stretch}
+.otbanner{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:11px;
+  background:linear-gradient(180deg,#ffe08a,#f5c33f);color:#2b1e02;font-size:12px;font-weight:800;text-decoration:none}
+.otbanner span{margin-left:auto;font-size:11px;font-weight:800;white-space:nowrap}
+.otbanner:active{transform:scale(.995)}
+.otcopy{flex:0 0 auto;padding:0 11px;border-radius:11px;font-size:10.5px;font-weight:800;
+  background:#1a3350;border:1px solid #3a5f86;color:#cfe2f5}
+.otcopy:active{transform:scale(.97)}
+.oturl{margin-top:10px;padding:10px 11px;border-radius:10px;background:#0a2233;border:1px solid #2b7c86;
+  color:#9dffe0;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11.5px;line-height:1.5;
+  word-break:break-all;user-select:text;-webkit-user-select:text}
+.chat-filters{display:flex;gap:5px;padding:0 13px 8px}
+.chat-filters button{padding:5px 10px;border-radius:8px;font-size:10.5px;font-weight:700;
+  background:#0a2233;border:1px solid var(--line2);color:#8fb2c2}
+.chat-filters button.on{background:#07231f;border-color:#1f5b57;color:#a9f2e6}
+.chat-body{flex:1;min-height:180px;overflow-y:auto;padding:2px 13px 6px;display:flex;flex-direction:column;gap:6px}
+.cmsg{max-width:82%;padding:7px 10px;border-radius:12px;font-size:12px;line-height:1.4;
+  background:#0f3346;border:1px solid #1f4d64;color:#dceff7;align-self:flex-start}
+.cmsg .cn{display:block;font-size:9.5px;color:#7fc9c1;margin-bottom:2px;font-weight:700}
+.cmsg .ct{font-size:8.5px;color:#5d7c8c;margin-left:5px;font-family:'JetBrains Mono',monospace}
+.cmsg.mine{align-self:flex-end;background:#123f38;border-color:#1f5b57;color:#d8fff5}
+.cmsg.mine .cn{color:#8ce9dc}
+.cmsg.sys{align-self:center;background:transparent;border:0;font-size:9.5px;color:#5d7c8c;padding:2px}
+.chat-input{display:flex;gap:6px;padding:8px 13px 4px;border-top:1px solid rgba(31,77,100,.5)}
+.chat-input input{flex:1;min-width:0;padding:10px 12px;border-radius:11px;background:#081d29;
+  border:1px solid #1f4d64;color:#eafdff;font-size:12.5px}
+.chat-input input::placeholder{color:#5d7c8c}
+.chat-input button{flex:0 0 auto;padding:0 14px;border-radius:11px;font-size:12px;font-weight:700;
+  background:linear-gradient(180deg,#1fa294,#12766e);border:1px solid #3ac7b7;color:#04241f}
+
+/* ---------- 하단 탭 ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(6,1fr);
+  padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:rgba(6,22,32,.97);
+  border-top:1px solid var(--line);backdrop-filter:blur(12px)}
+@media(min-width:640px){.tabbar{max-width:560px;margin:0 auto;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+.tabb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:10px;
+  color:#6f90a0;font-size:9px;white-space:nowrap;letter-spacing:-.2px;min-width:0}
+.tabb b{font-size:15px;line-height:1}
+.tabb.on{color:#bff5ec;background:rgba(47,211,192,.09)}
+
+/* ---------- 모달 / 토스트 ---------- */
+.layer{position:fixed;inset:0;z-index:95;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(2,10,16,.62);backdrop-filter:blur(2px);padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+.layer.on{display:flex}
+.modal{width:100%;max-width:430px;border-radius:18px;background:linear-gradient(180deg,#0e2c3f,#081d29);
+  border:1px solid var(--line2);padding:16px 15px 13px;box-shadow:0 -12px 40px rgba(0,0,0,.6);animation:up .22s ease-out}
+.mtitle{font-family:'Jua',sans-serif;font-size:18px;margin:0 0 6px;font-weight:400;letter-spacing:-.3px}
+.mbody{font-size:12.5px;color:#c4dbe4;line-height:1.6}
+.mbody .hl{color:var(--gold);font-weight:700}
+.mbody .tl{color:var(--teal);font-weight:700}
+.mlist{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.mlist span{font-size:10.5px;padding:3px 7px;border-radius:8px;background:#0a2233;border:1px solid var(--line);color:#bcd8e3}
+.mrow{display:flex;gap:8px;margin-top:14px}
+.mbtn{flex:1;padding:11px;border-radius:12px;font-weight:700;font-size:13px;text-align:center;border:1px solid}
+.mbtn.go{background:linear-gradient(180deg,#1fa294,#12766e);border-color:#3ac7b7;color:#04241f}
+.mbtn.no{background:#0c2a3a;border-color:#1c465a;color:#a6c4d2}
+.mbtn:active{transform:scale(.98)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:99;
+  padding:9px 14px;border-radius:12px;background:rgba(10,34,48,.97);border:1px solid var(--line2);color:#d8eef5;
+  font-size:12px;box-shadow:0 10px 26px rgba(0,0,0,.5);opacity:0;transition:.24s;pointer-events:none;
+  max-width:calc(100% - 32px);text-align:center;line-height:1.45}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 씬 애니메이션 ---------- */
+@keyframes driftA{to{transform:translateX(-60px)}}
+@keyframes driftB{to{transform:translateX(-75px)}}
+@keyframes driftC{to{transform:translateX(-90px)}}
+.wv{will-change:transform}
+.wva{animation:driftA 7.5s linear infinite}
+.wvb{animation:driftB 10.5s linear infinite}
+.wvc{animation:driftC 13s linear infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.2px)}}
+#hullG{animation:bob 4.6s ease-in-out infinite}
+@keyframes dip{0%,100%{transform:translateY(0)}42%{transform:translateY(7px)}}
+.bite #floatG{animation:dip .32s ease-in-out infinite}
+@keyframes blink{0%,90%,100%{opacity:.22}94%,97%{opacity:1}}
+.blink{animation:blink 3.8s infinite}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.8}}
+.glit ellipse{animation:twinkle 4s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.85}45%{opacity:1}70%{opacity:.7}}
+.flicker{animation:flick 2.6s ease-in-out infinite}
+@keyframes swim{from{transform:translateX(0)}to{transform:translateX(470px)}}
+.sw{animation:swim 30s linear infinite;will-change:transform}
+.sw.d1{animation-duration:38s;animation-delay:-11s}
+.sw.d2{animation-duration:23s;animation-delay:-4s}
+.sw.d3{animation-duration:44s;animation-delay:-26s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}30%{opacity:.5}100%{transform:translateY(-52px);opacity:0}}
+.bub{animation:rise 6s ease-in-out infinite}
+.bub.b1{animation-delay:-2s}.bub.b2{animation-delay:-4.2s}.bub.b3{animation-delay:-1.2s}
+@media(prefers-reduced-motion:reduce){
+  .sw,.bub,.aqb,.aq-fish,.aq-fish .inner,.wva,.wvb,.wvc,#hullG,.blink,.flicker,.glit ellipse,.hook.live,.mk-cur{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><b>헛챔질러 선상낚시</b><span>IDLE · NIGHT BOAT</span></div>
+    <div class="lvbox"><b>Lv</b><span class="num" id="lvNum">1</span><div class="lvbar"><i id="lvFill"></i></div></div>
+    <div class="goldbox">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#f6c35c"/><circle cx="8" cy="8" r="4.4" fill="none" stroke="#a97d18" stroke-width="1.1"/></svg>
+      <span class="num" id="goldNum">0</span>
+    </div>
+    <button class="chatbtn" id="chatBtn" aria-label="선상 채팅">💬<i id="chatDot">0</i></button>
+  </header>
+
+  <main>
+    <!-- ================= 낚시 ================= -->
+    <section id="tab-fish" class="tab on">
+      <div class="sea-card" id="seaCard">
+        <svg class="sea" id="seaSvg" viewBox="0 0 390 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <div class="scene-hud">
+          <div class="hud-l">
+            <div class="hud-pt" id="hudPoint">영흥도 근해 선상</div>
+            <div class="hud-meta"><i class="dot"></i><span id="hudTime">밤 21:50</span><span class="sep">·</span><span id="hudBoat">1.5톤 보트</span></div>
+          </div>
+          <div class="hud-r">
+            <div class="tidepill" id="hudTide">13물 · 강함</div>
+            <div class="bonuspill off" id="hudBonus">물때 보너스</div>
+          </div>
+        </div>
+        <div class="catchcard" id="catchCard">
+          <div class="cc-art" id="ccArt"></div>
+          <div class="cc-txt">
+            <div class="cc-name" id="ccName">우럭</div>
+            <div class="cc-sub" id="ccSub">38.0cm · 1,710G</div>
+          </div>
+          <div class="cc-tag" id="ccTag">쿨러</div>
+        </div>
+      </div>
+
+      <div class="instr">
+        <div class="icell"><em>기온</em><b><span class="num" id="iAir">3</span><small>°</small></b></div>
+        <div class="icell"><em>수온</em><b><span class="num" id="iWater">9.8</span><small>°</small></b></div>
+        <div class="icell"><em>바람</em><b><span class="num" id="iWind">4.2</span><small>m/s</small></b></div>
+        <div class="icell hi"><em>파고</em><b><span class="num" id="iWave">0.8</span><small>m</small></b></div>
+      </div>
+
+      <div class="actbar">
+        <div class="gaugewrap">
+          <div class="gauge-top"><div class="glabel" id="gLabel">채비 투척…</div><div class="gnote" id="gNote">자동 낚시 중</div></div>
+          <div class="gauge"><i id="gFill"></i></div>
+        </div>
+        <button class="hook" id="hookBtn"><b>⚡ 챔질</b><span>보너스</span></button>
+      </div>
+
+      <div class="statusbar">
+        <div class="st"><i></i><span id="stTxt">입질 기다리는 중 · <b>물때 좋아 활발</b></span></div>
+        <div class="crew">👥 <span id="stCrew">14</span>명</div>
+        <div class="cap" id="stCap">쿨러 0/8</div>
+      </div>
+
+      <div class="ptrow" id="ptRow"></div>
+
+      <div class="sec">
+        <div class="sechead"><h2>📣 대물 소식 <em>LIVE</em></h2><button class="autotg" id="feedMore">동출 14명</button></div>
+        <div id="feed"></div>
+      </div>
+    </section>
+
+    <!-- ================= 지도 ================= -->
+    <section id="tab-map" class="tab">
+      <div class="sec">
+        <div class="sechead"><h2>🗺️ 출조 지도</h2><em>마커를 눌러 출조지 선택</em></div>
+        <div class="mapwrap"><svg id="mapSvg" viewBox="0 0 240 340" aria-hidden="true"></svg></div>
+        <div class="maplegend">
+          <span><i style="background:#f6c35c"></i>출조 가능</span>
+          <span><i style="background:#5d7c8c"></i>잠김</span>
+          <span><i style="background:#2fd3c0"></i>지금 타는 배</span>
+        </div>
+      </div>
+      <div class="sec" id="ptCardWrap"></div>
+      <div class="sec">
+        <div class="sechead"><h2>🧭 선장님 출조 미션</h2><em id="missCnt"></em></div>
+        <div id="missWrap"></div>
+        <div class="tip">미션은 <b>실제로 잡은 마리 수</b>로 채워져요. 보상은 골드와 경험치.</div>
+      </div>
+    </section>
+
+    <!-- ================= 쿨러 ================= -->
+    <section id="tab-cooler" class="tab">
+      <div class="sec">
+        <div class="plate">
+          <div><em>쿨러 적재</em><b><span id="coolerCount">0</span><small id="coolerCap">/8</small></b></div>
+          <div><em>전체 가치</em><b class="gold"><span id="coolerValue">0</span><small>G</small></b></div>
+        </div>
+        <div class="freshbar"><span>신선도</span><div class="fbar"><i id="freshFill" style="width:100%"></i></div><span id="freshTxt">100%</span></div>
+        <div class="sechead">
+          <h2>🧊 쿨러 <em id="coolerLocked"></em></h2>
+          <div class="headbtns">
+            <button class="autotg" id="autoTg">자동급처</button>
+            <button class="sellall" id="sellAll">전체 판매</button>
+          </div>
+        </div>
+        <div id="coolerList"></div>
+        <div class="tip">🐠 <b>수족관</b>에 넣은 물고기는 팔지 않고 수조에서 키워요. 🔒 <b>잠금</b>은 전체 판매·급처에서 빼 줍니다.</div>
+      </div>
+    </section>
+
+    <!-- ================= 수족관 ================= -->
+    <section id="tab-aqua" class="tab">
+      <div class="subtabs">
+        <button class="subtab on" data-sub="tank">🐠 수족관</button>
+        <button class="subtab" data-sub="dex">📖 도감</button>
+      </div>
+      <div id="subTank">
+        <div class="tank" id="tank"></div>
+        <div class="tanknote"><span id="tankNote">수조가 비었어요 · 쿨러에서 🐠 로 넣을 수 있어요</span><span id="tankCap" class="num">0/12</span></div>
+        <div class="themes" id="themes"></div>
+        <div class="sec" id="aquaList"></div>
+      </div>
+      <div id="subDex" style="display:none">
+        <div class="sec">
+          <div class="sechead"><h2>📖 도감 <em id="dexRate">0 / 23</em></h2></div>
+          <div class="dexbar"><i id="dexBar"></i></div>
+          <div id="dexWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 상점 ================= -->
+    <section id="tab-shop" class="tab">
+      <div class="sec">
+        <div class="sechead"><h2>🛒 선상 상점 <em id="shopGold">0 G</em></h2></div>
+        <div class="filters" id="shopFilters">
+          <button class="fchip on" data-f="rig">채비·미끼</button>
+          <button class="fchip" data-f="tackle">장비</button>
+          <button class="fchip" data-f="boat">선박·쿨러</button>
+        </div>
+        <div id="shopList"></div>
+        <div class="tip">장비는 <b>전동릴</b>이 입질 간격, <b>PE라인</b>이 최대어, <b>집어등</b>이 자리 비운 사이 어획을 올려 줘요.</div>
+      </div>
+    </section>
+
+    <!-- ================= 내정보 ================= -->
+    <section id="tab-me" class="tab">
+      <div class="sec">
+        <div id="meCard"></div>
+        <div class="sechead" style="margin-top:11px"><h2>🎣 장착 장비</h2><em>상점에서 강화</em></div>
+        <div class="slots" id="meSlots"></div>
+      </div>
+      <div class="sec">
+        <div class="sechead"><h2>🏆 헛챔질러 대물 보드</h2></div>
+        <div id="rankWrap"></div>
+        <div class="foot">회원 기록은 게임용 가상 수치예요 · 내 기록은 이 기기에 저장됩니다</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button class="fab" id="fabChat"><b>💬</b>선상 채팅<i id="fabDot">0</i></button>
+
+<nav class="tabbar">
+  <button class="tabb on" data-tab="fish"><b>🎣</b>낚시</button>
+  <button class="tabb" data-tab="map"><b>🗺️</b>지도</button>
+  <button class="tabb" data-tab="cooler"><b>🧊</b>쿨러</button>
+  <button class="tabb" data-tab="me"><b>⚓</b>내정보</button>
+  <button class="tabb" data-tab="shop"><b>🛒</b>상점</button>
+  <button class="tabb" data-tab="aqua"><b>🐠</b>수족관</button>
+</nav>
+
+<div class="chat" id="chat">
+  <div class="chat-panel">
+    <div class="chat-head">
+      <b>💬 선상 채팅</b><span id="chatWho">동출 14명 접속 중</span>
+      <button id="chatClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="otrow">
+      <a class="otbanner" id="otBanner" href="https://open.kakao.com/o/guFS3v0i" target="_blank" rel="noopener noreferrer">💬 헛챔질러 공식 오픈톡방<span>들어가기 ›</span></a>
+      <button class="otcopy" id="otCopy" aria-label="오픈톡방 주소 복사">복사</button>
+    </div>
+    <div class="chat-filters">
+      <button class="on" data-cf="all">전체</button>
+      <button data-cf="pt">이 포인트</button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-input">
+      <input id="chatInput" placeholder="동출 회원에게 한마디…" maxlength="80" autocomplete="off">
+      <button id="chatSend">보내기</button>
+    </div>
+  </div>
+</div>
+
+<div class="layer" id="layer"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   1. 데이터
+   ===================================================================== */
+var OPENCHAT_URL='https://open.kakao.com/o/guFS3v0i';  /* 헛챔질러 공식 오픈톡방 (배너 <a href>와 같은 주소) */
+
+var RARITY={
+  common:{label:'흔함',color:'#9fb6c4',w:100,exp:12},
+  uncommon:{label:'드묾',color:'#45d3a5',w:45,exp:18},
+  rare:{label:'희귀',color:'#57a8f0',w:18,exp:30},
+  epic:{label:'대물',color:'#b779f0',w:6,exp:48},
+  legend:{label:'전설',color:'#f6c35c',w:1.5,exp:82}
+};
+
+var POINTS=[
+  {id:'yeongheung',name:'영흥도 근해 선상',short:'영흥도',req:1,cost:0,sub:'기본 해금 · 우럭·광어',boat:'헛챔질러 1호',
+   fish:['ureok','gwangyeo','noraemi','baekjogi','sungeo'],mx:48,mx2:24},
+  {id:'daeyado',name:'대야도항 아일랜드호',short:'대야도',req:2,cost:500,sub:'아일랜드호 · 쭈갑',boat:'아일랜드호',
+   fish:['jjukkumi','gabojingeo','ureok','gwangyeo','chamdom'],mx:52,mx2:26},
+  {id:'oeyeondo',name:'외연도항 열기 선상',short:'외연도',req:4,cost:2000,sub:'열기 정출',boat:'열기호',
+   fish:['yeolgi','gaeureok','bolrak','chamdom','neungseongeo','daechamdom'],mx:58,mx2:30},
+  {id:'yeosu',name:'여수·거문도 진프로',short:'여수·거문도',req:7,cost:5000,sub:'타이라바',boat:'진프로',
+   fish:['chamdom','mineo','bangeo','daesamchi','dageumbari','busiri','godeungeo'],mx:64,mx2:34},
+  {id:'gonghyeonjin',name:'고성 공현진 피싱호',short:'공현진',req:10,cost:10000,sub:'대구라바',boat:'피싱호',
+   fish:['daegu','imyeonsueo','daewangmuneo','gaebokchi'],mx:72,mx2:38}
+];
+var PMAP={}; POINTS.forEach(function(p){ PMAP[p.id]=p; });
+
+var SPECIES=[
+  /* --- 영흥도 --- */
+  {id:'ureok',name:'우럭',pt:'yeongheung',r:'common',mn:18,mx:45,ppc:72,shape:'fish',c1:'#b45346',c2:'#e8bdaa',fin:'#78322a',pat:'spots'},
+  {id:'gwangyeo',name:'광어',pt:'yeongheung',r:'rare',mn:30,mx:75,ppc:168,shape:'flat',c1:'#9c8a63',c2:'#eae0c6',fin:'#6a5c42',pat:'spots'},
+  {id:'noraemi',name:'노래미',pt:'yeongheung',r:'common',mn:16,mx:38,ppc:92,shape:'fish',c1:'#87996b',c2:'#e2e8d0',fin:'#58663f',pat:'spots'},
+  {id:'baekjogi',name:'백조기',pt:'yeongheung',r:'uncommon',mn:18,mx:42,ppc:110,shape:'fish',c1:'#e0c47c',c2:'#fdf3d4',fin:'#a98a45',pat:'goldline'},
+  {id:'sungeo',name:'숭어',pt:'yeongheung',r:'common',mn:30,mx:72,ppc:64,shape:'long',c1:'#7f95a3',c2:'#eaf2f6',fin:'#4c6270',pat:'bands'},
+  /* --- 대야도 --- */
+  {id:'jjukkumi',name:'쭈꾸미',pt:'daeyado',r:'uncommon',mn:8,mx:26,ppc:135,shape:'octo',c1:'#b1554c',c2:'#ecad9a',fin:'#7c352e',pat:'none'},
+  {id:'gabojingeo',name:'갑오징어',pt:'daeyado',r:'rare',mn:15,mx:40,ppc:185,shape:'squid',c1:'#cdbfa4',c2:'#f2ead6',fin:'#978865',pat:'none'},
+  {id:'chamdom',name:'참돔',pt:'daeyado',r:'rare',mn:28,mx:68,ppc:196,shape:'fish',c1:'#cf5257',c2:'#f9d3cd',fin:'#8b2f36',pat:'none'},
+  /* --- 외연도 --- */
+  {id:'yeolgi',name:'열기',pt:'oeyeondo',r:'rare',mn:22,mx:52,ppc:215,shape:'fish',c1:'#d95a49',c2:'#f9c8b8',fin:'#92332a',pat:'none',bigeye:true},
+  {id:'gaeureok',name:'개우럭',pt:'oeyeondo',r:'uncommon',mn:20,mx:46,ppc:115,shape:'fish',c1:'#7b5a6e',c2:'#dcc2cf',fin:'#4f3846',pat:'spots'},
+  {id:'bolrak',name:'볼락',pt:'oeyeondo',r:'common',mn:12,mx:32,ppc:88,shape:'fish',c1:'#8c4141',c2:'#dfae9a',fin:'#5a2828',pat:'spots'},
+  {id:'neungseongeo',name:'능성어',pt:'oeyeondo',r:'epic',mn:45,mx:105,ppc:385,shape:'fish',c1:'#8a5a3a',c2:'#dcb894',fin:'#573620',pat:'bands'},
+  {id:'daechamdom',name:'대참돔',pt:'oeyeondo',r:'epic',mn:55,mx:95,ppc:330,shape:'fish',c1:'#e2565f',c2:'#ffd6cf',fin:'#992d36',pat:'none'},
+  /* --- 여수·거문도 --- */
+  {id:'mineo',name:'민어',pt:'yeosu',r:'rare',mn:40,mx:100,ppc:255,shape:'fish',c1:'#c9a45c',c2:'#f9ecc6',fin:'#8a6f33',pat:'goldline'},
+  {id:'bangeo',name:'방어',pt:'yeosu',r:'epic',mn:50,mx:112,ppc:325,shape:'fish',c1:'#5d7f96',c2:'#e6f2f8',fin:'#365465',pat:'goldline'},
+  {id:'daesamchi',name:'대삼치',pt:'yeosu',r:'epic',mn:70,mx:150,ppc:360,shape:'long',c1:'#5f93a8',c2:'#e0f0f6',fin:'#345b69',pat:'stripes'},
+  {id:'dageumbari',name:'다금바리',pt:'yeosu',r:'legend',mn:40,mx:95,ppc:480,shape:'fish',c1:'#c85a4a',c2:'#f7c9b8',fin:'#8a3327',pat:'spots'},
+  {id:'busiri',name:'부시리',pt:'yeosu',r:'epic',mn:60,mx:130,ppc:345,shape:'long',c1:'#5a7f9a',c2:'#e3eef5',fin:'#314c5c',pat:'goldline'},
+  {id:'godeungeo',name:'고등어',pt:'yeosu',r:'common',mn:22,mx:46,ppc:58,shape:'fish',c1:'#3c7d90',c2:'#d3eaf1',fin:'#244c59',pat:'stripes'},
+  /* --- 공현진 --- */
+  {id:'daegu',name:'대구',pt:'gonghyeonjin',r:'rare',mn:35,mx:92,ppc:225,shape:'cod',c1:'#a89670',c2:'#ece3ca',fin:'#716346',pat:'spots'},
+  {id:'imyeonsueo',name:'임연수어',pt:'gonghyeonjin',r:'uncommon',mn:28,mx:55,ppc:125,shape:'fish',c1:'#7f95a5',c2:'#e8f0f5',fin:'#4f616c',pat:'stripes'},
+  {id:'daewangmuneo',name:'대왕문어',pt:'gonghyeonjin',r:'legend',mn:60,mx:170,ppc:265,shape:'octo',c1:'#b06a55',c2:'#efbda9',fin:'#7a4131',pat:'none'},
+  {id:'gaebokchi',name:'개복치',pt:'gonghyeonjin',r:'legend',mn:100,mx:220,ppc:305,shape:'round',c1:'#8fa3ad',c2:'#eaf1f4',fin:'#5a6d77',pat:'speckle'},
+  /* --- 지난 방파제 시절 (기존 저장 호환용) --- */
+  {id:'mangdungeo',name:'망둥어',pt:'legacy',r:'common',mn:10,mx:26,ppc:40,shape:'fish',c1:'#9c8a63',c2:'#e0d3ae',fin:'#6a5c42',pat:'spots'},
+  {id:'jeongae',name:'전갱이',pt:'legacy',r:'common',mn:18,mx:40,ppc:42,shape:'fish',c1:'#6f96b4',c2:'#e6f1f7',fin:'#3a5d78',pat:'none'},
+  {id:'gamseongdom',name:'감성돔',pt:'legacy',r:'uncommon',mn:25,mx:58,ppc:95,shape:'fish',c1:'#9fb0ba',c2:'#f1f7f9',fin:'#5a6f7d',pat:'bands'}
+];
+var SPMAP={}; SPECIES.forEach(function(s){ SPMAP[s.id]=s; });
+var DEX_TOTAL=SPECIES.filter(function(s){ return s.pt!=='legacy'; }).length;
+
+var GEAR=[
+  {id:'rod',g:'tackle',name:'낚싯대',icon:'🎣',desc:'희귀·대물 확률',max:10,cost:1400},
+  {id:'reel',g:'tackle',name:'전동릴',icon:'🌀',desc:'입질 간격 짧아짐',max:10,cost:1500},
+  {id:'line',g:'tackle',name:'PE라인',icon:'🧵',desc:'최대어 cm · 대물',max:8,cost:2600},
+  {id:'lamp',g:'tackle',name:'집어등',icon:'💡',desc:'자리 비운 사이 어획',max:8,cost:2200},
+  {id:'net',g:'tackle',name:'뜰채',icon:'🥅',desc:'챔질 보너스 폭',max:6,cost:1800},
+  {id:'knife',g:'tackle',name:'피빼기',icon:'🔪',desc:'판매 골드 상승',max:6,cost:2000},
+  {id:'cooler',g:'boat',name:'쿨러',icon:'🧊',desc:'보관 칸수 (최대 40)',max:9,cost:1600},
+  {id:'sonar',g:'boat',name:'어군탐지기',icon:'📡',desc:'방치 효율·희귀',max:8,cost:1900},
+  {id:'auto',g:'boat',name:'자동 급처',icon:'🤖',desc:'쿨러 차면 자동 판매',max:3,cost:0},
+  {id:'vessel',g:'boat',name:'탑승 선박',icon:'⛴️',desc:'전체 어획·희귀',max:5,cost:9000}
+];
+var GMAT={}; GEAR.forEach(function(g){ GMAT[g.id]=g; });
+var VESSELS=['1.5톤 보트','3톤 어선','5톤 낚싯배','9톤 신형 낚싯배','진프로급 15톤'];
+function gearCost(id,lv){
+  if(id==='auto') return lv===0?6000:lv===1?40000:250000;
+  var g=GMAT[id]||{cost:1500};
+  return Math.round(g.cost*Math.pow(2.45,lv-1));
+}
+
+var RIGS=[
+  {id:'basic',name:'기본 채비',icon:'🪝',price:0,desc:'우럭·광어 두루 쓰는 만능 채비',rare:1,sp:{}},
+  {id:'saengmikki',name:'생미끼 세트',icon:'🦐',price:4500,desc:'희귀 전반 +8%',rare:1.08,sp:{}},
+  {id:'tairaba',name:'타이라바 세트',icon:'🦑',price:3000,desc:'부시리·방어·대삼치 대물',rare:1.10,sp:{busiri:1.7,bangeo:1.8,daesamchi:1.5}},
+  {id:'egi',name:'에기 (쭈갑)',icon:'🐙',price:2500,desc:'쭈꾸미·갑오징어 집중',rare:1,sp:{jjukkumi:2.4,gabojingeo:2.2}},
+  {id:'yeolgicard',name:'열기 카드채비',icon:'🃏',price:6000,desc:'열기만 노리는 채비',rare:1,sp:{yeolgi:2.8}},
+  {id:'daeguraba',name:'대구라바',icon:'🐟',price:8000,desc:'대구·임연수어 집중',rare:1.05,sp:{daegu:2.6,imyeonsueo:1.9}}
+];
+var RMAP={}; RIGS.forEach(function(r){ RMAP[r.id]=r; });
+
+var CREW=[
+  {n:'장만근81팽성',tag:'카페 매니저'},
+  {n:'이범주86평택팽성',tag:'운영진'},
+  {n:'배승한95공도',tag:'운영진'},
+  {n:'김용섭84신동',tag:'회원'},
+  {n:'조성민90안산',tag:'회원'},
+  {n:'한지훈88시흥',tag:'회원'},
+  {n:'오세훈79평택',tag:'회원'}
+];
+
+var MISSION_POOL=[
+  {sp:'yeolgi',need:3,gold:2400,exp:80,title:'외연도 열기 정출',pt:'oeyeondo'},
+  {sp:'jjukkumi',need:5,gold:1800,exp:60,title:'대야도 쭈꾸미 5마리',pt:'daeyado'},
+  {sp:'chamdom',need:2,gold:3000,exp:110,title:'참돔 2마리',pt:'any'},
+  {sp:'daegu',need:2,gold:2600,exp:90,title:'공현진 대구 2마리',pt:'gonghyeonjin'},
+  {sp:'ureok',need:6,gold:1200,exp:50,title:'영흥도 우럭 6마리',pt:'yeongheung'},
+  {sp:'bangeo',need:1,gold:3600,exp:140,title:'방어 한 마리',pt:'yeosu'},
+  {sp:'gabojingeo',need:3,gold:2000,exp:70,title:'갑오징어 3마리',pt:'daeyado'},
+  {sp:'sungeo',need:4,gold:1500,exp:55,title:'숭어 4마리',pt:'yeongheung'},
+  {sp:'neungseongeo',need:1,gold:4200,exp:160,title:'능성어 한 마리',pt:'oeyeondo'}
+];
+
+/* =====================================================================
+   2. 저장 (기존 hcg1: 키와 호환)
+   ===================================================================== */
+var LS='hcg1:';
+var store={
+  read:function(k,d){ try{ var v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+  write:function(k,v){ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} }
+};
+var S={
+  gold: store.read('gold',0),
+  level: store.read('level',1),
+  exp: store.read('exp',0),
+  point: store.read('point','yeongheung'),
+  unlocked: store.read('unlocked',['yeongheung']),
+  gear: Object.assign({rod:1,reel:1,cooler:1,sonar:1,auto:0,line:1,lamp:1,net:1,knife:1,vessel:1}, store.read('gear',{})),
+  autoOn: store.read('autoOn',true),
+  cooler: store.read('cooler',[]),
+  seen: store.read('seen',{}),
+  dex: store.read('dex',{}),
+  stats: Object.assign({catch:0,best:0,bestSp:'',earned:0,sold:0}, store.read('stats',{})),
+  lastSeen: store.read('lastSeen',0),
+  nick: store.read('nick','이정연 82 평택'),
+  rig: store.read('rig','basic'),
+  rigs: store.read('rigs',['basic']),
+  aqua: store.read('aqua',[]),
+  aquaTheme: store.read('aquaTheme','basic'),
+  mcount: store.read('mcount',{}),
+  miss: store.read('miss',null)
+};
+
+/* --- 방어 코드: 예전 저장값을 새 구조로 옮김 --- */
+var RAW_UNL=store.read('unlocked',null), RAW_PT=store.read('point',null);
+if(!Array.isArray(S.unlocked)) S.unlocked=['yeongheung'];
+S.unlocked=S.unlocked.map(function(x){ return x==='pier'?'yeongheung':x; })
+  .filter(function(x,i,a){ return !!PMAP[x] && a.indexOf(x)===i; });
+if(S.unlocked.indexOf('yeongheung')<0) S.unlocked.unshift('yeongheung');
+if(!PMAP[S.point]) S.point='yeongheung';
+/* 옛 저장값(pier 등)을 새 출조지 id로 바꿔서 다시 저장 */
+if(RAW_PT!==S.point) store.write('point',S.point);
+if(JSON.stringify(RAW_UNL)!==JSON.stringify(S.unlocked)) store.write('unlocked',S.unlocked);
+if(!Array.isArray(S.cooler)) S.cooler=[];
+S.cooler=S.cooler.filter(function(it){ return it && SPMAP[it.s]; });
+var coolerTouched=false;
+S.cooler.forEach(function(it){
+  if(!it.i){ it.i=Date.now()+'-'+Math.floor(Math.random()*9999); coolerTouched=true; }
+  if(!it.t||typeof it.t!=='number'){ it.t=Date.now(); coolerTouched=true; }
+  if(typeof it.p!=='number'||!isFinite(it.p)){ it.p=100; coolerTouched=true; }
+  if(typeof it.c!=='number'||!isFinite(it.c)){ it.c=30; coolerTouched=true; }
+});
+if(coolerTouched) store.write('cooler',S.cooler);
+if(!S.dex||typeof S.dex!=='object') S.dex={};
+if(!S.seen||typeof S.seen!=='object') S.seen={};
+if(!S.stats||typeof S.stats!=='object') S.stats={catch:0,best:0,bestSp:'',earned:0,sold:0};
+if(!S.gear||typeof S.gear!=='object') S.gear={};
+GEAR.forEach(function(g){ if(typeof S.gear[g.id]!=='number') S.gear[g.id]= g.id==='auto'?0:1; });
+if(!RMAP[S.rig]) S.rig='basic';
+if(!Array.isArray(S.rigs)||S.rigs.indexOf('basic')<0) S.rigs=['basic'];
+S.rigs=S.rigs.filter(function(x){ return !!RMAP[x]; });
+if(S.rigs.indexOf(S.rig)<0) S.rig='basic';
+if(!Array.isArray(S.aqua)) S.aqua=[];
+S.aqua=S.aqua.filter(function(a){ return a && SPMAP[a.s]; });
+if(['basic','coral','deep'].indexOf(S.aquaTheme)<0) S.aquaTheme='basic';
+if(!S.mcount||typeof S.mcount!=='object') S.mcount={};
+if(!Array.isArray(S.miss)||S.miss.length!==3){
+  S.miss=[{k:0,base:0},{k:1,base:0},{k:2,base:0}];
+  S.miss.forEach(function(m){ m.base=S.mcount[MISSION_POOL[m.k].sp]||0; });
+  store.write('miss',S.miss);
+}
+
+function save(k){ store.write(k, S[k]); }
+
+/* =====================================================================
+   3. 유틸
+   ===================================================================== */
+var $=function(id){ return document.getElementById(id); };
+function nf(n){ return Math.round(n).toLocaleString('ko-KR'); }
+function pad2(n){ return (n<10?'0':'')+n; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function shade(hex,amt){
+  var h=String(hex).replace('#','');
+  if(h.length===3) h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  var r=parseInt(h.substr(0,2),16), g=parseInt(h.substr(2,2),16), b=parseInt(h.substr(4,2),16);
+  function f(c){ var v=amt<0? c*(1+amt) : c+(255-c)*amt; return Math.max(0,Math.min(255,Math.round(v))); }
+  return '#'+[f(r),f(g),f(b)].map(function(c){ return ('0'+c.toString(16)).slice(-2); }).join('');
+}
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+/* =====================================================================
+   4. 물때 · 시각 · 해황
+   ===================================================================== */
+var LUNAR={
+  '2025':'BCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKL',
+  '2026':'MNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVW',
+  '2027':'XYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCD',
+  '2028':'EFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcABCDEFGHIJKLMNOPQRSTUVWXYZabcdABCDEFGHIJKLMNOP'
+};
+var TIDE7=['7물','8물','9물','10물','11물','12물','13물','조금','무시','1물','2물','3물','4물','5물','6물'];
+var TIDESTR=[{pct:92,lv:5,label:'매우강함'},{pct:98,lv:5,label:'매우강함'},{pct:84,lv:4,label:'강함'},{pct:70,lv:4,label:'강함'},{pct:55,lv:3,label:'보통'},{pct:40,lv:3,label:'보통'},{pct:25,lv:2,label:'약함'},{pct:15,lv:1,label:'매우약함'},{pct:12,lv:1,label:'매우약함'},{pct:20,lv:2,label:'약함'},{pct:30,lv:2,label:'약함'},{pct:45,lv:3,label:'보통'},{pct:60,lv:3,label:'보통'},{pct:75,lv:4,label:'강함'},{pct:86,lv:4,label:'강함'}];
+function kstToday(){
+  try{
+    var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    if(/^\d{4}-\d{2}-\d{2}$/.test(p)) return p;
+    var q=p.split('-'); if(q.length===3) return q[0]+'-'+pad2(q[1])+'-'+pad2(q[2]);
+  }catch(e){}
+  var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+}
+function kstNow(){
+  try{
+    var s=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).split(':');
+    var h=parseInt(s[0],10), m=parseInt(s[1],10);
+    if(isFinite(h)&&isFinite(m)) return {h:h%24,m:m};
+  }catch(e){}
+  var d=new Date(); return {h:d.getHours(),m:d.getMinutes()};
+}
+function lunarDay(ds){
+  var p=ds.split('-').map(Number);
+  var t=LUNAR[String(p[0])];
+  if(t){
+    var idx=Math.round((Date.UTC(p[0],p[1]-1,p[2])-Date.UTC(p[0],0,1))/86400000);
+    var c=t.charCodeAt(idx);
+    if(c>=65&&c<=90) return c-64;
+    if(c>=97&&c<=100) return c-70;
+  }
+  var days=(Date.UTC(p[0],p[1]-1,p[2])-Date.UTC(2000,0,6,10,14))/86400000;
+  var n=((days%29.530588853)+29.530588853)%29.530588853;
+  return Math.floor(n)+1;
+}
+var TIDE=null;
+function refreshTide(){
+  var ds=kstToday(), ld=lunarDay(ds), i=(ld-1)%15, st=TIDESTR[i];
+  TIDE={date:ds,lunar:ld,name:TIDE7[i],pct:st.pct,lv:st.lv,label:st.label};
+  return TIDE;
+}
+function tideBonus(){
+  var lv=TIDE?TIDE.lv:3;
+  if(lv>=5) return {rare:1.40,gold:1.25};
+  if(lv===4) return {rare:1.22,gold:1.12};
+  if(lv===3) return {rare:1.08,gold:1.05};
+  if(lv===2) return {rare:1.04,gold:1.02};
+  return {rare:1,gold:1};
+}
+function daySeed(){ var ds=kstToday(),s=0; for(var i=0;i<ds.length;i++) s=(s*31+ds.charCodeAt(i))%9973; return s; }
+function rnd01(k){ var x=Math.sin(daySeed()*0.37+k*12.9898)*43758.5453; return x-Math.floor(x); }
+
+var COND=null;
+function refreshCond(){
+  var now=kstNow(), mo=parseInt(kstToday().split('-')[1],10);
+  var sea=[8.1,7.2,7.8,10.4,14.6,18.9,22.8,25.4,24.1,20.3,15.2,11.0][mo-1];
+  var airBase=[0,2,7,13,18,22,26,27,23,17,10,3][mo-1];
+  var isDay = now.h>=6 && now.h<18;
+  var diurnal = isDay? 3.2 : -1.8;
+  var air = airBase + diurnal + (rnd01(1)-0.5)*3.2;
+  var water = sea + (rnd01(2)-0.5)*1.4;
+  var wind = 2.2 + rnd01(3)*5.4 + (now.h>=10&&now.h<17?0.8:0);
+  var wave = 0.2 + wind*0.13 + (rnd01(4)-0.5)*0.2;
+  var part = now.h<5?'새벽':now.h<8?'아침':now.h<12?'오전':now.h<17?'낮':now.h<20?'저녁':'밤';
+  COND={h:now.h,m:now.m,air:Math.round(air),water:Math.round(water*10)/10,
+        wind:Math.round(wind*10)/10,wave:Math.round(clamp(wave,0.2,2.4)*10)/10,
+        isDay:isDay,part:part,
+        timeTxt:part+' '+pad2(now.h)+':'+pad2(now.m),
+        sky: (rnd01(5)>0.68?'흐림':'맑음')};
+  COND.bite= TIDE? (TIDE.lv>=4?'물때 좋아 활발':TIDE.lv===3?'무난한 입질':'조금이라 잠잠') : '무난한 입질';
+  if(COND.wind>=7) COND.bite='바람 불어 입질 띄엄띄엄';
+  return COND;
+}
+
+/* =====================================================================
+   5. 어종 그림 (인라인 SVG)
+   ===================================================================== */
+var artSeq=0;
+var BODY={
+  fish:'M12 32 C18 15 46 9 68 20 C74 24 79 29 83 32 C79 35 74 40 68 44 C46 55 18 49 12 32 Z',
+  long:'M6 32 C12 24 38 21 68 25 C74 26 80 28 84 30 L84 34 C80 36 74 38 68 39 C38 43 12 40 6 32 Z',
+  flat:'M12 34 C18 20 44 12 68 18 C82 22 90 28 92 34 C88 44 66 52 42 50 C26 48 16 42 12 34 Z',
+  cod:'M12 32 C18 15 46 9 68 20 C74 24 79 29 83 32 C79 35 74 40 68 44 C46 55 18 49 12 32 Z',
+  round:'M50 6 C70 6 88 20 88 33 C88 46 70 58 50 58 C30 58 12 46 12 33 C12 20 30 6 50 6 Z'
+};
+function patItems(sp){
+  var out='', d=shade(sp.c1,-0.5), i, x;
+  if(sp.pat==='stripes'){
+    for(i=0;i<7;i++){ x=24+i*9; out+='<path d="M'+x+' 8 q3 12 0 22 q-3 10 1 18" stroke="'+d+'" stroke-width="3.2" fill="none" opacity=".5"/>'; }
+  }else if(sp.pat==='bands'){
+    for(i=0;i<5;i++){ x=26+i*11; out+='<rect x="'+x+'" y="6" width="5.5" height="36" rx="2.4" fill="'+d+'" opacity=".38"/>'; }
+  }else if(sp.pat==='spots'){
+    [[34,22],[42,30],[50,20],[58,30],[66,24],[30,32],[46,36],[62,36]].forEach(function(p){
+      out+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.2" fill="'+d+'" opacity=".48"/>';
+    });
+  }else if(sp.pat==='speckle'){
+    [[38,24],[46,30],[54,22],[60,33],[68,27],[42,35],[50,38],[72,31]].forEach(function(p){
+      out+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.7" fill="'+d+'" opacity=".45"/>';
+    });
+  }else if(sp.pat==='goldline'){
+    out+='<path d="M16 30 q30 -6 66 -1" stroke="#ffe08a" stroke-width="2.6" fill="none" opacity=".5"/>';
+  }
+  return out;
+}
+function fishArt(sp,cls){
+  if(!sp) return '';
+  artSeq++;
+  var u='a'+artSeq;
+  var defs='<linearGradient id="'+u+'g" x1="0" y1="0" x2=".25" y2="1">'
+    +'<stop offset="0" stop-color="'+sp.c1+'"/><stop offset=".68" stop-color="'+sp.c1+'"/>'
+    +'<stop offset="1" stop-color="'+sp.c2+'"/></linearGradient>';
+  var fin=sp.fin||'#4b6070';
+  var out='';
+  if(sp.shape==='octo'){
+    out+='<g stroke="'+fin+'" stroke-width="5" stroke-linecap="round" fill="none" opacity=".95">'
+      +'<path d="M41 40 q-10 8 -16 6 q-7 -2 -3 -9"/>'
+      +'<path d="M46 42 q-6 12 -13 13 q-8 1 -8 -6"/>'
+      +'<path d="M52 43 q2 12 -2 17 q-4 5 -9 2"/>'
+      +'<path d="M58 41 q8 10 14 9 q7 -1 3 -8"/>'
+      +'<path d="M63 38 q11 6 17 2 q5 -4 0 -8"/>'
+      +'</g>'
+      +'<ellipse cx="50" cy="25" rx="19" ry="17" fill="url(#'+u+'g)"/>'
+      +'<ellipse cx="50" cy="32" rx="13" ry="8" fill="'+sp.c2+'" opacity=".22"/>'
+      +'<circle cx="43" cy="23" r="4" fill="#0b1a22"/><circle cx="57" cy="23" r="4" fill="#0b1a22"/>'
+      +'<circle cx="44" cy="22" r="1.4" fill="#eaf7ff"/><circle cx="58" cy="22" r="1.4" fill="#eaf7ff"/>';
+  }else if(sp.shape==='squid'){
+    out+='<g stroke="'+fin+'" stroke-width="3.4" stroke-linecap="round" fill="none">'
+      +'<path d="M42 44 q-6 12 -12 14"/><path d="M46 45 q-3 12 -6 16"/><path d="M50 46 q0 12 1 17"/>'
+      +'<path d="M54 45 q3 12 6 16"/><path d="M58 44 q6 12 12 14"/>'
+      +'<path d="M44 44 q-9 8 -16 8" stroke-width="2.2"/><path d="M56 44 q9 8 16 8" stroke-width="2.2"/>'
+      +'</g>'
+      +'<path d="M50 6 C62 12 69 24 69 33 L50 44 L31 33 C31 24 38 12 50 6 Z" fill="url(#'+u+'g)"/>'
+      +'<path d="M31 30 L20 26 L31 38 Z" fill="'+fin+'" opacity=".8"/><path d="M69 30 L80 26 L69 38 Z" fill="'+fin+'" opacity=".8"/>'
+      +'<circle cx="44" cy="28" r="3.6" fill="#0b1a22"/><circle cx="56" cy="28" r="3.6" fill="#0b1a22"/>'
+      +'<circle cx="45" cy="27" r="1.3" fill="#eaf7ff"/><circle cx="57" cy="27" r="1.3" fill="#eaf7ff"/>'
+      +'<circle cx="46" cy="16" r="1.6" fill="'+shade(sp.c1,-0.45)+'" opacity=".5"/>'
+      +'<circle cx="55" cy="20" r="1.3" fill="'+shade(sp.c1,-0.45)+'" opacity=".5"/>';
+  }else{
+    var bp=BODY[sp.shape]||BODY.fish;
+    if(sp.pat&&sp.pat!=='none') defs+='<clipPath id="'+u+'c"><path d="'+bp+'"/></clipPath>';
+    var tail='',fins='';
+    if(sp.shape==='long'){
+      tail='<path d="M84 32 L99 16 L93 32 L99 48 Z" fill="'+fin+'"/>';
+      fins='<path d="M44 24 C56 15 68 17 74 24 Z" fill="'+fin+'" opacity=".9"/>'
+        +'<path d="M50 40 C58 46 66 44 70 39 Z" fill="'+fin+'" opacity=".65"/>';
+    }else if(sp.shape==='flat'){
+      tail='<path d="M90 34 C94 28 98 24 100 22 C98 30 97 32 96 34 C98 38 99 42 100 48 C96 44 92 38 90 34 Z" fill="'+fin+'"/>';
+      fins='<path d="M20 30 C26 16 46 10 66 14" stroke="'+fin+'" stroke-width="3" fill="none" opacity=".5"/>'
+        +'<path d="M18 38 C26 50 46 54 64 50" stroke="'+fin+'" stroke-width="3" fill="none" opacity=".42"/>';
+    }else if(sp.shape==='round'){
+      tail='<path d="M86 28 q13 -11 12 0 q1 11 -12 6 Z" fill="'+fin+'"/>';
+      fins='<path d="M44 6 q4 -8 12 -4" stroke="'+fin+'" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>'
+        +'<path d="M34 58 q6 7 14 4" stroke="'+fin+'" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".65"/>';
+    }else{
+      tail='<path d="M83 32 C88 22 93 15 98 11 C96 22 95 27 93 32 C95 37 96 42 98 53 C93 49 88 42 83 32 Z" fill="'+fin+'"/>';
+      fins='<path d="M34 15 C42 5 58 6 66 16 Z" fill="'+fin+'" opacity=".9"/>'
+        +'<path d="M40 36 C47 45 57 45 62 39 Z" fill="'+fin+'" opacity=".7"/>';
+    }
+    out+=tail+fins+'<path d="'+bp+'" fill="url(#'+u+'g)"/>';
+    if(sp.pat&&sp.pat!=='none') out+='<g clip-path="url(#'+u+'c)">'+patItems(sp)+'</g>';
+    var ey=sp.shape==='flat'?{x:74,y:26,r:4.4}:(sp.bigeye?{x:26,y:27,r:4.6}:{x:24,y:28,r:3.6});
+    out+='<circle cx="'+ey.x+'" cy="'+ey.y+'" r="'+ey.r+'" fill="#f6fbff"/>'
+      +'<circle cx="'+(ey.x+1)+'" cy="'+ey.y+'" r="'+(ey.r*0.55)+'" fill="#08161f"/>';
+    if(sp.shape==='flat') out+='<circle cx="80" cy="33" r="3.4" fill="#f6fbff"/><circle cx="81" cy="33" r="1.9" fill="#08161f"/>';
+    if(sp.shape==='cod') out+='<path d="M13 36 q3 7 7 9" stroke="'+fin+'" stroke-width="2" fill="none" stroke-linecap="round"/>';
+    out+='<path d="M12 33 q5 2 7 1" stroke="'+shade(sp.c1,-0.55)+'" stroke-width="1.6" fill="none" opacity=".65"/>';
+  }
+  return '<svg viewBox="0 0 100 64" class="'+(cls||'art')+'" xmlns="http://www.w3.org/2000/svg">'
+    +'<defs>'+defs+'</defs>'+out+'</svg>';
+}
+
+/* =====================================================================
+   6. 선상 씬
+   ===================================================================== */
+function wavePath(y,amp,period){
+  var d='M -120 '+y;
+  for(var x=-120;x<520;x+=period){
+    d+=' q '+(period/4)+' '+(-amp*2)+' '+(period/2)+' 0 q '+(period/4)+' '+amp*2+' '+(period/2)+' 0';
+  }
+  return d+' L 520 380 L -120 380 Z';
+}
+function buildScene(){
+  var svg=$('seaSvg'); if(!svg) return;
+  var day = !!(COND&&COND.isDay);
+  var P = day? {
+    skyT:'#1b5677', skyM:'#3d86a6', skyB:'#9dcfdb', seaT:'#17667d', seaB:'#06222e',
+    isl:'#2a5c6d', wA:'#2f9db4', wB:'#1a7188', wC:'#0d3f52', star:0, glow:.35, hullT:'#22333d'
+  } : {
+    skyT:'#031019', skyM:'#0a2b3f', skyB:'#15465e', seaT:'#124a60', seaB:'#051b27',
+    isl:'#081e2b', wA:'#17738c', wB:'#0e5169', wC:'#06202e', star:1, glow:.95, hullT:'#16232c'
+  };
+  var stars='';
+  if(P.star){
+    var seed=93771;
+    function rnd(){ seed=(seed*9301+49297)%233280; return seed/233280; }
+    for(var i=0;i<32;i++){
+      var x=(rnd()*384+3).toFixed(1), y=(rnd()*126+4).toFixed(1), r=(rnd()*1.25+.3).toFixed(1), o=(0.2+rnd()*0.62).toFixed(2);
+      stars+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#dff1ff" opacity="'+o+'"/>';
+    }
+  }
+  var lampGlow=P.glow;
+  var html=''
+  +'<defs>'
+    +'<linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.skyT+'"/><stop offset=".62" stop-color="'+P.skyM+'"/><stop offset="1" stop-color="'+P.skyB+'"/></linearGradient>'
+    +'<linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+P.seaT+'"/><stop offset="1" stop-color="'+P.seaB+'"/></linearGradient>'
+    +'<radialGradient id="sunG"><stop offset="0" stop-color="#ffeec9" stop-opacity=".9"/><stop offset="1" stop-color="#ffeec9" stop-opacity="0"/></radialGradient>'
+    +'<radialGradient id="lampG"><stop offset="0" stop-color="#9dffd6" stop-opacity=".85"/><stop offset=".45" stop-color="#4fe0b0" stop-opacity=".35"/><stop offset="1" stop-color="#4fe0b0" stop-opacity="0"/></radialGradient>'
+    +'<radialGradient id="warmG"><stop offset="0" stop-color="#ffcf72" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf72" stop-opacity="0"/></radialGradient>'
+    +'<linearGradient id="hullG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4150"/><stop offset=".35" stop-color="'+P.hullT+'"/><stop offset="1" stop-color="#08161f"/></linearGradient>'
+    +'<linearGradient id="beamG" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#8dffd2" stop-opacity=".34"/><stop offset="1" stop-color="#8dffd2" stop-opacity="0"/></linearGradient>'
+  +'</defs>'
+  /* 하늘 */
+  +'<rect width="390" height="158" fill="url(#skyG)"/>'
+  +stars
+  +'<circle cx="248" cy="134" r="46" fill="url(#sunG)" opacity=".34"/>'
+  +'<circle cx="248" cy="134" r="22" fill="url(#sunG)" opacity=".4"/>'
+  +(day
+    ? '<circle cx="248" cy="134" r="13" fill="#fff3d4"/><circle cx="248" cy="134" r="19" fill="#ffefc2" opacity=".16"/>'
+    : '<circle cx="248" cy="134" r="13.5" fill="#fdf4d9"/><circle cx="243" cy="129" r="2.8" fill="#e9dcb6" opacity=".5"/><circle cx="252" cy="139" r="2.1" fill="#e9dcb6" opacity=".4"/>')
+  /* 먼 섬 */
+  +'<path d="M0 158 L0 146 Q34 134 70 143 Q104 150 140 141 L182 158 Z" fill="'+P.isl+'" opacity=".95"/>'
+  +'<path d="M236 158 Q280 140 322 149 Q356 155 390 147 L390 158 Z" fill="'+P.isl+'" opacity=".95"/>'
+  +'<rect x="150" y="150" width="9" height="8" fill="'+P.isl+'" opacity=".8"/>'
+  /* 바다 */
+  +'<rect y="158" width="390" height="122" fill="url(#seaG)"/>'
+  +'<g class="wv wvb"><path d="'+wavePath(168,3.2,75)+'" fill="'+P.wA+'" opacity=".3"/></g>'
+  +'<g class="wv wva"><path d="'+wavePath(181,4,60)+'" fill="'+P.wB+'" opacity=".45"/></g>'
+  +'<g class="glit" fill="#ffeec9">'
+    +'<ellipse cx="248" cy="166" rx="14" ry="1.7" opacity=".5"/>'
+    +'<ellipse cx="258" cy="174" rx="9" ry="1.3" opacity=".35"/>'
+  +'</g>'
+  /* 멀리 다른 출조선 */
+  +'<g opacity=".75">'
+    +'<path d="M336 166 q12 5 26 0 l-3 5 h-20 z" fill="#061520"/>'
+    +'<rect x="348" y="154" width="1.6" height="11" fill="#061520"/>'
+    +'<circle cx="348.8" cy="153" r="8" fill="url(#lampG)" opacity=".55"/>'
+    +'<circle cx="348.8" cy="153" r="1.6" fill="#9dffd6" class="blink"/>'
+    +'<ellipse cx="349" cy="172" rx="12" ry="2" fill="#9dffd6" opacity=".16"/>'
+  +'</g>'
+  /* 수면 아래 어군 띠 */
+  +'<g fill="none" stroke="#8ce9dc" stroke-width=".8" opacity=".3">'
+    +'<path d="M246 196 q9 -5 18 0"/><path d="M268 202 q7 -4 14 0"/><path d="M232 208 q6 -3 12 0"/>'
+  +'</g>'
+  /* 집어등 불빛이 물에 번지는 자리 */
+  +'<ellipse cx="214" cy="196" rx="70" ry="16" fill="url(#lampG)" opacity="'+(lampGlow*0.55).toFixed(2)+'"/>'
+  /* 물고기 그림자 */
+  +'<g class="sw" fill="#c9f4ea" opacity=".26">'
+    +'<g transform="translate(-30,214)"><path d="M0 0 q7 -5 14 0 q-7 5 -14 0 Z"/><path d="M14 0 l6 -4 l-1 4 l1 4 z"/></g>'
+    +'<g transform="translate(-52,226)"><path d="M0 0 q6 -4 12 0 q-6 4 -12 0 Z"/><path d="M12 0 l5 -3 l-1 3 l1 3 z"/></g>'
+  +'</g>'
+  +'<g class="sw d2" fill="#d6f8f1" opacity=".22">'
+    +'<g transform="translate(-20,206)"><path d="M0 0 q9 -6 18 0 q-9 6 -18 0 Z"/><path d="M18 0 l7 -5 l-1 5 l1 5 z"/></g>'
+  +'</g>'
+  +'<g class="sw d1" fill="#bfeee4" opacity=".24">'
+    +'<g transform="translate(-70,238)"><path d="M0 0 q6 -4 13 0 q-6 4 -13 0 Z"/><path d="M13 0 l6 -4 l-1 4 l1 4 z"/></g>'
+  +'</g>'
+  +'<g fill="#cdf6ef" opacity=".3">'
+    +'<circle class="bub" cx="252" cy="252" r="1.6"/><circle class="bub b1" cx="266" cy="258" r="1.2"/>'
+    +'<circle class="bub b2" cx="240" cy="248" r="1.4"/><circle class="bub b3" cx="288" cy="256" r="1"/>'
+  +'</g>'
+  /* 수심 표시 */
+  +'<g opacity=".5">'
+    +'<path d="M196 206 L390 206" stroke="#8ce9dc" stroke-width=".7" stroke-dasharray="3 5" opacity=".35"/>'
+    +'<text x="330" y="220" fill="#9fe8dc" font-size="7" font-family="JetBrains Mono,monospace" opacity=".75">38m</text>'
+    +'<path d="M196 246 L390 246" stroke="#8ce9dc" stroke-width=".7" stroke-dasharray="3 5" opacity=".22"/>'
+    +'<text x="330" y="259" fill="#9fe8dc" font-size="7" font-family="JetBrains Mono,monospace" opacity=".55">72m</text>'
+  +'</g>'
+  /* 물결 앞 */
+  +'<g class="wv wvc"><path d="'+wavePath(232,4.6,90)+'" fill="'+P.wC+'" opacity=".55"/></g>'
+  /* ===== 배 ===== */
+  +'<g id="hullG">'
+    /* 뱃전 실루엣 */
+    +'<path d="M-20 192 Q58 185 148 188 L186 165 L197 201 Q150 214 58 217 L-20 216 Z" fill="url(#hullG2)"/>'
+    +'<path d="M-20 192 Q58 185 148 188 L186 165" fill="none" stroke="#4d7f95" stroke-width="2.2" stroke-linecap="round"/>'
+    /* 난간 */
+    +'<path d="M-10 174 Q60 167 146 170 L180 152" fill="none" stroke="#31576b" stroke-width="1.8" opacity=".95"/>'
+    +'<g stroke="#2a4b5c" stroke-width="1.6">'
+      +'<path d="M14 189 L14 173"/><path d="M58 188 L58 171"/><path d="M102 188 L102 170"/><path d="M146 188 L146 170"/>'
+    +'</g>'
+    /* 선미 집어등 기둥 */
+    +'<rect x="6" y="140" width="3" height="52" fill="#0a1c27"/>'
+    +'<path d="M2 141 h11 l-2 -5 h-7 z" fill="#0f2b39"/>'
+    +'<circle cx="7.5" cy="136" r="13" fill="url(#lampG)" opacity="'+(lampGlow).toFixed(2)+'"/>'
+    +'<circle cx="7.5" cy="137" r="2.8" fill="#9dffd6" class="blink"/>'
+  /* 집어등 빔 */
+    +'<path d="M4 140 L96 280 L-40 280 Z" fill="url(#beamG)" opacity="'+(lampGlow*0.9).toFixed(2)+'"/>'
+    /* 낚시꾼 1 (나) */
+    +'<g fill="#05141c">'
+      +'<circle cx="70" cy="158" r="8"/>'
+      +'<path d="M61 166 q-5 11 -2 24 h22 q3 -13 -2 -24 z"/>'
+      +'<path d="M64 190 l-2 12 h5 l2 -12 z"/><path d="M76 190 l2 12 h-5 l-2 -12 z"/>'
+    +'</g>'
+    +'<g fill="#1b3947"><circle cx="70" cy="158" r="8" opacity=".55"/></g>'
+    +'<path d="M78 166 L150 130" stroke="#12303f" stroke-width="3.2" stroke-linecap="round"/>'
+    +'<path d="M80 164 L150 130" stroke="#3f7a92" stroke-width="1" stroke-linecap="round" opacity=".85"/>'
+    +'<path d="M150 130 Q196 190 244 244" fill="none" stroke="#dff1ff" stroke-opacity=".45" stroke-width=".9"/>'
+    /* 낚시꾼 2 (동출 회원) */
+    +'<g fill="#061620">'
+      +'<circle cx="118" cy="160" r="7.4"/>'
+      +'<path d="M110 167 q-4 10 -2 22 h20 q2 -12 -2 -22 z"/>'
+      +'<path d="M113 189 l-2 11 h4.4 l2 -11 z"/><path d="M124 189 l2 11 h-4.4 l-2 -11 z"/>'
+    +'</g>'
+    +'<path d="M126 168 L186 137" stroke="#12303f" stroke-width="3" stroke-linecap="round"/>'
+    +'<path d="M186 137 Q262 196 306 252" fill="none" stroke="#dff1ff" stroke-opacity=".4" stroke-width=".9"/>'
+    /* 갑판 하이라이트 */
+    +'<path d="M-16 196 Q60 190 148 193 L182 170" fill="none" stroke="#3f6c80" stroke-width="1" opacity=".45"/>'
+    /* 구명환 */
+    +'<g transform="translate(40,183)">'
+      +'<circle r="5.4" fill="none" stroke="#ff8a5c" stroke-width="2.4"/>'
+      +'<circle r="5.4" fill="none" stroke="#ffd0b8" stroke-width=".8" stroke-dasharray="3 3"/>'
+    +'</g>'
+    /* 양동이 */
+    +'<path d="M58 182 l2 10 h9 l2 -10 z" fill="#173747" stroke="#2a5c70" stroke-width=".8"/>'
+    /* 여분 낚싯대 (로드홀더) */
+    +'<g stroke="#173747" stroke-width="1.6" stroke-linecap="round" opacity=".9">'
+      +'<path d="M164 192 L173 164"/><path d="M171 192 L181 168"/>'
+    +'</g>'
+    /* 탑승 선박 이름 */
+    +'<text x="24" y="212" fill="#7fb0c4" font-size="7.2" font-family="Jua,Pretendard,sans-serif" opacity=".8">헛챔질러 1호</text>'
+    /* 쿨러 박스 */
+    +'<rect x="146" y="176" width="30" height="14" rx="3" fill="#0d3142" stroke="#2a5c70" stroke-width="1"/>'
+    +'<rect x="148" y="174" width="26" height="4" rx="2" fill="#28546a"/>'
+  +'</g>'
+  /* 찌 */
+  +'<g id="floatG">'
+    +'<circle cx="244" cy="246" r="8" fill="none" stroke="#8ce9dc" stroke-width="1.2" opacity=".4"/>'
+    +'<rect x="243.2" y="230" width="1.7" height="13" fill="#ff9b74"/>'
+    +'<ellipse cx="244" cy="244" rx="4.3" ry="5.2" fill="#ff6b57"/>'
+    +'<ellipse cx="244" cy="242" rx="2" ry="2" fill="#ffe1a8"/>'
+  +'</g>'
+  +'<g>'
+    +'<circle cx="306" cy="254" r="6" fill="none" stroke="#8ce9dc" stroke-width="1" opacity=".28"/>'
+    +'<rect x="305.3" y="240" width="1.5" height="11" fill="#ffb08a"/>'
+    +'<ellipse cx="306" cy="252" rx="3.4" ry="4.2" fill="#ff8e72"/>'
+  +'</g>';
+  svg.innerHTML=html;
+}
+
+/* =====================================================================
+   7. 게임 규칙
+   ===================================================================== */
+var CAST_MS=480, BITE_MS=1100, REEL_MS=620;
+function gv(id){ var v=S.gear[id]; return typeof v==='number'?v:(id==='auto'?0:1); }
+function cycleMs(){ return Math.round(4600*(1-0.055*(gv('reel')-1))); }
+function capacity(){ return Math.min(40, 8+4*(Math.min(9,gv('cooler'))-1)); }
+function sonarEff(){ return Math.min(0.9, 0.20+0.055*(gv('sonar')-1)+0.03*(gv('lamp')-1)); }
+function expNeed(lv){ return Math.round(40*Math.pow(lv,1.3)); }
+function curPoint(){ return PMAP[S.point]||POINTS[0]; }
+function pointById(id){ return PMAP[id]; }
+function rigOf(id){ return RMAP[id]||RMAP.basic; }
+function vesselName(){ return VESSELS[clamp(gv('vessel')-1,0,4)]; }
+function titleOf(lv){
+  if(lv>=14) return '헛챔질러 전설';
+  if(lv>=10) return '대물 헌터';
+  if(lv>=7) return '선상 에이스';
+  if(lv>=4) return '선상 조사';
+  return '초보 조사';
+}
+
+function pickFish(pt,mode){
+  var rod=1+0.085*(gv('rod')-1);
+  var lineB=1+0.07*(gv('line')-1);
+  var ves=1+0.07*(gv('vessel')-1);
+  var net=1+0.03*(gv('net')-1);
+  var tb=tideBonus();
+  var rig=rigOf(S.rig);
+  var off = mode==='offline' ? (1+0.12*(gv('sonar')-1)+0.1*(gv('lamp')-1)) : 1;
+  var mult = mode==='perfect'?4.4 : mode==='man'?2.4 : 1;
+  var multL = mode==='perfect'?5.2 : mode==='man'?2.6 : 1;
+  var boost={
+    common: mode==='perfect'?0.30:(mode==='offline'?Math.max(0.40,1-0.05*(gv('sonar')-1)):1),
+    uncommon: mode==='perfect'?0.55:1,
+    rare: mult*rod*tb.rare*off*ves*net*(rig.rare||1),
+    epic: mult*rod*tb.rare*off*ves*net*(rig.rare||1),
+    legend: multL*rod*lineB*tb.rare*off*ves*net*(rig.rare||1)
+  };
+  var list=[], total=0;
+  pt.fish.forEach(function(id){
+    var s=SPMAP[id]; if(!s) return;
+    var w=RARITY[s.r].w*(boost[s.r]||1)*((rig.sp&&rig.sp[id])||1);
+    list.push({sp:s,w:w}); total+=w;
+  });
+  if(!list.length) return null;
+  var x=Math.random()*total, picked=list[list.length-1];
+  for(var i=0;i<list.length;i++){ if(x<list[i].w){ picked=list[i]; break; } x-=list[i].w; }
+  var sp=picked.sp;
+  var u=Math.random(), ratio;
+  if(mode==='perfect') ratio=0.62+0.38*Math.pow(u,0.7);
+  else if(mode==='man') ratio=Math.pow(u,0.85);
+  else if(mode==='offline') ratio=Math.pow(u,Math.max(0.8,1.3-0.05*(gv('sonar')-1)));
+  else ratio=Math.pow(u,1.3);
+  ratio=Math.max(0,Math.min(1, ratio+0.028*(gv('line')-1)+0.02*(gv('rod')-1)));
+  var cm=Math.round((sp.mn+(sp.mx-sp.mn)*ratio)*10)/10;
+  var knife=1+0.05*(gv('knife')-1);
+  var price=sp.ppc*cm*0.45*(0.94+0.12*Math.random())*tb.gold*knife*(mode==='perfect'?1.6:mode==='man'?1.22:1);
+  return {sp:sp,cm:cm,price:Math.max(10,Math.round(price/10)*10)};
+}
+
+/* =====================================================================
+   8. 상태 저장 헬퍼
+   ===================================================================== */
+function freshMult(it){
+  var t=(it&&it.t)||Date.now();
+  var hrs=Math.max(0,(Date.now()-t)/3600000);
+  return Math.max(0.55, 1-hrs*0.045);
+}
+function sellPrice(it){ return Math.max(10, Math.round(it.p*freshMult(it)/10)*10); }
+function coolerAdd(rec){
+  var it={i:Date.now()+'-'+Math.floor(Math.random()*9999),s:rec.sp.id,c:rec.cm,p:rec.price,t:Date.now()};
+  S.cooler.push(it); save('cooler');
+  return it;
+}
+var BATCH=false;
+function tryAdd(rec){
+  if(S.cooler.length>=capacity()) autoSell(BATCH);
+  if(S.cooler.length>=capacity()) return false;
+  coolerAdd(rec);
+  return true;
+}
+function gainExp(n){
+  S.exp+=n;
+  var up=0;
+  while(S.exp>=expNeed(S.level)){ S.exp-=expNeed(S.level); S.level++; up++; }
+  save('exp'); save('level');
+  if(up){
+    toast('🎉 Lv '+S.level+' 달성! '+titleOf(S.level));
+    renderHeader(); renderPoints(); renderShop(); renderMe();
+  }
+}
+function gainGold(n){ S.gold+=n; S.stats.earned+=n; save('gold'); save('stats'); }
+function sellItem(it,silent){
+  var idx=S.cooler.indexOf(it); if(idx<0) return 0;
+  var got=sellPrice(it);
+  S.cooler.splice(idx,1);
+  gainGold(got);
+  S.stats.sold++;
+  save('cooler'); save('stats');
+  if(!silent) toast('💰 '+SPMAP[it.s].name+' '+nf(got)+'G 판매');
+  return got;
+}
+function autoSell(quiet){
+  var lv=gv('auto');
+  if(!lv||!S.autoOn) return 0;
+  var cap=capacity();
+  var trig=lv===1?0.8:lv===2?0.65:0.55;
+  if(S.cooler.length<Math.ceil(cap*trig)) return 0;
+  var floorN=Math.floor(cap*0.35);
+  var arr=S.cooler.filter(function(a){ return !a.lk; }).slice().sort(function(a,b){ return a.p-b.p; });
+  var total=0, cnt=0;
+  for(var i=0;i<arr.length;i++){
+    if(S.cooler.filter(function(a){ return !a.lk; }).length<=floorN) break;
+    var it=arr[i];
+    var sp=SPMAP[it.s]; if(!sp) continue;
+    var w=RARITY[sp.r].w;
+    var known=(S.seen[it.s]||0)>1;
+    if(!known&&lv<3) continue;
+    if(lv===1&&w<45) continue;
+    if(lv===2&&w<18) continue;
+    var val=Math.round(sellPrice(it)*0.65/10)*10;
+    total+=val; cnt++;
+    var k=S.cooler.indexOf(it);
+    if(k>=0) S.cooler.splice(k,1);
+    S.gold+=val; S.stats.earned+=val; S.stats.sold++;
+  }
+  if(cnt){ save('cooler'); save('gold'); save('stats'); if(!quiet){ renderHeader(); renderCooler(); toast('🤖 급처 '+cnt+'마리 +'+nf(total)+'G'); } }
+  return total;
+}
+
+/* =====================================================================
+   9. 화면 그리기
+   ===================================================================== */
+function renderHeader(){
+  $('lvNum').textContent=S.level;
+  $('goldNum').textContent=nf(S.gold);
+  var need=expNeed(S.level);
+  $('lvFill').style.width=Math.max(4,Math.min(100,(S.exp/need)*100))+'%';
+  if($('shopGold')) $('shopGold').textContent=nf(S.gold)+' G';
+}
+function renderHud(){
+  var pt=curPoint();
+  if(!COND) refreshCond();
+  $('hudPoint').textContent=pt.name;
+  $('hudTime').textContent=COND.timeTxt;
+  $('hudBoat').textContent=vesselName();
+  if(TIDE){
+    $('hudTide').textContent=TIDE.name+' · '+TIDE.label;
+  }
+  var tb=tideBonus(), b=$('hudBonus');
+  if(tb.rare>1){
+    b.className='bonuspill';
+    b.textContent='물때 +'+Math.round((tb.rare-1)*100)+'%';
+  }else{
+    b.className='bonuspill off';
+    b.textContent='물때 보너스 없음';
+  }
+  $('iAir').textContent=COND.air;
+  $('iWater').textContent=COND.water.toFixed(1);
+  $('iWind').textContent=COND.wind.toFixed(1);
+  $('iWave').textContent=COND.wave.toFixed(1);
+  $('stCrew').textContent=CREW.length*2;
+  $('stCap').textContent='쿨러 '+S.cooler.length+'/'+capacity();
+  $('feedMore').textContent='동출 '+(CREW.length*2)+'명';
+}
+function renderPoints(){
+  var row=$('ptRow'), html='';
+  POINTS.forEach(function(p){
+    var un=S.unlocked.indexOf(p.id)>=0;
+    var on=p.id===S.point;
+    var sub = on? '낚시 중' : un? p.sub : 'Lv '+p.req+' · '+nf(p.cost)+'G';
+    html+='<button class="ptchip'+(on?' on':'')+(un?'':' locked')+'" data-pt="'+p.id+'">'
+      +'<b>'+(un?'':'🔒 ')+p.short+'</b><span>'+sub+'</span></button>';
+  });
+  row.innerHTML=html;
+  Array.prototype.forEach.call(row.querySelectorAll('[data-pt]'),function(btn){
+    btn.addEventListener('click',function(){ onPointTap(btn.getAttribute('data-pt'),true); });
+  });
+}
+function renderCooler(){
+  var cap=capacity();
+  var total=0, lockedN=0;
+  S.cooler.forEach(function(it){ if(it.lk) lockedN++; else total+=sellPrice(it); });
+  if($('coolerCount')) $('coolerCount').textContent=S.cooler.length;
+  if($('coolerCap')) $('coolerCap').textContent='/'+cap;
+  if($('coolerValue')) $('coolerValue').textContent=nf(total);
+  if($('coolerLocked')) $('coolerLocked').textContent=lockedN?('🔒 '+lockedN):'';
+  var avg=0;
+  if(S.cooler.length){ S.cooler.forEach(function(it){ avg+=freshMult(it); }); avg=avg/S.cooler.length; }
+  if($('freshFill')){
+    $('freshFill').style.width=Math.round(avg*100)+'%';
+    $('freshTxt').textContent=Math.round(avg*100)+'%';
+  }
+  var tg=$('autoTg');
+  if(tg){
+    if(gv('auto')>0){ tg.style.opacity=''; tg.className='autotg'+(S.autoOn?' on':''); tg.textContent=S.autoOn?'자동급처 ON':'자동급처 OFF'; }
+    else { tg.style.opacity='.45'; tg.className='autotg'; tg.textContent='자동급처 없음'; }
+  }
+  if($('stCap')) $('stCap').textContent='쿨러 '+S.cooler.length+'/'+cap;
+  var list=$('coolerList'); if(!list) return;
+  if(!S.cooler.length){
+    list.innerHTML='<div class="empty">쿨러가 비어 있어요<br>자동 낚시가 계속 돌아가고 있어요 🎣</div>';
+    return;
+  }
+  var sorted=S.cooler.slice().sort(function(a,b){ return (b.p-a.p); });
+  var html='';
+  sorted.forEach(function(it){
+    var sp=SPMAP[it.s]; if(!sp) return;
+    var rc=RARITY[sp.r];
+    var fresh=Math.round(freshMult(it)*100);
+    html+='<div class="crow'+(it.lk?' locked':'')+'">'
+      +'<div class="top"><div class="art">'+fishArt(sp)+'</div>'
+        +'<div class="mid"><div class="nm">'+sp.name
+          +' <i style="color:'+rc.color+';background:'+shade(rc.color,-0.75)+'">'+rc.label+'</i>'
+          +(it.lk?' <span class="lk">🔒</span>':'')+'</div>'
+          +'<div class="sb">'+it.c.toFixed(1)+'cm · '+nf(sellPrice(it))+'G · 신선 '+fresh+'%</div>'
+        +'</div></div>'
+      +'<div class="cbtns">'
+        +'<button class="sell" data-sell="'+it.i+'">판매</button>'
+        +'<button class="dex" data-dex="'+it.i+'">도감</button>'
+        +'<button class="aq" data-aq="'+it.i+'">수족관</button>'
+        +'<button class="lk" data-lk="'+it.i+'">'+(it.lk?'잠금해제':'잠금')+'</button>'
+      +'</div></div>';
+  });
+  list.innerHTML=html;
+  Array.prototype.forEach.call(list.querySelectorAll('[data-sell]'),function(b){ b.addEventListener('click',function(){ onSell(b.getAttribute('data-sell')); }); });
+  Array.prototype.forEach.call(list.querySelectorAll('[data-dex]'),function(b){ b.addEventListener('click',function(){ onDexRegister(b.getAttribute('data-dex')); }); });
+  Array.prototype.forEach.call(list.querySelectorAll('[data-aq]'),function(b){ b.addEventListener('click',function(){ onAquaAdd(b.getAttribute('data-aq')); }); });
+  Array.prototype.forEach.call(list.querySelectorAll('[data-lk]'),function(b){ b.addEventListener('click',function(){ onLock(b.getAttribute('data-lk')); }); });
+}
+
+/* ---------- 지도 ---------- */
+function buildMap(){
+  var svg=$('mapSvg'); if(!svg) return;
+  var d='M 17.1 89.5 L 75.5 43 L 120 32.2 L 147.5 39.4 L 181.8 3.6 L 226.4 7.2 L 209.2 46.5 L 195.5 75.2 '
+       +'L 185.2 103.8 L 178.4 125.3 L 168.1 139.6 L 150.9 150.4 L 157.8 164.7 L 168.1 179 L 174.9 196.9 '
+       +'L 183.5 214.8 L 185.2 232.7 L 188.6 247 L 181.8 257.8 L 171.5 263.1 L 161.2 268.5 L 150.9 264.9 '
+       +'L 140.6 272.1 L 133.8 277.4 L 123.5 275.7 L 116.6 270.3 L 108 273.9 L 101.2 279.2 L 92.6 282.8 '
+       +'L 84 291.8 L 75.5 284.6 L 66.9 290 L 58.3 286.4 L 49.7 291.8 L 39.4 286.4 L 32.6 281 L 44.6 277.4 '
+       +'L 54.9 272.1 L 61.7 264.9 L 54.9 257.8 L 65.2 252.4 L 72 247 L 63.5 239.9 L 72 234.5 L 80.6 229.1 '
+       +'L 72 222 L 80.6 216.6 L 73.7 209.4 L 82.3 204.1 L 90.9 196.9 L 82.3 189.7 L 94.3 184.4 L 101.2 177.2 '
+       +'L 89.2 171.8 L 78.9 166.5 L 72 161.1 L 58.3 168.3 L 48 150.4 L 37.7 139.6 L 27.4 139.6 L 34.3 128.9 '
+       +'L 20.6 114.6 L 30.9 100.2 Z';
+  var html=''
+  +'<defs>'
+    +'<linearGradient id="mapSea" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#0b3a55"/><stop offset=".55" stop-color="#062435"/><stop offset="1" stop-color="#041825"/></linearGradient>'
+    +'<linearGradient id="landG" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#3a6a46"/><stop offset=".5" stop-color="#2a5333"/><stop offset="1" stop-color="#1d3d26"/></linearGradient>'
+    +'<radialGradient id="mkG"><stop offset="0" stop-color="#f6c35c" stop-opacity=".55"/><stop offset="1" stop-color="#f6c35c" stop-opacity="0"/></radialGradient>'
+  +'</defs>'
+  +'<rect width="240" height="340" fill="url(#mapSea)"/>'
+  +'<g stroke="#12405a" stroke-width=".4" opacity=".38">';
+  for(var y=20;y<340;y+=30) html+='<path d="M0 '+y+' H240"/>';
+  for(var x=20;x<240;x+=30) html+='<path d="M'+x+' 0 V340"/>';
+  html+='</g>'
+  +'<g transform="translate(14,16) scale(0.88)">'
+  +'<path d="'+d+'" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".8" stroke-opacity=".4"/>'
+  /* 지형 음영 */
+  +'<g fill="#16341f" opacity=".38">'
+    +'<ellipse cx="166" cy="196" rx="7" ry="28" transform="rotate(12 166 196)"/>'
+    +'<ellipse cx="132" cy="208" rx="5" ry="22" transform="rotate(34 132 208)"/>'
+    +'<ellipse cx="110" cy="242" rx="5" ry="15" transform="rotate(74 110 242)"/>'
+    +'<ellipse cx="108" cy="166" rx="9" ry="7"/>'
+  +'</g>'
+  /* 해안선 하이라이트 */
+  +'<path d="'+d+'" fill="none" stroke="#c9efd0" stroke-width="1.6" stroke-opacity=".18"/>'
+  /* 산줄기 · 강 */
+  +'<path d="M150.9 150.4 L168.1 179 L174.9 196.9 L183.5 214.8 L185.2 232.7" fill="none" stroke="#15301f" stroke-width="3" opacity=".45" stroke-linecap="round"/>'
+  +'<g fill="none" stroke="#5f93a8" stroke-width=".55" opacity=".4">'
+    +'<path d="M89.2 177.2 L109.8 179 L126.9 181.9 L140.6 184 L152.6 186.2"/>'
+    +'<path d="M183.5 232.7 L178.4 222 L169.8 211.2 L164.6 200.5 L168.1 191.5"/>'
+    +'<path d="M85.8 229.1 L102.9 225.5 L118.3 222"/>'
+  +'</g>'
+  /* 제주 · 울릉 · 독도 */
+  +'<ellipse cx="86" cy="322" rx="19" ry="7" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".7" stroke-opacity=".4" transform="rotate(-6 86 322)"/>'
+  +'<ellipse cx="231" cy="176" rx="4" ry="2.8" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".5" stroke-opacity=".45"/>'
+  +'<circle cx="237" cy="184" r="1.1" fill="#a6d8ab" opacity=".5"/>'
+  /* 잔섬 */
+  +'<g fill="#517f65" opacity=".65">'
+    +'<circle cx="62" cy="196" r="1.4"/><circle cx="55" cy="210" r="1.2"/><circle cx="50" cy="222" r="1.3"/>'
+    +'<circle cx="96" cy="300" r="1.5"/><circle cx="108" cy="305" r="1.1"/><circle cx="88" cy="296" r="1"/>'
+    +'<circle cx="140" cy="280" r="1.1"/><circle cx="156" cy="272" r="1"/>'
+  +'</g>'
+  /* 바다 이름 */
+  +'<g fill="#5f93a8" font-family="Jua,Pretendard,sans-serif" font-size="7" opacity=".55">'
+    +'<text x="26" y="152">서해</text><text x="205" y="120">동해</text><text x="176" y="306">남해</text>'
+  +'</g>'
+  /* 지역명 */
+  +'<g fill="#b7dfc2" font-family="Jua,Pretendard,sans-serif" font-size="6.8" opacity=".68">'
+    +'<text x="106" y="178">경기</text><text x="146" y="164">강원</text><text x="93" y="212">충남</text>'
+    +'<text x="103" y="240">전북</text><text x="152" y="220">경북</text><text x="97" y="268">전남</text>'
+    +'<text x="142" y="258">경남</text><text x="86" y="325" text-anchor="middle">제주</text>'
+  +'</g></g>';
+  POINTS.forEach(function(p){
+    var un=S.unlocked.indexOf(p.id)>=0, on=p.id===S.point;
+    var col= on? '#2fd3c0' : un? '#f6c35c' : '#667f8c';
+    var lx=p.mapx+(p.la==='end'?-9:9);
+    html+='<g class="mapmk" data-map="'+p.id+'" style="cursor:pointer">'
+      +'<circle cx="'+p.mapx+'" cy="'+p.mapy+'" r="13" fill="transparent"/>'
+      +(on?'<circle class="mk-cur" cx="'+p.mapx+'" cy="'+p.mapy+'" r="8" fill="none" stroke="#2fd3c0" stroke-width="1.3"/>':'')
+      +'<circle cx="'+p.mapx+'" cy="'+p.mapy+'" r="9" fill="url(#mkG)" opacity="'+(un?'1':'.3')+'"/>'
+      +'<circle cx="'+p.mapx+'" cy="'+p.mapy+'" r="5" fill="'+col+'" stroke="#04121d" stroke-width="1.3"/>'
+      +(un?''
+        :'<rect x="'+(p.mapx-1.5)+'" y="'+(p.mapy-0.3)+'" width="3" height="2.4" rx=".5" fill="#04121d"/>'
+         +'<path d="M'+(p.mapx-0.9)+' '+(p.mapy-0.5)+' a0.9 0.9 0 0 1 1.8 0" fill="none" stroke="#04121d" stroke-width=".55"/>')
+      +'<text x="'+lx+'" y="'+(p.mapy+2.5)+'" font-size="6.8" font-family="Jua,Pretendard,sans-serif" '
+        +'text-anchor="'+p.la+'" fill="'+(on?'#9dffe0':un?'#eaf5f9':'#8aa2ae')+'" '
+        +'stroke="#04121d" stroke-width="1.8" stroke-opacity=".85" paint-order="stroke">'+esc(p.short)+'</text>'
+      +'</g>';
+  });
+  svg.innerHTML=html;
+  Array.prototype.forEach.call(svg.querySelectorAll('[data-map]'),function(g){
+    g.addEventListener('click',function(){ selectPoint(g.getAttribute('data-map')); });
+  });
+}
+/* 지도 좌표 */
+POINTS[0].mapx=74; POINTS[0].mapy=178; POINTS[0].la='end';
+POINTS[1].mapx=68; POINTS[1].mapy=199; POINTS[1].la='end';
+POINTS[2].mapx=58; POINTS[2].mapy=221; POINTS[2].la='end';
+POINTS[3].mapx=112; POINTS[3].mapy=287; POINTS[3].la='start';
+POINTS[4].mapx=172; POINTS[4].mapy=142; POINTS[4].la='start';
+var mapSel='yeongheung';
+function selectPoint(id){
+  if(!PMAP[id]) return;
+  mapSel=id;
+  renderPtCard(); buildMap();
+  if($('ptCardWrap')) $('ptCardWrap').scrollIntoView({block:'nearest'});
+}
+function renderPtCard(){
+  var el=$('ptCardWrap'); if(!el) return;
+  var p=PMAP[mapSel]||curPoint();
+  var un=S.unlocked.indexOf(p.id)>=0, on=p.id===S.point;
+  var names=p.fish.map(function(f){ return SPMAP[f]?SPMAP[f].name:f; });
+  var chips=names.map(function(n){ return '<span>'+n+'</span>'; }).join('');
+  var btn;
+  if(on) btn='<div class="go lock" style="background:#07231f;border-color:#1f5b57;color:#a9f2e6">지금 이 배에 타고 있어요 ⚓</div>';
+  else if(un) btn='<button class="go" data-goto="'+p.id+'">이 배로 출조하기</button>';
+  else btn='<button class="go lock" data-unlock="'+p.id+'">Lv '+p.req+' · '+nf(p.cost)+'G 해금</button>';
+  el.innerHTML='<div class="ptcard">'
+    +'<div class="pc1"><div><h3>'+p.name+'</h3><span>'+p.boat+' · '+p.sub+'</span></div>'
+      +'<div class="lvl'+(un?'':' no')+'">'+(un?'출조 가능':'잠김 Lv '+p.req)+'</div></div>'
+    +'<div class="fishchips">'+chips+'</div>'+btn+'</div>';
+  var g=el.querySelector('[data-goto]');
+  if(g) g.addEventListener('click',function(){ onPointTap(p.id,true); });
+  var u=el.querySelector('[data-unlock]');
+  if(u) u.addEventListener('click',function(){ onPointTap(p.id,false); });
+}
+
+/* ---------- 미션 ---------- */
+function missProgress(m){
+  var def=MISSION_POOL[m.k]; if(!def) return {got:0,need:1,def:null};
+  var got=(S.mcount[def.sp]||0)-(m.base||0);
+  return {got:Math.max(0,got),need:def.need,def:def};
+}
+function renderMissions(){
+  var el=$('missWrap'); if(!el) return;
+  var html='', ready=0;
+  S.miss.forEach(function(m,i){
+    var pr=missProgress(m), def=pr.def; if(!def) return;
+    var sp=SPMAP[def.sp];
+    var done=pr.got>=pr.need;
+    if(done) ready++;
+    var pct=Math.min(100, pr.got/pr.need*100);
+    html+='<div class="mcard'+(done?' done':'')+'">'
+      +'<div class="mh"><b>'+def.title+'</b><em>'+nf(def.gold)+'G + EXP '+def.exp+'</em></div>'
+      +'<div class="mb"><span>'+(sp?sp.name:def.sp)+' '+def.need+'마리 잡기'+(def.pt!=='any'&&PMAP[def.pt]?' · '+PMAP[def.pt].short:'')+'</span>'
+        +'<span>'+Math.min(pr.got,pr.need)+' / '+pr.need+'</span></div>'
+      +'<div class="bar"><i style="width:'+pct.toFixed(0)+'%"></i></div>'
+      +(done?'<button class="claim" data-claim="'+i+'">보상 받기</button>':'')
+      +'</div>';
+  });
+  el.innerHTML=html;
+  if($('missCnt')) $('missCnt').textContent=ready?('보상 '+ready+'건'):'진행 중';
+  Array.prototype.forEach.call(el.querySelectorAll('[data-claim]'),function(b){
+    b.addEventListener('click',function(){ claimMission(parseInt(b.getAttribute('data-claim'),10)); });
+  });
+}
+function newMission(i){
+  var used=S.miss.map(function(m,j){ return j===i?-1:m.k; });
+  var pool=[];
+  MISSION_POOL.forEach(function(d,k){ if(used.indexOf(k)<0) pool.push(k); });
+  var pick=pool[Math.floor(Math.random()*pool.length)];
+  S.miss[i]={k:pick,base:S.mcount[MISSION_POOL[pick].sp]||0};
+  save('miss');
+}
+function claimMission(i){
+  var m=S.miss[i]; if(!m) return;
+  var pr=missProgress(m);
+  if(pr.got<pr.need){ toast('아직 미션이 남았어요'); return; }
+  var def=pr.def;
+  gainGold(def.gold);
+  gainExp(def.exp);
+  newMission(i);
+  renderHeader(); renderMissions(); renderCooler(); renderMe();
+  toast('🧭 미션 완료! +'+nf(def.gold)+'G · EXP '+def.exp);
+}
+
+/* ---------- 상점 ---------- */
+var shopFilter='rig';
+function effText(id,lv){
+  var d=lv-1;
+  if(id==='rod') return d?('희귀 +'+Math.round(d*8.5)+'%'):'기본 성능';
+  if(id==='reel') return '입질 '+(cycleMs()/1000).toFixed(1)+'초';
+  if(id==='line') return d?('최대어 +'+Math.round(d*2.8)+'%'):'기본 수심';
+  if(id==='lamp') return '방치 효율 '+Math.round(sonarEff()*100)+'%';
+  if(id==='net') return d?('챔질 폭 +'+Math.round(d*3)+'%'):'챔질 폭 기본';
+  if(id==='knife') return d?('판매 +'+Math.round(d*5)+'%'):'기본 값';
+  if(id==='cooler') return capacity()+'칸';
+  if(id==='sonar') return '방치 효율 '+Math.round(sonarEff()*100)+'%';
+  if(id==='auto') return ['꺼짐','흔함·드묾 급처','희귀 이하 급처','전체 급처'][lv];
+  if(id==='vessel') return vesselName();
+  return '';
+}
+function renderShop(){
+  var el=$('shopList'); if(!el) return;
+  var html='';
+  if(shopFilter==='rig'){
+    RIGS.forEach(function(r){
+      var owned=S.rigs.indexOf(r.id)>=0, eq=S.rig===r.id;
+      var btn;
+      if(eq) btn='<button class="upbtn on">장착 중</button>';
+      else if(owned) btn='<button class="upbtn" data-eq="'+r.id+'">장착</button>';
+      else btn='<button class="upbtn'+(S.gold<r.price?' no':'')+'" data-buy="'+r.id+'">구매<span class="num">'+nf(r.price)+'G</span></button>';
+      html+='<div class="gcard rig'+(eq?' eq':'')+'">'
+        +'<div class="gicon">'+r.icon+'</div>'
+        +'<div class="gmid"><div class="t">'+r.name+(eq?' <em>사용 중</em>':'')+'</div>'
+          +'<div class="d">'+r.desc+'</div></div>'+btn+'</div>';
+    });
+    html+='<div class="tip">채비마다 잘 물리는 어종이 달라요. <b>에기</b>는 쭈갑, <b>열기 카드채비</b>는 열기, <b>대구라바</b>는 대구에 강해요.</div>';
+    el.innerHTML=html;
+    Array.prototype.forEach.call(el.querySelectorAll('[data-buy]'),function(b){ b.addEventListener('click',function(){ buyRig(b.getAttribute('data-buy')); }); });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-eq]'),function(b){ b.addEventListener('click',function(){ equipRig(b.getAttribute('data-eq')); }); });
+    return;
+  }
+  GEAR.filter(function(g){ return g.g===shopFilter; }).forEach(function(g){
+    var lv=Math.min(gv(g.id),g.max);
+    var maxed=lv>=g.max;
+    var cost=maxed?0:gearCost(g.id,lv);
+    var pips='';
+    for(var i=0;i<g.max;i++) pips+='<i class="'+(i<lv?'on':'')+'"></i>';
+    var eff;
+    var eff=effText(g.id,lv);
+    var btn;
+    if(g.id==='auto'&&lv===0) btn='<button class="upbtn'+(S.gold<cost?' no':'')+'" data-up="auto">켜기<span class="num">'+nf(cost)+'G</span></button>';
+    else if(maxed) btn='<button class="upbtn max">MAX</button>';
+    else btn='<button class="upbtn'+(S.gold<cost?' no':'')+'" data-up="'+g.id+'">강화<span class="num">'+nf(cost)+'G</span></button>';
+    html+='<div class="gcard">'
+      +'<div class="gicon">'+g.icon+'</div>'
+      +'<div class="gmid"><div class="t">'+g.name+' <em>Lv '+lv+'/'+g.max+'</em></div>'
+        +'<div class="d">'+g.desc+' · '+eff+'</div><div class="pips">'+pips+'</div></div>'
+      +btn+'</div>';
+  });
+  el.innerHTML=html;
+  Array.prototype.forEach.call(el.querySelectorAll('[data-up]'),function(b){
+    b.addEventListener('click',function(){ onUpgrade(b.getAttribute('data-up')); });
+  });
+}
+var SLOTS=[{id:'rod',icon:'🎣',name:'낚싯대'},{id:'reel',icon:'🌀',name:'릴'},{id:'line',icon:'🧵',name:'PE라인'},
+           {id:'lamp',icon:'💡',name:'집어등'},{id:'net',icon:'🥅',name:'뜰채'},{id:'knife',icon:'🔪',name:'피빼기'}];
+function renderMe(){
+  var el=$('meCard'); if(!el) return;
+  var rig=rigOf(S.rig);
+  el.innerHTML='<div class="mycard">'
+    +'<div class="r1"><div class="ava">🎣</div>'
+      +'<div class="who"><b id="meNick">'+esc(S.nick)+'</b><span>'+titleOf(S.level)+' · Lv '+S.level+' · '+vesselName()+'</span></div>'
+      +'<span class="rk">'+myRank()+'위</span></div>'
+    +'<div class="stats">'
+      +'<div><em>최대어</em><b>'+(S.stats.best?S.stats.best.toFixed(1):'-')+'<small>cm</small></b></div>'
+      +'<div><em>총 어획</em><b>'+nf(S.stats.catch)+'<small>마리</small></b></div>'
+      +'<div><em>누적 골드</em><b>'+nf(S.stats.earned)+'</b></div>'
+    +'</div>'
+    +'<div class="nickrow"><input id="nickIn" maxlength="16" placeholder="닉네임" value="'+esc(S.nick)+'"><button id="nickSave">저장</button></div>'
+    +'</div>';
+  var nb=$('nickSave');
+  if(nb) nb.addEventListener('click',function(){
+    var v=($('nickIn')&&$('nickIn').value||'').trim();
+    if(!v){ toast('닉네임을 입력해 주세요'); return; }
+    S.nick=v.slice(0,16); save('nick'); renderMe(); toast('닉네임 저장했어요');
+  });
+  var slots=$('meSlots');
+  var sh='';
+  SLOTS.forEach(function(s){
+    var lv=gv(s.id);
+    sh+='<div class="slot"><div class="si">'+s.icon+'</div><div class="sn">'+s.name+'</div>'
+      +'<div class="sv"><em>Lv '+lv+'</em> '+effText(s.id,lv)+'</div></div>';
+  });
+  sh+='<div class="slot"><div class="si">🪝</div><div class="sn">채비</div><div class="sv">'+rig.name+'</div></div>'
+    +'<div class="slot"><div class="si">⛴️</div><div class="sn">선박</div><div class="sv">'+vesselName()+'</div></div>';
+  slots.innerHTML=sh;
+  renderRank();
+}
+function rivalRows(){
+  var best=S.stats.best, ct=S.stats.catch, lv=S.level;
+  return [
+    {n:'장만근81팽성',tag:'카페 매니저',best:78+best*0.30+lv*0.6,ct:Math.round(320+ct*0.40)},
+    {n:'이범주86평택팽성',tag:'운영진',best:64+best*0.33+lv*0.7,ct:Math.round(265+ct*0.33)},
+    {n:'배승한95공도',tag:'운영진',best:54+best*0.36+lv*0.8,ct:Math.round(210+ct*0.27)},
+    {n:'김용섭84신동',tag:'회원',best:46+best*0.38+lv*0.9,ct:Math.round(160+ct*0.21)}
+  ];
+}
+function myRank(){
+  var rv=rivalRows();
+  var all=rv.concat([{best:S.stats.best,me:true}]).sort(function(a,b){ return b.best-a.best; });
+  return all.map(function(x){ return x.me?1:0; }).indexOf(1)+1;
+}
+function renderRank(){
+  var el=$('rankWrap'); if(!el) return;
+  var rv=rivalRows();
+  var me={n:S.nick,tag:titleOf(S.level),best:S.stats.best,ct:S.stats.catch,me:true};
+  var all=rv.concat([me]).sort(function(a,b){ return b.best-a.best; });
+  var html='';
+  all.forEach(function(x,i){
+    html+='<div class="rrow'+(x.me?' me':'')+'">'
+      +'<div class="no">'+(i+1)+'</div>'
+      +'<div class="who"><b>'+esc(x.n)+'</b><span>'+x.tag+'</span></div>'
+      +'<div class="v"><b>'+(x.best||0).toFixed(1)+'<small>cm</small></b><span>'+nf(x.ct)+'마리</span></div>'
+      +'</div>';
+  });
+  var top=rv.slice().sort(function(a,b){ return b.best-a.best; })[0];
+  var gap=top.best-S.stats.best;
+  html+='<div class="tip">'+(gap>0
+    ? '1위 <b>'+top.n+'</b>까지 <b>'+gap.toFixed(1)+'cm</b> 남았어요. 대물이 나오면 단숨에 뒤집혀요.'
+    : '지금 <b>1위</b>예요. 자리를 지켜 보세요 👑')+'</div>';
+  el.innerHTML=html;
+}
+
+/* ---------- 수족관 ---------- */
+function tankBg(theme){
+  var g, extra='';
+  if(theme==='coral'){
+    g='<linearGradient id="tankG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a5a6e"/><stop offset=".6" stop-color="#0d3a4b"/><stop offset="1" stop-color="#082633"/></linearGradient>';
+    extra='<g opacity=".85">'
+      +'<path d="M40 200 q6 -46 14 -62 q3 -8 8 -2 q-4 22 -2 64 Z" fill="#c9695a"/>'
+      +'<path d="M54 200 q-6 -40 -14 -54 q-3 -6 -6 0 q4 18 3 54 Z" fill="#a8544a"/>'
+      +'<path d="M300 200 q-4 -34 6 -48 q4 -6 6 1 q-3 18 -1 47 Z" fill="#d68b3f"/>'
+      +'<circle cx="120" cy="176" r="16" fill="#b85f52"/><circle cx="120" cy="176" r="9" fill="#e08a6b"/>'
+      +'<path d="M210 200 q10 -26 20 -30 q6 -2 4 6 q-6 10 -8 24 Z" fill="#c07a4e"/>'
+      +'<path d="M228 196 q14 -14 24 -14 q5 0 2 6 q-10 6 -18 12 Z" fill="#9a5a3a"/>'
+    +'</g>';
+  }else if(theme==='deep'){
+    g='<linearGradient id="tankG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04202f"/><stop offset=".65" stop-color="#02121c"/><stop offset="1" stop-color="#010a11"/></linearGradient>';
+    extra='<g fill="#8ff5e0" opacity=".5">'
+      +'<circle cx="60" cy="60" r="1.4"/><circle cx="150" cy="34" r="1"/><circle cx="250" cy="70" r="1.6"/>'
+      +'<circle cx="320" cy="46" r="1.2"/><circle cx="200" cy="120" r="1"/><circle cx="90" cy="140" r="1.3"/>'
+    +'</g>'
+    +'<g opacity=".5" fill="#3ee0c0"><ellipse cx="330" cy="52" rx="12" ry="9" opacity=".35"/><path d="M330 60 q-3 16 -6 22 M330 60 q3 16 6 22 M330 60 q-8 12 -12 16" stroke="#3ee0c0" stroke-width="1.2" fill="none" opacity=".5"/></g>'
+    +'<path d="M20 205 q20 -14 44 -6 q10 4 6 6 Z" fill="#0a2431"/>';
+  }else{
+    g='<linearGradient id="tankG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14617a"/><stop offset=".55" stop-color="#0b3d4f"/><stop offset="1" stop-color="#072832"/></linearGradient>';
+    extra='<g opacity=".8" stroke="#2f9d8c" stroke-width="3.4" fill="none" stroke-linecap="round">'
+      +'<path d="M60 202 q-8 -30 2 -52 q6 -14 10 0 q8 24 0 52"/>'
+      +'<path d="M96 202 q6 -22 -2 -40 q-4 -10 -8 2 q-4 18 2 38"/>'
+      +'<path d="M300 202 q8 -26 -2 -46 q-5 -10 -9 2 q-6 20 2 44"/>'
+    +'</g>'
+    +'<g fill="#1a4453"><ellipse cx="180" cy="204" rx="26" ry="7"/><ellipse cx="250" cy="207" rx="14" ry="5"/></g>';
+  }
+  return '<svg class="bg" viewBox="0 0 390 216" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+    +'<defs>'+g
+      +'<linearGradient id="sandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4d52"/><stop offset="1" stop-color="#12303a"/></linearGradient>'
+    +'</defs>'
+    +'<rect width="390" height="216" fill="url(#tankG)"/>'
+    +'<g class="glit" fill="#dff8ff" opacity=".16"><ellipse cx="120" cy="30" rx="90" ry="14"/><ellipse cx="300" cy="46" rx="60" ry="9"/></g>'
+    +extra
+    +'<path d="M0 200 Q90 190 190 198 T390 196 L390 216 L0 216 Z" fill="url(#sandG)"/>'
+    +'<rect width="390" height="216" fill="none" stroke="#2b7c86" stroke-width="2" opacity=".35"/>'
+  +'</svg>';
+}
+var AQ_MAX=12;
+function renderAqua(){
+  var tank=$('tank'); if(!tank) return;
+  var bubbles='';
+  for(var i=0;i<7;i++){
+    var l=(8+i*13)%96, dur=6+(i%4)*2, del=-(i*1.7);
+    bubbles+='<i class="aqb" style="left:'+l+'%;animation-duration:'+dur+'s;animation-delay:'+del+'s"></i>';
+  }
+  var fish='';
+  S.aqua.forEach(function(a,idx){
+    var sp=SPMAP[a.s]; if(!sp) return;
+    var w=clamp(44+a.c*0.55,44,94);
+    var top=26+((idx*41)%124);
+    var dur=clamp(26-(a.c*0.1),12,28);
+    var rev=(idx%2===0);
+    fish+='<div class="aq-fish'+(rev?' rev':'')+'" data-aqfish="'+a.i+'" style="top:'+top+'px;width:'+w+'px;'
+      +'animation-duration:'+dur.toFixed(1)+'s;animation-delay:'+(-(idx*3.1)).toFixed(1)+'s">'
+      +'<div class="inner">'+fishArt(sp)+'</div></div>';
+  });
+  tank.innerHTML=tankBg(S.aquaTheme)+bubbles+fish;
+  if($('tankCap')) $('tankCap').textContent=S.aqua.length+'/'+AQ_MAX;
+  if($('tankNote')) $('tankNote').textContent=S.aqua.length? '물고기를 누르면 수조에서 놓아줄 수 있어요' : '수조가 비었어요 · 쿨러에서 🐠 로 넣을 수 있어요';
+  Array.prototype.forEach.call(tank.querySelectorAll('[data-aqfish]'),function(el){
+    el.addEventListener('click',function(){ onAquaTap(el.getAttribute('data-aqfish')); });
+  });
+  var th=$('themes');
+  if(th){
+    var names={basic:'기본 수조',coral:'산호초',deep:'심해'};
+    var h='';
+    ['basic','coral','deep'].forEach(function(k){
+      h+='<button class="thchip'+(S.aquaTheme===k?' on':'')+'" data-th="'+k+'">'+names[k]+'</button>';
+    });
+    th.innerHTML=h;
+    Array.prototype.forEach.call(th.querySelectorAll('[data-th]'),function(b){
+      b.addEventListener('click',function(){ S.aquaTheme=b.getAttribute('data-th'); save('aquaTheme'); renderAqua(); });
+    });
+  }
+  var al=$('aquaList');
+  if(al){
+    if(!S.aqua.length){
+      al.innerHTML='<div class="empty">수조가 비었어요<br>쿨러에서 <b style="color:#9fc6ff">🐠 수족관</b>을 누르면 물고기가 들어와요</div>';
+    }else{
+      var lh='<div class="sechead"><h2>🐠 수조 식구들</h2><em>최대 '+AQ_MAX+'마리</em></div>';
+      S.aqua.slice().sort(function(a,b){ return b.c-a.c; }).forEach(function(a){
+        var sp=SPMAP[a.s]; if(!sp) return;
+        var rc=RARITY[sp.r];
+        lh+='<div class="aqrow"><div class="art">'+fishArt(sp)+'</div>'
+          +'<div class="mid"><b>'+sp.name+' <i style="font-style:normal;font-size:8.5px;color:'+rc.color+'">'+rc.label+'</i></b>'
+          +'<span>'+a.c.toFixed(1)+'cm · '+Math.max(0,Math.round((Date.now()-a.t)/60000))+'분째</span></div>'
+          +'<button data-rel="'+a.i+'">놓아주기</button></div>';
+      });
+      al.innerHTML=lh;
+      Array.prototype.forEach.call(al.querySelectorAll('[data-rel]'),function(b){
+        b.addEventListener('click',function(){ onAquaTap(b.getAttribute('data-rel')); });
+      });
+    }
+  }
+}
+function renderDex(){
+  var wrap=$('dexWrap'); if(!wrap) return;
+  var got=0;
+  SPECIES.forEach(function(s){ if(s.pt!=='legacy'&&S.dex[s.id]) got++; });
+  if($('dexRate')) $('dexRate').textContent=got+' / '+DEX_TOTAL+' 종';
+  if($('dexBar')) $('dexBar').style.width=(got/DEX_TOTAL*100)+'%';
+  var html='';
+  POINTS.forEach(function(p){
+    var arr=SPECIES.filter(function(s){ return s.pt===p.id; });
+    if(!arr.length) return;
+    var n=arr.filter(function(s){ return !!S.dex[s.id]; }).length;
+    html+='<div class="grp"><i></i>'+p.short+' <em>'+n+'/'+arr.length+'</em></div><div class="dexgrid">';
+    arr.forEach(function(sp){
+      html+=dexCard(sp);
+    });
+    html+='</div>';
+  });
+  var legacy=SPECIES.filter(function(s){ return s.pt==='legacy' && S.dex[s.id]; });
+  if(legacy.length){
+    html+='<div class="grp"><i></i>지난 방파제 기록 <em>'+legacy.length+'</em></div><div class="dexgrid">';
+    legacy.forEach(function(sp){ html+=dexCard(sp); });
+    html+='</div>';
+  }
+  wrap.innerHTML=html;
+}
+function dexCard(sp){
+  var d=S.dex[sp.id], rc=RARITY[sp.r];
+  if(d){
+    return '<div class="dcard"><div>'+fishArt(sp)+'</div>'
+      +'<div class="nm"><span>'+sp.name+'</span>'
+      +'<span class="rt" style="color:'+rc.color+';background:'+shade(rc.color,-0.78)+'">'+rc.label+'</span></div>'
+      +'<div class="mt">최대 '+d.m.toFixed(1)+'cm · '+d.c+'회</div></div>';
+  }
+  return '<div class="dcard locked"><div>'+fishArt(sp)+'</div>'
+    +'<div class="nm"><span>???</span>'
+    +'<span class="rt" style="color:#5d7c8c;background:#0d2b36">'+rc.label+'</span></div>'
+    +'<div class="mt">미등록</div></div>';
+}
+function renderFeed(){
+  var el=$('feed'); if(!el) return;
+  if(!FEED.length){ el.innerHTML='<div class="empty">아직 소식이 없어요</div>'; return; }
+  var html='';
+  FEED.slice(0,7).forEach(function(f){
+    var sp=SPMAP[f.s];
+    html+='<div class="feedrow'+(f.mine?' mine':'')+'">'
+      +'<div class="bar"></div>'
+      +'<div class="who">'+esc(f.n)+'</div>'
+      +'<div class="pt">'+esc(f.pt)+'</div>'
+      +'<div class="sp">'+(sp?sp.name:f.s)+'</div>'
+      +'<div class="cm">'+f.cm.toFixed(1)+'<span style="font-size:8px">cm</span></div>'
+      +(f.big?'<div class="big">대물</div>':'')
+      +'</div>';
+  });
+  el.innerHTML=html;
+}
+
+function renderFishTab(){ renderHud(); renderPoints(); renderCooler(); renderFeed(); }
+function renderAll(){
+  renderHeader(); renderFishTab(); buildMap(); renderPtCard(); renderMissions();
+  renderShop(); renderMe(); renderAqua(); renderDex();
+}
+
+/* =====================================================================
+   10. 루프
+   ===================================================================== */
+var phase='cast', t0=0, rafId=null, paused=true, cardTimer=null, hookMode='';
+function startLoop(){
+  if(S.cooler.length>=capacity()) autoSell();
+  if(S.cooler.length>=capacity()){ paused=true; updateGauge(performance.now()); return; }
+  paused=false; phase='cast'; t0=performance.now(); setHook('none');
+  if(rafId==null) rafId=requestAnimationFrame(tick);
+}
+function stopLoop(){ paused=true; if(rafId!=null){ cancelAnimationFrame(rafId); rafId=null; } }
+var lastStTxt='';
+function setStatus(html){
+  if(html===lastStTxt) return;
+  lastStTxt=html;
+  var st=$('stTxt'); if(st) st.innerHTML=html;
+}
+function updateGauge(now){
+  var fill=$('gFill'), label=$('gLabel'), note=$('gNote');
+  var card=$('seaCard');
+  var cond=COND||refreshCond();
+  if(phase==='bite'&&!paused){
+    card.classList.add('bite');
+    label.textContent='입질!';
+    note.textContent='지금 챔질하면 보너스';
+    fill.style.width='100%';
+    setStatus('입질 왔어요 · <b>⚡ 챔질</b> 누르면 대물 확률 UP');
+  }else{
+    card.classList.remove('bite');
+    if(phase==='cast'){ label.textContent='채비 투척…'; note.textContent='자동 낚시 중'; fill.style.width='8%'; }
+    else if(phase==='search'){
+      var p=Math.min(1,(now-t0)/cycleMs());
+      label.textContent='수심 훑는 중…';
+      note.textContent='자동 낚시 중';
+      fill.style.width=(8+p*92).toFixed(1)+'%';
+    }else if(phase==='reel'){ label.textContent='회수 중…'; note.textContent='쿨러에 담는 중'; fill.style.width='100%'; }
+    if(phase==='reel') setStatus('회수 중 · <b>쿨러에 담는 중</b>');
+    else setStatus('입질 기다리는 중 · <b>'+cond.bite+'</b>');
+  }
+  if(paused){
+    label.textContent='쿨러 가득';
+    note.textContent='정리하면 자동 낚시가 다시 돌아가요';
+    fill.style.width='100%';
+    card.classList.remove('bite');
+    setHook('full');
+    setStatus('쿨러가 가득 찼어요 · <b>정리하면 다시 돌아가요</b>');
+  }
+}
+function tick(now){
+  rafId=null;
+  if(paused) return;
+  var dt=now-t0;
+  if(phase==='cast'&&dt>=CAST_MS){ phase='search'; t0=now; setHook('none'); }
+  else if(phase==='search'&&dt>=cycleMs()){ phase='bite'; t0=now; setHook('live'); }
+  else if(phase==='bite'&&dt>=BITE_MS){ setHook('none'); doCatch('auto'); }
+  else if(phase==='reel'&&dt>=REEL_MS){ phase='cast'; t0=now; }
+  updateGauge(now);
+  rafId=requestAnimationFrame(tick);
+}
+function setHook(mode){
+  if(hookMode===mode) return;
+  hookMode=mode;
+  var b=$('hookBtn'); if(!b) return;
+  if(mode==='live'){ b.className='hook live'; b.innerHTML='<b>지금!</b><span>보너스 챔질</span>'; }
+  else if(mode==='full'){ b.className='hook full'; b.innerHTML='<b>정리</b><span>쿨러 비우기</span>'; }
+  else{ b.className='hook'; b.innerHTML='<b>⚡ 챔질</b><span>보너스</span>'; }
+}
+
+/* =====================================================================
+   11. 어획
+   ===================================================================== */
+function doCatch(mode){
+  var pt=curPoint();
+  var f=pickFish(pt,mode);
+  if(!f) return;
+  var expGain=RARITY[f.sp.r].exp+Math.floor(f.cm/12);
+  var ok=tryAdd({sp:f.sp,cm:f.cm,price:f.price});
+  S.seen[f.sp.id]=(S.seen[f.sp.id]||0)+1;
+  S.mcount[f.sp.id]=(S.mcount[f.sp.id]||0)+1;
+  save('seen'); save('mcount');
+  if(!ok){
+    toast('🧊 쿨러가 가득 찼어요!');
+    pauseFull();
+    return;
+  }
+  S.stats.catch++;
+  if(f.cm>S.stats.best){ S.stats.best=f.cm; S.stats.bestSp=f.sp.name; }
+  save('stats');
+  gainExp(expGain);
+  renderHeader();
+  renderCooler();
+  if($('tab-map')&&$('tab-map').classList.contains('on')) renderMissions();
+  showCatchCard(f,mode);
+  pushFeed({
+    n:S.nick, pt:pt.short, s:f.sp.id, cm:f.cm, mine:true,
+    big:(RARITY[f.sp.r].w<=6||f.cm>f.sp.mx*0.85)
+  });
+  phase='reel'; t0=performance.now();
+  if(S.cooler.length>=capacity()) autoSell();
+  if(S.cooler.length>=capacity()) pauseFull();
+}
+function pauseFull(){
+  paused=true; if(rafId!=null){ cancelAnimationFrame(rafId); rafId=null; }
+  updateGauge(performance.now());
+}
+function resumeLoop(){
+  if(!paused) return;
+  if(S.cooler.length>=capacity()){ autoSell(); }
+  if(S.cooler.length>=capacity()) return;
+  startLoop();
+}
+function showCatchCard(f,mode){
+  var sp=f.sp, rc=RARITY[sp.r];
+  $('ccArt').innerHTML=fishArt(sp);
+  $('ccName').innerHTML=sp.name+' <span class="tag" style="color:'+rc.color+';background:'+shade(rc.color,-0.78)+'">'+rc.label+'</span>';
+  $('ccSub').textContent=f.cm.toFixed(1)+'cm · '+nf(f.price)+'G'+(mode==='perfect'?' · 명챔질!':mode==='man'?' · 챔질 보너스':'');
+  var tag=$('ccTag');
+  if(S.cooler.length>=capacity()){ tag.className='cc-tag warn'; tag.textContent='쿨러 가득'; }
+  else{ tag.className='cc-tag'; tag.textContent='쿨러 담김'; }
+  var c=$('catchCard'); c.classList.add('on');
+  if(cardTimer) clearTimeout(cardTimer);
+  cardTimer=setTimeout(function(){ c.classList.remove('on'); },3200);
+}
+
+/* =====================================================================
+   12. 조작
+   ===================================================================== */
+function onHookTap(){
+  if(paused){ onSellAll(); return; }
+  if(phase!=='bite'){ toast('아직 입질 전이에요 · 자동으로 잡아 줘요'); return; }
+  var dt=performance.now()-t0;
+  var win=420+40*(gv('net')-1);
+  var mode=dt<win?'perfect':'man';
+  setHook('none');
+  doCatch(mode);
+}
+function onPointTap(id,goOnly){
+  var p=pointById(id); if(!p) return;
+  if(S.unlocked.indexOf(id)>=0){
+    if(S.point!==id){ S.point=id; save('point'); }
+    renderFishTab(); buildMap(); renderPtCard();
+    phase='cast'; t0=performance.now();
+    if(paused) resumeLoop();
+    toast('📍 '+p.name+'로 출조했어요');
+    if(goOnly) switchTab('fish');
+    return;
+  }
+  var enoughLv=S.level>=p.req, enoughGold=S.gold>=p.cost;
+  var names=p.fish.map(function(f){ return SPMAP[f]?SPMAP[f].name:f; });
+  openModal(
+    '<h3 class="mtitle">📍 '+p.name+' 해금</h3>'
+    +'<div class="mbody">필요 조건 <span class="tl">Lv '+p.req+'</span> · 배 삯 <span class="hl">'+nf(p.cost)+'G</span><br>'
+    +'현재 Lv '+S.level+' · 보유 '+nf(S.gold)+'G · 타는 배 '+vesselName()+'</div>'
+    +'<div class="mlist"><span>'+names.join('</span><span>')+'</span></div>'
+    +(enoughLv&&enoughGold?'':'<div class="mbody" style="margin-top:9px;color:#ff9f8f">'+(enoughLv?'':'레벨이 부족해요. ')+(enoughGold?'':'골드가 부족해요.')+'</div>'),
+    enoughLv&&enoughGold?'해금하기':'닫기',
+    enoughLv&&enoughGold?'취소':null,
+    enoughLv&&enoughGold?function(){
+      S.gold-=p.cost; save('gold');
+      S.unlocked.push(id); save('unlocked');
+      S.point=id; save('point');
+      renderAll(); buildMap();
+      phase='cast'; t0=performance.now(); if(paused) resumeLoop();
+      toast('🎉 '+p.name+' 해금!');
+    }:null
+  );
+}
+function onSell(id){
+  var it=S.cooler.filter(function(x){ return x.i===id; })[0];
+  if(!it) return;
+  if(it.lk){ toast('🔒 잠근 물고기예요'); return; }
+  sellItem(it);
+  renderHeader(); renderCooler(); renderRank();
+  resumeLoop();
+}
+function onLock(id){
+  var it=S.cooler.filter(function(x){ return x.i===id; })[0];
+  if(!it) return;
+  it.lk=!it.lk; save('cooler');
+  renderCooler();
+  toast(it.lk?'🔒 잠갔어요 · 전체 판매에서 빠져요':'잠금을 풀었어요');
+}
+function onDexRegister(id){
+  var it=S.cooler.filter(function(x){ return x.i===id; })[0];
+  if(!it) return;
+  if(it.lk){ toast('🔒 잠근 물고기예요'); return; }
+  var idx=S.cooler.indexOf(it); if(idx<0) return;
+  var sp=SPMAP[it.s], first=!S.dex[it.s];
+  S.cooler.splice(idx,1); save('cooler');
+  var half=Math.round(sellPrice(it)*0.5/10)*10;
+  gainGold(half);
+  var d=S.dex[it.s];
+  if(!d){ d=S.dex[it.s]={c:0,m:0}; }
+  d.c++; if(it.c>d.m) d.m=it.c;
+  save('dex');
+  gainExp(first?46:20);
+  renderHeader(); renderCooler(); renderDex(); renderRank();
+  toast((first?'📖 신규 등록! ':'📖 등록 ')+sp.name+' +'+nf(half)+'G');
+  resumeLoop();
+}
+function onAquaAdd(id){
+  var it=S.cooler.filter(function(x){ return x.i===id; })[0];
+  if(!it) return;
+  if(it.lk){ toast('🔒 잠근 물고기예요'); return; }
+  if(S.aqua.length>=AQ_MAX){ toast('수조가 가득 찼어요 · 하나 놓아주세요'); return; }
+  var sp=SPMAP[it.s];
+  var idx=S.cooler.indexOf(it); if(idx<0) return;
+  S.cooler.splice(idx,1); save('cooler');
+  S.aqua.push({i:'aq'+Date.now()+Math.floor(Math.random()*99), s:it.s, c:it.c, t:Date.now()});
+  save('aqua');
+  renderCooler(); renderAqua();
+  toast('🐠 '+sp.name+' 수조에 넣었어요');
+  resumeLoop();
+}
+function onAquaTap(aid){
+  var a=S.aqua.filter(function(x){ return x.i===aid; })[0];
+  if(!a) return;
+  var sp=SPMAP[a.s]; if(!sp) return;
+  openModal(
+    '<h3 class="mtitle">🐠 '+sp.name+'</h3>'
+    +'<div class="mbody">'+a.c.toFixed(1)+'cm · 수조에 들어온 지 '+Math.max(0,Math.round((Date.now()-a.t)/60000))+'분<br>'
+    +'놓아주면 수조에서 나가요. 판매는 쿨러에서 해야 해요.</div>',
+    '놓아주기','그대로 두기',
+    function(){
+      S.aqua=S.aqua.filter(function(x){ return x.i!==aid; });
+      save('aqua'); renderAqua();
+      toast('🌊 '+sp.name+' 놓아줬어요');
+    }
+  );
+}
+function onSellAll(){
+  if(!S.cooler.length){ toast('쿨러가 비어 있어요'); return; }
+  var sellable=S.cooler.filter(function(x){ return !x.lk; });
+  if(!sellable.length){ toast('잠근 물고기뿐이에요'); return; }
+  var sum=sellable.reduce(function(a,b){ return a+sellPrice(b); },0);
+  openModal(
+    '<h3 class="mtitle">💰 전체 판매</h3>'
+    +'<div class="mbody">쿨러의 <span class="tl">'+sellable.length+'마리</span>를 모두 팔면 <span class="hl">'+nf(sum)+'G</span>를 받아요.<br>'
+    +'시간이 지나면 신선도가 떨어져 값이 줄어요. 도감에 등록하지 않은 어종은 기록되지 않아요.'
+    +(S.cooler.length>sellable.length?'<br>🔒 잠근 '+(S.cooler.length-sellable.length)+'마리는 남겨 둬요.':'')
+    +'</div>',
+    '판매하기','취소',
+    function(){
+      var s=0;
+      S.cooler.slice().forEach(function(it){ if(!it.lk) s+=sellPrice(it); });
+      S.cooler=S.cooler.filter(function(it){ return !!it.lk; });
+      save('cooler');
+      gainGold(s);
+      renderHeader(); renderCooler(); renderRank();
+      toast('💰 '+nf(s)+'G 받았어요');
+      resumeLoop();
+    }
+  );
+}
+function onUpgrade(id){
+  var g=GMAT[id]; if(!g) return;
+  var lv=gv(id);
+  if(lv>=g.max){ toast('이미 최고 단계예요'); return; }
+  var cost=gearCost(id,lv);
+  if(S.gold<cost){ toast('골드가 부족해요 · '+nf(cost-S.gold)+'G 더 필요'); return; }
+  S.gold-=cost; S.gear[id]=lv+1;
+  save('gold'); save('gear');
+  renderHeader(); renderShop(); renderCooler(); renderFishTab(); renderMe();
+  toast('🛠 '+g.name+' Lv '+(lv+1)+' 강화!');
+  if(id==='cooler'||id==='reel'||id==='auto') resumeLoop();
+}
+function buyRig(id){
+  var r=RMAP[id]; if(!r) return;
+  if(S.rigs.indexOf(id)>=0){ equipRig(id); return; }
+  if(S.gold<r.price){ toast('골드가 부족해요 · '+nf(r.price-S.gold)+'G 더 필요'); return; }
+  S.gold-=r.price; save('gold');
+  S.rigs.push(id); S.rig=id; save('rigs'); save('rig');
+  renderHeader(); renderShop(); renderMe();
+  toast('🪝 '+r.name+' 구매 · 장착했어요');
+}
+function equipRig(id){
+  if(S.rigs.indexOf(id)<0) return;
+  S.rig=id; save('rig');
+  renderShop(); renderMe();
+  toast('🪝 '+RMAP[id].name+' 장착');
+}
+function onAutoToggle(){
+  if(gv('auto')<1){ toast('상점에서 자동 급처를 먼저 켜 주세요'); return; }
+  S.autoOn=!S.autoOn; save('autoOn');
+  renderCooler();
+  toast(S.autoOn?'🤖 자동 급처 켬':'자동 급처 껐어요');
+}
+
+/* =====================================================================
+   13. 모달 / 토스트
+   ===================================================================== */
+var modalOk=null;
+function openModal(body,okLabel,cancelLabel,onOk){
+  var m=$('modal');
+  m.innerHTML=body+'<div class="mrow">'
+    +(cancelLabel?'<button class="mbtn no" data-m="no">'+cancelLabel+'</button>':'')
+    +'<button class="mbtn go" data-m="ok">'+(okLabel||'확인')+'</button></div>';
+  modalOk=onOk||null;
+  $('layer').classList.add('on');
+  Array.prototype.forEach.call(m.querySelectorAll('[data-m]'),function(b){
+    b.addEventListener('click',function(){
+      var act=b.getAttribute('data-m');
+      var fn=modalOk;
+      closeModal();
+      if(act==='ok'&&fn) fn();
+    });
+  });
+}
+function closeModal(){ $('layer').classList.remove('on'); modalOk=null; }
+var toastTimer=null;
+function toast(msg){
+  var t=$('toast'); t.textContent=msg; t.classList.add('on');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove('on'); },2200);
+}
+
+/* =====================================================================
+   14. 방치 정산 (최대 12시간)
+   ===================================================================== */
+function fmtGap(ms){
+  var m=Math.floor(ms/60000);
+  if(m<60) return m+'분';
+  var h=Math.floor(m/60), r=m%60;
+  return h+'시간'+(r?' '+r+'분':'');
+}
+function settle(gap){
+  var capped=Math.min(gap,12*3600*1000);
+  var per=CAST_MS+cycleMs()+BITE_MS+REEL_MS;
+  var n=Math.floor(capped/per*sonarEff());
+  n=Math.min(n,capacity()*3);
+  if(n<=0){ S.lastSeen=Date.now(); save('lastSeen'); startLoop(); return; }
+  var pt=curPoint();
+  var before=S.gold, soldBefore=S.stats.sold, bySp={}, added=0, lost=0;
+  BATCH=true;
+  for(var i=0;i<n;i++){
+    var f=pickFish(pt,'offline');
+    if(!f) break;
+    if(tryAdd({sp:f.sp,cm:f.cm,price:f.price})){
+      S.seen[f.sp.id]=(S.seen[f.sp.id]||0)+1;
+      S.mcount[f.sp.id]=(S.mcount[f.sp.id]||0)+1;
+      added++; bySp[f.sp.id]=(bySp[f.sp.id]||0)+1;
+      S.stats.catch++;
+      if(f.cm>S.stats.best){ S.stats.best=f.cm; S.stats.bestSp=f.sp.name; }
+    }else lost++;
+  }
+  BATCH=false;
+  save('seen'); save('mcount');
+  save('stats'); save('gold');
+  var chips=Object.keys(bySp).map(function(k){
+    return '<span>'+SPMAP[k].name+' ×'+bySp[k]+'</span>';
+  }).join('');
+  var soldG=S.gold-before, soldN=S.stats.sold-soldBefore;
+  var kept=S.cooler.length;
+  var body='<h3 class="mtitle">🌙 자리 비운 사이 · '+fmtGap(capped)+'</h3>'
+    +'<div class="mbody">'+pt.name+'에서 배가 계속 돌았어요.<br>'
+    +'<span class="tl">'+(added+lost)+'마리</span>를 잡았어요'
+    +(soldN>0?' · 급처 '+soldN+'마리 <span class="hl">+'+nf(soldG)+'G</span>':'' )
+    +'<br>쿨러에 <span class="tl">'+kept+'마리</span> 담겨 있어요'
+    +(lost>0?'<br><span style="color:#ff9f8f">쿨러가 가득 차 '+lost+'마리는 놓쳤어요</span>':'' )
+    +'</div>'+(chips?'<div class="mlist">'+chips+'</div>':'');
+  renderHeader(); renderCooler(); renderRank(); renderMissions();
+  openModal(body,'확인',null,null);
+  S.lastSeen=Date.now(); save('lastSeen');
+  startLoop();
+}
+
+/* =====================================================================
+   15. 대물 소식 · 채팅
+   ===================================================================== */
+var FEED=[];
+function pickFeedLine(){
+  var c=CREW[Math.floor(Math.random()*CREW.length)];
+  var unlocked=POINTS.filter(function(p){ return S.unlocked.indexOf(p.id)>=0; });
+  var pool=unlocked.length>1?unlocked:POINTS;
+  var p=pool[Math.floor(Math.random()*pool.length)];
+  var fid=p.fish[Math.floor(Math.random()*p.fish.length)];
+  var sp=SPMAP[fid];
+  var big = RARITY[sp.r].w<=6 || Math.random()<0.22;
+  var ratio = big? (0.86+Math.random()*0.14) : (0.35+Math.random()*0.5);
+  var cm=Math.round((sp.mn+(sp.mx-sp.mn)*ratio)*10)/10;
+  return {n:c.n, pt:p.short, s:fid, cm:cm, big:big, mine:false, t:Date.now()};
+}
+function pushFeed(f){
+  FEED.unshift(f);
+  if(FEED.length>24) FEED.pop();
+  renderFeed();
+}
+function seedFeed(){
+  for(var i=0;i<4;i++){ FEED.push(pickFeedLine()); }
+  FEED.sort(function(a,b){ return (b.big?1:0)-(a.big?1:0); });
+  renderFeed();
+}
+var feedTimer=null;
+function startFeed(){
+  if(feedTimer) clearInterval(feedTimer);
+  feedTimer=setInterval(function(){
+    pushFeed(pickFeedLine());
+  }, 8000);
+}
+
+var chatFilter='all', CHAT=[], chatUnread=0, chatTimer=null;
+function chatTime(ts){
+  var d=new Date(ts);
+  return pad2(d.getHours())+':'+pad2(d.getMinutes());
+}
+function seedChat(){
+  var now=Date.now();
+  CHAT=[
+    {n:'장만근81팽성', m:'다들 배 탔어요? 오늘 조류 세다던데', t:now-1000*60*26, pt:'all'},
+    {n:'이범주86평택팽성', m:'대야도 쪽 쭈꾸미 잘 나와요 ㅎㅎ', t:now-1000*60*22, pt:'daeyado'},
+    {n:'배승한95공도', m:'외연도 열기 정출 자리 남았나요?', t:now-1000*60*18, pt:'oeyeondo'},
+    {n:'김용섭84신동', m:'집어등 켜니까 입질 바로 오네요', t:now-1000*60*12, pt:'all'},
+    {n:'한지훈88시흥', m:'쿨러 얼음 갈아 놓으세요. 오늘 기온 떨어져요', t:now-1000*60*7, pt:'all'},
+    {n:'조성민90안산', m:'여수 진프로는 참돔 대물 나온다던데 부럽다', t:now-1000*60*3, pt:'yeosu'}
+  ];
+}
+var CHAT_POOL=[
+  '오늘 물때 좋아서 입질 활발하네요',
+  '방금 대물 하나 올라갔어요 ㅋㅋ',
+  '쿨러 반찼습니다 벌써',
+  '이 포인트 조류 세니 채비 무겁게 가세요',
+  '집어등 각도 틀면 더 붙어요',
+  '내일 새벽 출조 자리 있나요?',
+  '피빼기 하고 얼음에 바로 넣어야 신선해요',
+  '선장님이 자리 옮긴다네요',
+  '챔질 타이밍 놓쳤다 ㅠㅠ',
+  '열기 카드채비 물려 보세요 잘 물어요',
+  '동출 인원 많아서 줄 꼬임 조심하세요',
+  '오늘 파고 낮아서 편하네요'
+];
+function pushChat(msg){
+  CHAT.push(msg);
+  if(CHAT.length>80) CHAT.shift();
+  renderChat();
+  if(!CHAT_OPEN&&!msg.mine){
+    chatUnread++;
+    updateChatDot();
+  }
+}
+function updateChatDot(){
+  var dots=[$('chatDot'),$('fabDot')];
+  dots.forEach(function(d){
+    if(!d) return;
+    d.textContent=chatUnread>99?'99+':chatUnread;
+    d.className=chatUnread>0?'on':'';
+  });
+}
+function renderChat(){
+  var body=$('chatBody'); if(!body) return;
+  var list=CHAT.filter(function(m){
+    if(chatFilter==='pt') return m.pt===S.point||m.pt==='all';
+    return true;
+  });
+  var html='';
+  list.forEach(function(m){
+    if(!m.n){ html+='<div class="cmsg sys">'+esc(m.m)+'</div>'; return; }
+    html+='<div class="cmsg'+(m.mine?' mine':'')+'">'
+      +'<span class="cn">'+esc(m.n)+(PMAP[m.pt]?' · '+PMAP[m.pt].short:'')+'</span>'
+      +esc(m.m)+'<span class="ct">'+chatTime(m.t)+'</span></div>';
+  });
+  body.innerHTML=html;
+  body.scrollTop=body.scrollHeight;
+}
+var CHAT_OPEN=false;
+function openChat(){
+  CHAT_OPEN=true;
+  chatUnread=0; updateChatDot();
+  $('chat').classList.add('on');
+  renderChat();
+  var w=$('chatWho');
+  if(w) w.textContent='동출 '+(CREW.length*2)+'명 접속 중 · '+curPoint().short;
+}
+function closeChat(){
+  CHAT_OPEN=false;
+  $('chat').classList.remove('on');
+}
+function sendChat(){
+  var inp=$('chatInput'); if(!inp) return;
+  var v=(inp.value||'').trim();
+  if(!v) return;
+  inp.value='';
+  pushChat({n:S.nick, m:v.slice(0,80), t:Date.now(), pt:S.point, mine:true});
+  if(Math.random()<0.85){
+    var who=CREW[Math.floor(Math.random()*CREW.length)];
+    var line=CHAT_POOL[Math.floor(Math.random()*CHAT_POOL.length)];
+    setTimeout(function(){
+      pushChat({n:who.n, m:line, t:Date.now(), pt:Math.random()<0.5?S.point:'all', mine:false});
+    }, 1200+Math.random()*2200);
+  }
+}
+function startChatDrip(){
+  if(chatTimer) clearInterval(chatTimer);
+  chatTimer=setInterval(function(){
+    if(Math.random()<0.5) return;
+    var c=CREW[Math.floor(Math.random()*CREW.length)];
+    var line=CHAT_POOL[Math.floor(Math.random()*CHAT_POOL.length)];
+    pushChat({n:c.n, m:line, t:Date.now(), pt:Math.random()<0.4?S.point:'all', mine:false});
+  }, 11000);
+}
+function onOpenChatBanner(e){
+  if(OPENCHAT_URL) return;   /* 주소가 있으면 배너가 실제 링크로 열림 */
+  e.preventDefault();
+  openModal('<h3 class="mtitle">💬 헛챔질러 공식 오픈톡방</h3>'
+    +'<div class="mbody">아직 오픈톡방 주소가 연결되지 않았어요.<br>'
+    +'<span class="tl">정연님이 오픈톡방 링크를 연결하면 바로 이동해요.</span></div>',
+    '확인',null,null);
+}
+function copyOpenChat(){
+  if(!OPENCHAT_URL) return;
+  /* 폴백: 클립보드가 막힌 환경(카카오톡 인앱 등)에서는 주소 시트에서 길게 눌러 복사 */
+  function sheet(){
+    openModal('<h3 class="mtitle">💬 오픈톡방 주소</h3>'
+      +'<div class="mbody">아래 주소를 <span class="tl">길게 눌러 복사</span>한 뒤 카카오톡에 붙여넣으세요.</div>'
+      +'<div class="oturl" id="otUrlText">'+esc(OPENCHAT_URL)+'</div>'
+      +'<div class="mbody" style="margin-top:8px;font-size:11px;color:#8fb9c6">노란 배너를 누르면 오픈톡방이 바로 열려요.</div>',
+      '확인',null,null);
+    var el=document.getElementById('otUrlText');
+    if(el && window.getSelection && document.createRange){
+      try{
+        var r=document.createRange(); r.selectNodeContents(el);
+        var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      }catch(e){}
+    }
+  }
+  /* 1) 표준 클립보드 API (https 웹) */
+  var nav=window.navigator;
+  if(nav && nav.clipboard && typeof nav.clipboard.writeText==='function'){
+    try{
+      nav.clipboard.writeText(OPENCHAT_URL).then(function(){
+        toast('오픈톡방 주소를 복사했어요');
+      },sheet);
+      return;
+    }catch(e){}
+  }
+  /* 2) 옛 방식 (execCommand) */
+  var ok=false, ta=document.createElement('textarea');
+  ta.value=OPENCHAT_URL; ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+  document.body.appendChild(ta);
+  try{ ta.select(); ta.setSelectionRange(0,OPENCHAT_URL.length); ok=document.execCommand('copy'); }catch(e){ ok=false; }
+  document.body.removeChild(ta);
+  if(ok) toast('오픈톡방 주소를 복사했어요'); else sheet();
+}
+
+/* =====================================================================
+   16. 시작
+   ===================================================================== */
+var TABMAP={gear:'shop',dex:'aqua',rank:'me'};
+function switchTab(name){
+  if(TABMAP[name]) name=TABMAP[name];
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){ t.classList.remove('on'); });
+  var el=$('tab-'+name); if(el) el.classList.add('on');
+  Array.prototype.forEach.call(document.querySelectorAll('.tabb'),function(b){
+    b.classList.toggle('on', b.getAttribute('data-tab')===name);
+  });
+  if(name==='fish') renderFishTab();
+  if(name==='map'){ buildMap(); renderPtCard(); renderMissions(); }
+  if(name==='cooler') renderCooler();
+  if(name==='shop') renderShop();
+  if(name==='me') renderMe();
+  if(name==='aqua'){ renderAqua(); renderDex(); }
+  var fab=$('fabChat');
+  if(fab) fab.classList.toggle('hide', name!=='fish');
+  try{ sessionStorage.setItem('hcg:tab',name); }catch(e){}
+  window.scrollTo(0,0);
+}
+function setSub(name){
+  Array.prototype.forEach.call(document.querySelectorAll('.subtab'),function(b){
+    b.classList.toggle('on', b.getAttribute('data-sub')===name);
+  });
+  $('subTank').style.display=(name==='tank')?'':'none';
+  $('subDex').style.display=(name==='dex')?'':'none';
+  if(name==='dex') renderDex();
+}
+function boot(){
+  var firstRun=(function(){ try{ return localStorage.getItem(LS+'gold')==null; }catch(e){ return false; } })();
+  refreshTide();
+  refreshCond();
+  buildScene();
+  seedFeed();
+  seedChat();
+  renderAll();
+  updateChatDot();
+
+  $('hookBtn').addEventListener('click',onHookTap);
+  $('sellAll').addEventListener('click',onSellAll);
+  $('autoTg').addEventListener('click',onAutoToggle);
+  $('chatBtn').addEventListener('click',openChat);
+  $('fabChat').addEventListener('click',openChat);
+  $('chatClose').addEventListener('click',closeChat);
+  $('chatSend').addEventListener('click',sendChat);
+  $('chatInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); sendChat(); } });
+  $('chat').addEventListener('click',function(e){ if(e.target===$('chat')) closeChat(); });
+  $('otBanner').addEventListener('click',onOpenChatBanner);
+  $('otCopy').addEventListener('click',copyOpenChat);
+  $('feedMore').addEventListener('click',openChat);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cf]'),function(b){
+    b.addEventListener('click',function(){
+      chatFilter=b.getAttribute('data-cf');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-cf]'),function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      renderChat();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-sub]'),function(b){
+    b.addEventListener('click',function(){ setSub(b.getAttribute('data-sub')); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-f]'),function(b){
+    b.addEventListener('click',function(){
+      shopFilter=b.getAttribute('data-f');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-f]'),function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      renderShop();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.tabb'),function(b){
+    b.addEventListener('click',function(){ switchTab(b.getAttribute('data-tab')); });
+  });
+  $('layer').addEventListener('click',function(e){ if(e.target===$('layer')) closeModal(); });
+
+  var tab='fish';
+  try{ tab=sessionStorage.getItem('hcg:tab')||'fish'; }catch(e){}
+  switchTab(TABMAP[tab]||tab);
+
+  var hadLast=(S.lastSeen||0)>0;
+  var gap=Date.now()-(S.lastSeen||0);
+  S.lastSeen=Date.now(); save('lastSeen');
+
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){
+      stopLoop();
+      S.lastSeen=Date.now(); save('lastSeen');
+    }else{
+      refreshTide(); refreshCond(); renderHud();
+      var g=Date.now()-(S.lastSeen||0);
+      if(g>60000) settle(g); else { startLoop(); }
+    }
+  });
+  window.addEventListener('pagehide',function(){ S.lastSeen=Date.now(); save('lastSeen'); });
+  setInterval(function(){
+    var d=kstToday();
+    if(TIDE&&TIDE.date!==d){ refreshTide(); }
+    var wasDay=COND?COND.isDay:null;
+    refreshCond(); renderHud();
+    if(wasDay!==null&&wasDay!==COND.isDay) buildScene();
+    if($('tab-fish')&&$('tab-fish').classList.contains('on')) updateGauge(performance.now());
+  },60000);
+
+  startFeed();
+  startChatDrip();
+
+  if(hadLast&&gap>60000) settle(gap); else startLoop();
+
+  if(firstRun){
+    openModal('<h3 class="mtitle">🚤 헛챔질러 선상낚시</h3>'
+      +'<div class="mbody">· 그냥 두면 <span class="tl">자동으로 낚시</span>해요. 던지고·기다리고·끌어올리는 건 배가 다 해요.<br>'
+      +'· 입질 순간 <b>⚡ 챔질</b>을 누르면 대물·희귀 확률 보너스.<br>'
+      +'· 자리를 비워도 <b>최대 12시간</b> 조과를 챙겨 와요.<br>'
+      +'· 쿨러는 <b>판매</b>하면 골드, <b>도감</b>에 등록하면 절반 값 + 경험치, <b>수족관</b>에 넣으면 수조에서 자라요.</div>',
+      '출항하기',null,null);
+  }
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+</body>
+</html>
