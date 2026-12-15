@@ -1108,7 +1108,7 @@
         </div>
         <div>
           <label class="field-label" for="fCap">정원 (명)</label>
-          <input id="fCap" type="number" min="0" placeholder="예: 21">
+          <input id="fCap" type="number" min="0" placeholder="예: 21 (비우면 무제한)">
         </div>
       </div>
 
@@ -2530,7 +2530,7 @@ function seatModalHtml(t) {
       <div class="seat-head-title">${escapeHtml(t.title)}</div>
       <div class="seat-head-sub">${formatKoreanDate(t.date)}${t.endDate && t.endDate !== t.date ? ' ~ ' + formatKoreanDate(t.endDate) : ''} · ${escapeHtml(t.port || '-')} · ${escapeHtml(t.boat || '-')}</div>
     </div>
-    <div class="seat-meta">정원 <b>${lay.total}</b>자리 · 확정 <b>${lay.conf.length}</b>명 · <b>1번 ~ ${lay.total}번</b></div>
+    <div class="seat-meta">${lay.cap > 0 ? `정원 <b>${lay.total}</b>자리 · ` : '정원 무제한 · '}확정 <b>${lay.conf.length}</b>명 · <b>1번 ~ ${lay.total}번</b></div>
 
     <div class="seat-sec">
       <div class="seat-sec-title">🚗 운전자 지정석 <span class="seat-sec-hint">카풀 운전자 자리를 먼저 잡아 둡니다 (여러 명 가능)</span></div>
@@ -3686,8 +3686,8 @@ function renderTideCalendar() {
         const isFull = t.status === 'full' || (cap > 0 && (t.confirmed || []).length >= cap);
         const st = t.status === 'pre' ? ' pre' : (isFull ? ' full' : '');
         const conf = (t.confirmed || []).length;
-        const cnt = cap > 0 ? conf + '/' + cap : conf + '명';
-        return '<button type="button" class="tide-chip' + st + '" title="' + escapeHtml(t.title || '') + ' ' + cnt +
+        const cnt = capBadgeText(conf, cap);
+        return '<button type="button" class="tide-chip' + st + '" title="' + escapeHtml(t.title || '') + ' ' + capCountText(conf, cap) +
           '" onclick="openTripModal(\'' + tideJsStr(t.id) + '\')">' + escapeHtml(cont + calShortName(t)) +
           ' <span class="tide-chip-num">' + cnt + '</span></button>';
       }).join('') + '</div>';
@@ -3757,7 +3757,7 @@ function openCalTripPick(ds, trips) {
   body.innerHTML = trips.map(function (t) {
     const cap = Number(t.cap || 0);
     const conf = (t.confirmed || []).length;
-    const bits = [t.port, t.boat, cap > 0 ? conf + '/' + cap + '명' : conf + '명'].filter(Boolean).join(' · ');
+    const bits = [t.port, t.boat, capCountText(conf, cap)].filter(Boolean).join(' · ');
     return '<button type="button" class="cal-pick-item" onclick="closeModal(\'calPickModal\'); openTripModal(\'' + tideJsStr(t.id) + '\')">' +
       '<strong>' + escapeHtml(t.title || '출조') + '</strong>' +
       '<span>' + escapeHtml(bits) + '</span></button>';
@@ -3799,6 +3799,16 @@ function renderHeaderAndStats() {
     sel.appendChild(o);
   });
   if (Array.from(months).includes(prev)) sel.value = prev;
+}
+/* 정원 표시 — 정원이 없으면(0) '24명 · 무제한'으로 보여 준다 */
+function capCountText(confCount, cap) {
+  const c = Number(confCount) || 0, n = Number(cap) || 0;
+  return n > 0 ? c + '/' + n + '명' : c + '명 · 무제한';
+}
+/* 달력 배지처럼 좁은 칸 — 정원이 없으면 '24/∞' */
+function capBadgeText(confCount, cap) {
+  const c = Number(confCount) || 0, n = Number(cap) || 0;
+  return n > 0 ? c + '/' + n : c + '/∞';
 }
 function statusBadge(t) {
   const c = (t.confirmed || []).length, cap = Number(t.cap || 0);
@@ -3845,7 +3855,7 @@ function buildTripCard(t, opts) {
   const firstTide = autoTideRows(t)[0];
   const tideLine = tides || (firstTide ? ('7물때 ' + firstTide.a.name + ' · 8물때 ' + firstTide.b.name) : '');
   const mapUrl = mapLinkOf(t);
-  const capTxt = cap > 0 ? conf.length + '/' + cap + '명' : conf.length + '명';
+  const capTxt = capCountText(conf.length, cap);
   const stateCell = isPast ? '' : ((inConf || inWait)
           ? (lock.locked
               ? `<button class="btn-soft cancel-locked" disabled title="${escapeHtml(CANCEL_LOCK_MSG)}">🔒 ${inConf ? '취소' : '대기취소'} 잠김</button>`
@@ -4298,7 +4308,9 @@ function openTripModal(id) {
   document.getElementById('modalTripBody').innerHTML = `
     <div class="mt-meta">${formatKoreanDate(t.date)}${t.endDate && t.endDate !== t.date ? ' ~ ' + formatKoreanDate(t.endDate) : ''}</div>
     <div class="mt-meta2"><b>${escapeHtml(t.port || '-')}</b>${t.boat ? ` · ${escapeHtml(t.boat)}` : ''}${t.cost ? ` · ${formatCost(t.cost)}` : ''}${t.author ? `<span class="mt-author">· 등록 ${escapeHtml(t.author)}</span>` : ''}</div>
-    ${cap > 0 ? `<div class="mt-cap"><span class="mt-bar"><i style="width:${capPct}%"></i></span><span class="mt-capnum">${conf.length} / ${cap}<em> 정원</em></span></div>` : ''}
+    ${cap > 0
+      ? `<div class="mt-cap"><span class="mt-bar"><i style="width:${capPct}%"></i></span><span class="mt-capnum">${conf.length} / ${cap}<em> 정원</em></span></div>`
+      : `<div class="mt-cap"><span class="mt-capnum">확정 ${conf.length}명<em> · 정원 무제한</em></span></div>`}
     ${wxCardHtml()}
     ${promotionNoticeHtml(t)}
     <div class="mt-acts">
@@ -4563,7 +4575,7 @@ function openTripEdit(id) {
         </div>
         <div>
           <label class="field-label">정원 (명)</label>
-          <input id="eCap" type="number" min="0" value="${t.cap === '' || t.cap === null || t.cap === undefined ? '' : escapeHtml(t.cap)}">
+          <input id="eCap" type="number" min="0" placeholder="비우면 무제한" value="${t.cap === '' || t.cap === null || t.cap === undefined ? '' : escapeHtml(t.cap)}">
         </div>
       </div>
       <div class="form-grid-2">
@@ -5202,7 +5214,7 @@ if (_urlProfile.mode === 'prefill') {
   showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
 }
 restoreProfileFromBackup();
-const APP_BUILD_VERSION = '20261215_1720';
+const APP_BUILD_VERSION = '20261216_0012';
 (function checkAppVersion() {
   try {
     const cur = localStorage.getItem('hc_app_build');
