@@ -651,9 +651,9 @@ const key = new URLSearchParams(location.search).get('t') || '20';
 const trip = TRIPS[key] || TRIPS['20'];
 const stage = document.getElementById('stage');
 stage.innerHTML = '<h2>폭 336px (모달 안쪽 · 휴대폰 360px 화면)</h2>'
-  + '<div class="phone"><div id="wxCard"><div class="wx-loading">불러오는 중…</div></div></div>'
+  + '<div class="phone"><div class="wx-card" id="wxCard"><div class="wx-loading">불러오는 중…</div></div></div>'
   + '<h2>폭 528px (넓은 화면)</h2>'
-  + '<div class="phone wide"><div id="wxCard2"></div></div>';
+  + '<div class="phone wide"><div class="wx-card" id="wxCard2"></div></div>';
 wxStart(trip);
 /* 넓은 화면용 사본 — 같은 자료로 한 번 더 그린다 */
 const _render = wxRender;
