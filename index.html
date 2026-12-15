@@ -678,6 +678,42 @@
   .wx-sys { font-size: 9.5px; font-weight: 700; color: #7d8fa4; }
   .wx-sun { margin-left: auto; font-size: 10.5px; color: #9db2c8; white-space: nowrap; }
   .wx-sun b { color: #f1f6fb; font-weight: 800; }
+  .wx-pdot { margin-right: 3px; font-size: 11.5px; }
+  .wx-pbar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 10px 0;
+  }
+  .wx-pin {
+    flex: 1; min-width: 0; box-sizing: border-box;
+    padding: 6px 9px; border-radius: 9px; border: 1px solid #26374a;
+    background: #121b28; color: #eef5fb; font-family: inherit;
+    font-size: 11.5px; font-weight: 700; letter-spacing: -0.3px;
+    -webkit-appearance: none; appearance: none;
+  }
+  .wx-pin::placeholder { color: #6f8399; font-weight: 600; }
+  .wx-pin:focus { outline: none; border-color: #2f6f8f; background: #16212f; }
+  .wx-pbtn {
+    flex: none; padding: 6px 11px; border-radius: 9px;
+    border: 1px solid #2f6f8f; background: rgba(56, 189, 248, 0.16);
+    color: #bae6fd; font-family: inherit; font-size: 11px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
+  .wx-pbtn:active { background: rgba(56, 189, 248, 0.28); }
+  .wx-pmsg { padding: 0 10px; }
+  .wx-pmsg.wx-empty { display: none; }
+  .wx-pmsg-in {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 6px 0 0; font-size: 10.5px; font-weight: 700; line-height: 1.5; word-break: keep-all;
+  }
+  .wx-pnow { color: #8ad6f7; }
+  .wx-perr { color: #fca5a5; }
+  .wx-pfinding { color: #9db2c8; }
+  .wx-preset {
+    flex: none; padding: 2px 8px 3px; border-radius: 999px;
+    border: 1px solid #2f6f8f; background: rgba(56, 189, 248, 0.12);
+    color: #bae6fd; font-family: inherit; font-size: 10px; font-weight: 800;
+    cursor: pointer; white-space: nowrap;
+  }
   .wx-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 10px 0; }
   .wx-tab {
     padding: 4px 10px 5px; border-radius: 8px; border: 1px solid #26374a;
@@ -2157,11 +2193,14 @@ function autoTideModalHtml(t) {
 /* 카톡으로 보내 드리던 '물때와날씨' 다크 표를 출조 상세 모달 안에 그대로 넣는다.
    - 기상·파고: Open-Meteo(키 없음) — 오늘부터 16일 뒤까지, 과거 92일까지 준다
    - 물때: 사이트의 음력 계산기(tideInfoOf)를 그대로 쓴다
-   - 출항지 좌표: 아래 항구 표 → 지오코딩 순서로 찾는다 (모르는 지명만)
-   - 같은 항구·날짜는 캐시에 두어 다시 열 때 바로 뜬다 */
+   - 위치: 아래 좌표표(항구 + 낚시 포인트) → '위도,경도' 직접 입력 → 지오코딩 순서로 찾는다
+   - 기본은 출항지(집결지) 날씨, 입력칸에 포인트를 적으면 그곳 날씨로 바뀐다
+   - 같은 위치·날짜는 캐시에 두어 다시 열 때 바로 뜬다 */
 const WX_SOURCE = 'site';
-const WX_TAB_ATTR = function (d) { return 'onclick="wxPickDay(\'' + d + '\')"'; };
-const WX_RETRY_ATTR = function () { return 'onclick="wxRetry()"'; };
+const WX_TAB_ATTR = function (d) { return 'onclick=\"wxPickDay(\\'' + d + '\\')\"'; };
+const WX_RETRY_ATTR = function () { return 'onclick=\"wxRetry()\"'; };
+const WX_POINT_GO = 'onclick=\"wxPointGo()\"';
+const WX_POINT_RESET = 'onclick=\"wxPointReset()\"';
 const WX_HOURS = [0, 3, 6, 9, 12, 15, 18, 21];
 /* [별칭들, 위도, 경도] — 앞쪽 항구가 먼저 잡히도록 구체적인 이름을 위에 둔다 */
 const WX_PORTS = [
@@ -2205,6 +2244,92 @@ const WX_PORTS = [
   [['서산'], 36.7849, 126.4503],
   [['부안'], 35.7316, 126.7330]
 ];
+/* 낚시 포인트·섬 좌표표 — 출항지에서 나가 자주 보는 곳. 여기 있으면 지오코딩 없이 바로 뜬다.
+   (좌표는 OpenStreetMap Nominatim으로 하나씩 확인한 섬·항구 위치) */
+const WX_POINTS = [
+  /* ---- 서해권 ---- */
+  [['호도'], 36.2955, 126.2606],
+  [['녹도'], 36.2728, 126.2645],
+  [['황도'], 36.2333, 125.9647],
+  [['삽시도'], 36.3409, 126.3548],
+  [['원산도'], 36.3699, 126.4083],
+  [['효자도'], 36.3840, 126.4440],
+  [['안면도'], 36.5060, 126.3705],
+  [['가의도'], 36.6796, 126.0791],
+  [['격렬비열도', '격렬비도', '격렬비'], 36.6172, 125.5744],
+  [['어청도'], 36.1188, 125.9760],
+  [['연도', '군산연도'], 36.0819, 126.4364],
+  [['개야도'], 36.0389, 126.5487],
+  [['선유도'], 35.8185, 126.4245],
+  [['고군산군도', '고군산'], 35.8143, 126.4331],
+  [['무녀도'], 35.8025, 126.4244],
+  [['신시도'], 35.8200, 126.4646],
+  [['장자도'], 35.8108, 126.3978],
+  [['말도'], 35.8556, 126.3227],
+  [['십이동파도', '12동파도'], 35.9902, 126.2264],
+  [['위도'], 35.5944, 126.2790],
+  [['임자도'], 35.0976, 126.0863],
+  [['지도'], 35.0622, 126.2296],
+  [['증도'], 34.9868, 126.1610],
+  [['비금도'], 34.7616, 125.9258],
+  [['도초도'], 34.6970, 125.9619],
+  [['하의도'], 34.5997, 126.0383],
+  [['진도'], 34.4702, 126.2569],
+  [['덕적도'], 37.2419, 126.1156],
+  [['풍도'], 37.1079, 126.3870],
+  [['울도'], 37.0289, 125.9884],
+  [['입파도'], 37.1036, 126.5394],
+  [['국화도'], 37.0606, 126.5553],
+  [['영흥도'], 37.2561, 126.4590],
+  [['제부도'], 37.1686, 126.6226],
+  [['대부도'], 37.2517, 126.6007],
+  [['강화도'], 37.7104, 126.4347],
+  /* ---- 남해권 ---- */
+  [['거문도'], 34.0476, 127.3176],
+  [['백도', '거문도백도'], 34.0550, 127.5830],
+  [['초도', '여수초도'], 34.2311, 127.2463],
+  [['손죽도'], 34.2817, 127.3553],
+  [['안도', '여수안도'], 34.4854, 127.8150],
+  [['여수연도', '연도여수'], 34.4348, 127.7994],
+  [['금오도'], 34.5199, 127.7542],
+  [['돌산도'], 34.6594, 127.7703],
+  [['개도'], 34.5691, 127.6629],
+  [['백야도'], 34.6151, 127.6378],
+  [['나로도', '내나로도'], 34.5121, 127.4581],
+  [['외나로도'], 34.4441, 127.5086],
+  [['낭도'], 34.6066, 127.5520],
+  [['조발도'], 34.6347, 127.5620],
+  [['둔병도'], 34.6278, 127.5424],
+  [['완도'], 34.3449, 126.6911],
+  [['청산도'], 34.1834, 126.8811],
+  [['노화도'], 34.2039, 126.5914],
+  [['보길도'], 34.1519, 126.5438],
+  [['소안도'], 34.1554, 126.6541],
+  [['생일도'], 34.3209, 126.9821],
+  [['금당도'], 34.4309, 127.0548],
+  [['추자도'], 33.9620, 126.2970],
+  [['가거도'], 34.0716, 125.1084],
+  [['홍도'], 34.6914, 125.2003],
+  [['흑산도'], 34.6609, 125.4061],
+  [['매물도'], 34.6417, 128.5774],
+  [['욕지도'], 34.6319, 128.2511],
+  [['연화도'], 34.6439, 128.3567],
+  [['국도'], 34.5429, 128.4424],
+  [['좌사리도'], 34.5607, 128.3462],
+  [['한산도'], 34.7876, 128.4792],
+  [['미륵도'], 34.8023, 128.4044],
+  [['사량도'], 34.8301, 128.2120],
+  [['거제도'], 34.8711, 128.5901],
+  [['남해'], 34.8380, 127.8920],
+  /* ---- 동해·제주권 ---- */
+  [['울릉도'], 37.5011, 130.8586],
+  [['독도'], 37.2421, 131.8647],
+  [['우도', '제주우도'], 33.5073, 126.9550],
+  [['마라도'], 33.1185, 126.2675],
+  [['가파도'], 33.1701, 126.2716],
+  [['차귀도'], 33.3112, 126.1472],
+  [['성산포'], 33.4620, 126.9310]
+];
 const WX_CODE_MAP = {
   0: ['☀️', '맑음'], 1: ['🌤️', '맑음'], 2: ['⛅', '구름'], 3: ['☁️', '흐림'],
   45: ['🌫️', '안개'], 48: ['🌫️', '안개'],
@@ -2219,6 +2344,7 @@ const WX_CODE_MAP = {
 };
 const WX_LEVEL_TEXT = { good: '좋음', mid: '보통', bad: '나쁨' };
 const WX_TTL = 2 * 60 * 60 * 1000;
+const WX_PORT_PK = '__port__';
 const WX_DAY_CACHE = {};
 const WX_VIEW = {};
 let wxActive = null;
@@ -2232,9 +2358,19 @@ function wxLsSet(key, val) {
 function wxNormPlace(s) {
   return String(s || '').replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, '').trim();
 }
+/* '36.224, 126.079'처럼 위도·경도를 직접 적어도 알아본다 */
+function wxParseLatLon(s) {
+  const m = /^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,、 ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(String(s || ''));
+  if (!m) return null;
+  const lat = Number(m[1]), lon = Number(m[2]);
+  if (!isFinite(lat) || !isFinite(lon)) return null;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+  if (Math.abs(lat) > 60 && Math.abs(lon) < 1) return null;
+  return { lat: lat, lon: lon };
+}
 const WX_PORT_INDEX = (function () {
   const map = {};
-  WX_PORTS.forEach(function (row) {
+  WX_PORTS.concat(WX_POINTS).forEach(function (row) {
     row[0].forEach(function (name) {
       const k = wxNormPlace(name);
       if (k && !map[k]) map[k] = { lat: row[1], lon: row[2] };
@@ -2243,6 +2379,7 @@ const WX_PORT_INDEX = (function () {
   return map;
 })();
 const WX_PORT_KEYS = Object.keys(WX_PORT_INDEX).sort(function (a, b) { return b.length - a.length; });
+/* 좌표표에 있는 지명(정확히 일치 → 부분 일치)을 찾는다 */
 function wxLocalCoords(port) {
   const q = wxNormPlace(port);
   if (!q) return null;
@@ -2252,6 +2389,16 @@ function wxLocalCoords(port) {
     if (k.length >= 2 && q.indexOf(k) >= 0) return WX_PORT_INDEX[k];
   }
   return null;
+}
+/* 좌표표에 없어도 바로 알 수 있는 것(위도·경도 직접 입력 포함) */
+function wxQuickCoords(text) {
+  return wxParseLatLon(text) || wxLocalCoords(text);
+}
+function wxPointKeyName(text) {
+  return wxNormPlace(text) || String(text || '').trim();
+}
+function wxPointLabel(text) {
+  return String(text || '').replace(/\s+/g, ' ').trim();
 }
 function wxClockText() {
   const n = new Date(Date.now() + 9 * 3600 * 1000);
@@ -2332,7 +2479,7 @@ function wxCacheWrite(key, day) {
   const all = wxLsGet('hc_wx_days_v1', {}) || {};
   all[key] = entry;
   const keys = Object.keys(all).sort(function (a, b) { return all[a].at - all[b].at; });
-  while (keys.length > 48) { delete all[keys.shift()]; }
+  while (keys.length > 60) { delete all[keys.shift()]; }
   wxLsSet('hc_wx_days_v1', all);
 }
 function wxCacheDrop(key) {
@@ -2414,7 +2561,7 @@ async function wxLoadDays(lat, lon, dates) {
   });
   return out;
 }
-/* 표에 없는 지명만 지오코딩으로 찾는다 */
+/* 좌표표에 없는 지명만 지오코딩으로 찾는다 */
 async function wxGeocodePlace(port) {
   const q = wxNormPlace(port);
   if (!q) return null;
@@ -2449,22 +2596,47 @@ async function wxGeocodePlace(port) {
   return found;
 }
 
-/* ---- 그리기 ---- */
+/* ---- 보는 위치(집결지 ↔ 입력한 포인트) ---- */
 function wxView(t) {
   const days = tripDayList(t);
   let st = WX_VIEW[t.id];
-  if (!st) st = WX_VIEW[t.id] = { date: '', data: {}, coords: undefined, err: '', busy: false };
+  if (!st) {
+    st = WX_VIEW[t.id] = {
+      date: '', days: [], data: {}, coords: undefined,
+      point: '', pkey: '', pcoords: {}, input: '',
+      err: '', perr: '', pfinding: '', busy: false, pending: false
+    };
+  }
   if (days.indexOf(st.date) < 0) st.date = days[0] || '';
   st.trip = t; st.days = days;
   return st;
 }
+function wxPointKey(st) { return st.point ? (st.pkey || wxPointKeyName(st.point)) : WX_PORT_PK; }
+function wxDataKey(st, d) { return wxPointKey(st) + '|' + d; }
+function wxCurrentDay(st) { return (st && st.date && wxDataKey(st, st.date)) ? (st.data[wxDataKey(st, st.date)] || null) : null; }
+function wxCurrentCoords(st) {
+  const pk = wxPointKey(st);
+  if (pk === WX_PORT_PK) return st.coords || null;
+  return (st.pcoords && st.pcoords[pk]) || null;
+}
 function wxCardHtml() {
-  return '<div class="wx-card" id="wxCard"><div class="wx-loading">기상·물때표 불러오는 중…</div></div>';
+  return '<div class="wx-card" id="wxCard">'
+    + '<div id="wxHead"><div class="wx-loading">기상·물때표 불러오는 중…</div></div>'
+    + '<div class="wx-pbar">'
+    + '<input type="text" class="wx-pin" id="wxPointInput" autocomplete="off" spellcheck="false" '
+    + 'placeholder="포인트 입력 (예: 외연도, 어청도, 거문도)" aria-label="포인트 이름">'
+    + '<button type="button" class="wx-pbtn" ' + WX_POINT_GO + '>조회</button>'
+    + '</div>'
+    + '<div class="wx-pmsg" id="wxPMsg"></div>'
+    + '<div id="wxTabs"></div>'
+    + '<div id="wxBody"><div class="wx-loading">기상·물때표 불러오는 중…</div></div>'
+    + '<div id="wxFoot"></div>'
+    + '</div>';
 }
 function wxStart(t) {
   const st = wxView(t);
   wxActive = st;
-  st.err = '';
+  st.err = ''; st.perr = ''; st.pfinding = '';
   wxRender(t);
   wxEnsure(t);
 }
@@ -2472,22 +2644,79 @@ async function wxEnsure(t) {
   const st = wxView(t);
   const d = st.date;
   if (!d || wxDayStatus(d) !== 'ok') return;
-  if (st.data[d] || st.busy) return;
+  const pk = wxPointKey(st);
+  if (st.data[pk + '|' + d]) return;
+  /* 이미 받아 오는 중이면, 끝난 뒤 이 위치로 다시 받는다 */
+  if (st.busy) { st.pending = true; return; }
   st.busy = true;
   st.err = '';
   try {
-    if (st.coords === undefined) st.coords = wxLocalCoords(t.port) || await wxGeocodePlace(t.port);
-    if (!st.coords) { st.err = 'nocoord'; return; }
+    let coords = wxCurrentCoords(st);
+    if (!coords && pk === WX_PORT_PK) {
+      if (st.coords === undefined) st.coords = wxLocalCoords(t.port) || await wxGeocodePlace(t.port);
+      coords = wxCurrentCoords(st);
+    }
+    if (!coords) { st.err = 'nocoord'; return; }
     const ok = st.days.filter(function (x) { return wxDayStatus(x) === 'ok'; });
-    const days = await wxLoadDays(st.coords.lat, st.coords.lon, ok);
-    Object.keys(days).forEach(function (k) { if (days[k]) st.data[k] = days[k]; });
-    if (!st.data[d]) st.err = 'nofetch';
+    const days = await wxLoadDays(coords.lat, coords.lon, ok);
+    const pkNow = wxPointKey(st);
+    if (pkNow !== pk) return;
+    Object.keys(days).forEach(function (k) { if (days[k]) st.data[pkNow + '|' + k] = days[k]; });
+    if (!st.data[pkNow + '|' + d]) st.err = 'nofetch';
   } catch (e) {
     st.err = 'nofetch';
   } finally {
     st.busy = false;
+    const again = st.pending;
+    st.pending = false;
     if (wxActive === st) wxRender(t);
+    if (again && wxActive === st) wxEnsure(t);
   }
+}
+/* 입력한 포인트를 지금 보고 있는 위치로 삼는다 */
+function wxCommitPoint(st, t, text, key, coords) {
+  st.pcoords[key] = coords;
+  st.point = wxPointLabel(text);
+  st.pkey = key;
+  st.input = text;
+  st.perr = ''; st.pfinding = ''; st.err = '';
+  wxRender(t);
+  wxEnsure(t);
+}
+async function wxPointGo() {
+  const st = wxActive, t = st && st.trip;
+  if (!st || !t) return;
+  const input = document.getElementById('wxPointInput');
+  const raw = String(input ? input.value : (st.input || '')).replace(/\s+/g, ' ').trim();
+  st.input = raw;
+  if (!raw) { wxPointReset(); return; }
+  const key = wxPointKeyName(raw);
+  if (key === WX_PORT_PK) { return; }
+  if (key === wxNormPlace(t.port || '')) { wxPointReset(); return; }
+  const quick = wxQuickCoords(raw);
+  if (quick) { wxCommitPoint(st, t, raw, key, quick); return; }
+  if (st.pcoords[key]) { wxCommitPoint(st, t, raw, key, st.pcoords[key]); return; }
+  /* 좌표표에 없으면 지오코딩 — 그동안 아래 기존 날씨는 그대로 둔다 */
+  st.pfinding = wxPointLabel(raw);
+  st.perr = '';
+  wxRender(t);
+  let found = null;
+  try { found = await wxGeocodePlace(raw); } catch (e) { found = null; }
+  if (wxActive !== st) return;
+  st.pfinding = '';
+  if (!found) { st.perr = wxPointLabel(raw); wxRender(t); return; }
+  wxCommitPoint(st, t, raw, key, found);
+}
+/* 다시 집결지(출항지) 날씨로 */
+function wxPointReset() {
+  const st = wxActive, t = st && st.trip;
+  if (!st || !t) return;
+  st.point = ''; st.pkey = ''; st.input = '';
+  st.perr = ''; st.pfinding = ''; st.err = '';
+  const input = document.getElementById('wxPointInput');
+  if (input) input.value = '';
+  wxRender(t);
+  wxEnsure(t);
 }
 function wxPickDay(date) {
   const st = wxActive;
@@ -2501,12 +2730,16 @@ function wxRetry() {
   const st = wxActive;
   if (!st || !st.trip) return;
   const d = st.date;
-  delete st.data[d];
+  const pk = wxPointKey(st);
+  delete st.data[pk + '|' + d];
   st.err = '';
-  if (st.coords) wxCacheDrop(wxDayKey(st.coords.lat, st.coords.lon, d));
+  const c = wxCurrentCoords(st);
+  if (c) wxCacheDrop(wxDayKey(c.lat, c.lon, d));
   wxRender(st.trip);
   wxEnsure(st.trip);
 }
+
+/* ---- 그리기 ---- */
 function wxTabHtml(d, cur) {
   const dt = new Date(d + 'T00:00:00');
   const on = d === cur;
@@ -2515,15 +2748,34 @@ function wxTabHtml(d, cur) {
 }
 function wxRender(t) {
   const st = wxView(t);
-  const card = document.getElementById('wxCard');
-  if (!card) return;
-  const day = st.data[st.date] || null;
-  card.innerHTML = wxHeadHtml(t, st.date, day)
-    + (st.days.length > 1 ? '<div class="wx-tabs">' + st.days.map(function (d) { return wxTabHtml(d, st.date); }).join('') + '</div>' : '')
-    + '<div id="wxBody">' + wxBodyHtml(t, st) + '</div>'
-    + wxFootHtml(st);
+  const head = document.getElementById('wxHead');
+  if (!head) return;
+  const day = wxCurrentDay(st);
+  head.innerHTML = wxHeadHtml(t, st, day);
+  const msg = document.getElementById('wxPMsg');
+  if (msg) {
+    msg.innerHTML = wxPointMsgHtml(t, st);
+    msg.className = 'wx-pmsg' + (msg.innerHTML ? '' : ' wx-empty');
+  }
+  const tabs = document.getElementById('wxTabs');
+  if (tabs) {
+    tabs.innerHTML = st.days.length > 1
+      ? '<div class="wx-tabs">' + st.days.map(function (d) { return wxTabHtml(d, st.date); }).join('') + '</div>'
+      : '';
+  }
+  const body = document.getElementById('wxBody');
+  if (body) body.innerHTML = wxBodyHtml(t, st);
+  const foot = document.getElementById('wxFoot');
+  if (foot) foot.innerHTML = wxFootHtml(st);
+  const input = document.getElementById('wxPointInput');
+  if (input) {
+    const want = st.input || '';
+    if (document.activeElement !== input && input.value !== want) input.value = want;
+    if (!want) input.value = '';
+  }
 }
-function wxHeadHtml(t, date, day) {
+function wxHeadHtml(t, st, day) {
+  const date = st.date;
   const dt = date ? new Date(date + 'T00:00:00') : null;
   const ok = dt && !isNaN(dt.getTime());
   const curYear = Number(kstTodayStr().slice(0, 4));
@@ -2536,8 +2788,11 @@ function wxHeadHtml(t, date, day) {
     tip = '음력 ' + ti.lunarDay + '일 · 서해 7물때식 ' + ti.name + ' ' + ti.label +
       (ti8 ? ' / 남해·동해 8물때식 ' + ti8.name + ' ' + ti8.label : '');
   }
+  const title = st.point ? (st.point + '') : (t.port || '출항지 미정');
   let h = '<div class="wx-head">';
-  h += '<div class="wx-row1"><div class="wx-port">' + escapeHtml(t.port || '출항지 미정')
+  h += '<div class="wx-row1"><div class="wx-port">'
+    + (st.point ? '<span class="wx-pdot">📍</span>' : '')
+    + escapeHtml(title)
     + '<em>' + md + ' (' + wd + ')</em></div></div>';
   h += '<div class="wx-row2">';
   if (ti) {
@@ -2548,13 +2803,29 @@ function wxHeadHtml(t, date, day) {
   h += '</div></div>';
   return h;
 }
+/* 입력칸 아래 한 줄 — 지금 보는 포인트 표시 / 찾는 중 / 못 찾음 안내 */
+function wxPointMsgHtml(t, st) {
+  const base = t.port ? wxPointLabel(t.port) : '집결지';
+  if (st.pfinding) {
+    return '<div class="wx-pmsg-in"><span class="wx-pfinding">⌛ \'' + escapeHtml(st.pfinding) + '\' 위치 찾는 중…</span></div>';
+  }
+  if (st.perr) {
+    return '<div class="wx-pmsg-in"><span class="wx-perr">\'' + escapeHtml(st.perr)
+      + '\' 위치를 찾지 못했어요. 섬·항구 이름으로 다시 입력해 주세요.</span></div>';
+  }
+  if (st.point) {
+    return '<div class="wx-pmsg-in"><span class="wx-pnow">📍 ' + escapeHtml(st.point) + ' 기준</span>'
+      + '<button type="button" class="wx-preset" ' + WX_POINT_RESET + '>↩ ' + escapeHtml(base) + '으로</button></div>';
+  }
+  return '';
+}
 function wxBodyHtml(t, st) {
   const d = st.date;
   const status = wxDayStatus(d);
   if (status === 'future') return wxNoticeHtml('future', d);
   if (status === 'old') return wxNoticeHtml('old', d);
+  const day = wxCurrentDay(st);
   if (st.err) return wxNoticeHtml(st.err, d);
-  const day = st.data[d];
   if (!day) return '<div class="wx-loading">기상 예보 불러오는 중…</div>';
   return wxTableHtml(day, t);
 }
@@ -2636,7 +2907,7 @@ function wxTableHtml(day, t) {
   return h + '</div>';
 }
 function wxFootHtml(st) {
-  const day = st.data[st.date];
+  const day = wxCurrentDay(st);
   let h = '';
   if (day) {
     h += '<span class="wx-good"><b>■</b></span> 바람 ≤6 좋음 · <span class="wx-mid"><b>■</b></span> ≤9 보통 · <span class="wx-bad"><b>■</b></span> 9 초과 나쁨<br>';
@@ -2646,6 +2917,32 @@ function wxFootHtml(st) {
   h += past + '기상·파고 Open-Meteo · 물때는 음력 자동 계산 · ' + wxClockText() + ' 기준';
   return '<div class="wx-foot">' + h + '</div>';
 }
+
+/* ---- 입력칸 조작: Enter로 바로 조회, 모달을 닫으면 집결지로 되돌린다 ---- */
+document.addEventListener('keydown', function (e) {
+  const t = e.target;
+  if (t && t.id === 'wxPointInput' && (e.key === 'Enter' || e.keyCode === 13)) {
+    e.preventDefault();
+    wxPointGo();
+  }
+});
+document.addEventListener('input', function (e) {
+  const t = e.target;
+  if (t && t.id === 'wxPointInput' && wxActive) wxActive.input = t.value;
+});
+(function () {
+  const modal = document.getElementById('tripModal');
+  if (!modal || !window.MutationObserver) return;
+  new MutationObserver(function () {
+    if (modal.classList.contains('open')) return;
+    Object.keys(WX_VIEW).forEach(function (k) {
+      const s = WX_VIEW[k];
+      if (!s) return;
+      s.point = ''; s.pkey = ''; s.input = '';
+      s.perr = ''; s.pfinding = ''; s.err = '';
+    });
+  }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+})();
 
 /* ---- 월간 달력 ---- */
 let calView = null;
@@ -4156,7 +4453,7 @@ if (_urlProfile.mode === 'prefill') {
   showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
 }
 restoreProfileFromBackup();
-const APP_BUILD_VERSION = '20261215_1130';
+const APP_BUILD_VERSION = '20261215_1315';
 (function checkAppVersion() {
   try {
     const cur = localStorage.getItem('hc_app_build');
