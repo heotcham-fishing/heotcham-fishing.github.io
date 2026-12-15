@@ -490,7 +490,7 @@
     box-shadow: 0 12px 36px rgba(0,0,0,0.24);
   }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-  /* ===== 배 자리 추첨 (운영진 전용) ===== */
+  /* ===== 배 자리 추첨 (모든 회원) ===== */
   .seat-head { margin-bottom: 8px; }
   .seat-head-title { font-size: 15.5px; font-weight: 800; }
   .seat-head-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
@@ -2311,8 +2311,9 @@ function seatSaveState(id, st) {
 function seatLoadState(id) {
   try { const all = JSON.parse(lsGet('hc_seat_draws_v1') || '{}'); return all[id] || null; } catch (e) { return null; }
 }
-/* ================= 자리 추첨 (운영진 전용) ================= */
-/* 모든 출조 상세에서 쓸 수 있다. 운영진(isStaff())만 버튼이 보이고 열 수 있다.
+/* ================= 자리 추첨 (모든 회원) ================= */
+/* 모든 회원이 출조 상세에서 쓸 수 있다 (버튼도 누구에게나 보인다).
+   결과는 이 브라우저(localStorage)에만 남으므로 기기마다 다를 수 있다.
    좌현·우현은 나누지 않는다 — 1번부터 정원(또는 확정 인원) N번까지 번호 하나로만 배정한다.
    순서: ① 운전자 지정석 ② 일행 붙어앉기(연속 번호) ③ 나머지는 Fisher-Yates 로 섞어 랜덤 배정.
    추첨이 끝나면 출조 상세의 확정 명단도 자리 번호순으로 보여 주고, [초기화]로 모두 지운다. */
@@ -2606,7 +2607,6 @@ function seatText(t, res) {
 }
 /* ---------- 열기 / 닫기 / 버튼 ---------- */
 function openSeatDraw(tripId) {
-  if (!isStaff()) { showToast('운영진만 자리 추첨을 할 수 있습니다'); return; }
   const t = seatTrips().find(function (x) { return x.id === tripId; });
   if (!t) return;
   seatTripId = tripId;
@@ -2643,7 +2643,6 @@ function seatRemoveName(st, name) {
 function seatAct(op, idx) {
   const t = seatTrips().find(function (x) { return x.id === seatTripId; });
   if (!t) return;
-  if (!isStaff()) { showToast('운영진만 자리 추첨을 할 수 있습니다'); return; }
   const st = seatStateOf(t);
   const lay = seatLayout(t);
   if (op !== 'reset') seatResetArmed = false;
@@ -4296,7 +4295,7 @@ function openTripModal(id) {
     <div class="mt-acts">
       <button type="button" class="tc-btn" onclick="copyTripLink('${escapeJs(t.id)}')">🔗 링크</button>
       <a class="tc-btn" href="${escapeHtml(mapLinkOf(t))}" target="_blank" rel="noopener">지도</a>
-      ${staff ? `<button type="button" class="tc-btn" onclick="openSeatDraw('${escapeJs(t.id)}')">🎲 자리 추첨</button>` : ''}
+      <button type="button" class="tc-btn" onclick="openSeatDraw('${escapeJs(t.id)}')">🎲 자리 추첨</button>
     </div>
     ${payBar}
     <div class="roster-head">
@@ -5194,7 +5193,7 @@ if (_urlProfile.mode === 'prefill') {
   showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
 }
 restoreProfileFromBackup();
-const APP_BUILD_VERSION = '20261215_1710';
+const APP_BUILD_VERSION = '20261215_1720';
 (function checkAppVersion() {
   try {
     const cur = localStorage.getItem('hc_app_build');
