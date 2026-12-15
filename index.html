@@ -6,216 +6,268 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#123f4d">
+<meta name="theme-color" content="#0f5c55">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <title>🎣 헛챔질러 · Fishing Club · 출조 통합 관리</title>
 <style>
+  @font-face {
+    font-family: 'Pretendard';
+    src: url('assets/PretendardVariable.woff2') format('woff2-variations');
+    font-weight: 45 920; font-style: normal; font-display: swap;
+  }
   :root {
-    --bg: #eef2f6;
+    --bg: #f6f8fa;
     --card: #ffffff;
-    --card-soft: #e8f1f5;
-    --navy-deep: #0b2d39;
-    --navy: #123f4d;
-    --teal: #16697d;
-    --teal-dark: #115566;
-    --text: #14232b;
-    --muted: #63757f;
-    --border: #dbe5ec;
-    --pill-bg: #e7eef3;
-    --pill-text: #20424f;
-    --badge-open-bg: #dff2f7;
-    --badge-open-text: #0f5f73;
-    --badge-full-bg: #fde8e8;
-    --badge-full-text: #b42318;
-    --badge-pre-bg: #f1f5f9;
-    --badge-pre-text: #475569;
-    --beige: #fdf4e2;
-    --beige-line: #f0e3c8;
-    --beige-text: #7a6a4f;
-    --shadow: 0 4px 16px rgba(14, 61, 77, 0.07);
-    --radius: 20px;
+    --card-soft: #f7f8fa;
+    --navy-deep: #0b3b36;
+    --navy: #0f5c55;
+    --teal: #0f766e;
+    --teal-dark: #0a5c56;
+    --text: #101418;
+    --muted: #6b7582;
+    --border: #eceef1;
+    --pill-bg: #f7f8fa;
+    --pill-text: #48525e;
+    --badge-open-bg: #e7f5f3;
+    --badge-open-text: #0a6b60;
+    --badge-full-bg: #fdeff1;
+    --badge-full-text: #c02b3c;
+    --badge-pre-bg: #f1f3f5;
+    --badge-pre-text: #78828e;
+    --beige: #fdf8ee;
+    --beige-line: #f0e6cd;
+    --beige-text: #7a6636;
+    --shadow: 0 1px 2px rgba(16, 24, 32, 0.045);
+    --radius: 14px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0;
     background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
-    font-size: 15px; line-height: 1.45;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    font-size: 14px; line-height: 1.45; letter-spacing: -0.2px;
     overflow-x: hidden;
   }
   .app-header {
-    background: linear-gradient(135deg, var(--navy-deep), var(--navy));
+    background: linear-gradient(120deg, #0b3b36 0%, #0f5c55 100%);
     color: #fff;
-    padding: 18px 16px 20px;
+    padding: 12px 14px 13px;
   }
   .app-header-inner, .container {
     max-width: 780px;
     margin: 0 auto;
   }
   .brand-title {
-    font-size: 22px; font-weight: 800; margin: 0;
-    display: flex; align-items: center; gap: 8px;
+    font-size: 17px; font-weight: 800; margin: 0; letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 6px;
   }
   .brand-sub {
-    font-size: 12px; color: rgba(255,255,255,0.78); margin-top: 3px;
+    font-size: 10.5px; color: rgba(255,255,255,0.68); margin-top: 2px; letter-spacing: 0;
   }
   .container {
-    padding: 14px 14px calc(36px + env(safe-area-inset-bottom));
-    display: flex; flex-direction: column; gap: 14px;
+    padding: 10px 12px calc(30px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 10px;
   }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px 16px;
+    padding: 12px 12px;
     box-shadow: var(--shadow);
     min-width: 0;
   }
   .panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .user-bar {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 9px;
   }
-  .user-name { font-size: 17px; font-weight: 800; }
-  .user-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .user-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .user-name { font-size: 15px; font-weight: 800; letter-spacing: -0.4px; }
+  .user-role {
+    display: inline-block; font-size: 10.5px; font-weight: 800; color: #0a6b60;
+    background: #e7f5f3; border-radius: 5px; padding: 1px 6px; margin-top: 3px;
+  }
+  .user-actions { display: flex; gap: 5px; flex-wrap: wrap; }
   .btn-soft {
-    background: var(--pill-bg); color: var(--pill-text);
-    border: 1px solid var(--border); border-radius: 10px;
-    padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    background: #fff; color: var(--pill-text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+    letter-spacing: -0.2px;
   }
   /* 모집전(오픈 전) — 누를 수 없는 신청 자리 */
   .btn-soft:disabled, .btn-soft.pre-locked { opacity: 0.55; cursor: not-allowed; }
   .btn-primary {
     background: var(--teal); color: #fff;
-    border: none; border-radius: 12px;
-    padding: 11px 16px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
-    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    border: none; border-radius: 9px;
+    padding: 9px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    letter-spacing: -0.2px;
   }
   .btn-primary:active { background: var(--teal-dark); }
   .btn-block { width: 100%; }
   .btn-danger {
-    background: #fee2e2; color: #b91c1c;
-    border: none; border-radius: 12px;
-    padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    background: #fdeff1; color: #c02b3c;
+    border: 1px solid #f7dce0; border-radius: 9px;
+    padding: 7px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit;
   }
   .stats-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
   }
   .stat-box {
-    background: var(--card-soft); border-radius: 14px;
-    padding: 12px 8px; text-align: center; cursor: pointer;
+    background: var(--card-soft); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 4px; text-align: center; cursor: pointer;
   }
-  .stat-num { font-size: 22px; font-weight: 800; }
-  .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  /* 🔔 운영진 알림 띠 — 운영진에게만 보인다 */
-  .staff-notice {
-    background: var(--beige); border: 1px solid var(--beige-line);
-    border-radius: 16px; padding: 12px; margin-bottom: 12px; min-width: 0;
+  .stat-num { font-size: 17px; font-weight: 800; letter-spacing: -0.5px; }
+  .stat-label { font-size: 10.5px; color: var(--muted); margin-top: 1px; font-weight: 700; }
+  /* 🔔 운영진 알림 — 큰 배너 대신 옅은 1줄 칩, 누를 때만 목록이 펼쳐진다 */
+  .staff-notice { margin: 0 0 8px; min-width: 0; }
+  .sn-chip {
+    display: flex; width: 100%; align-items: center; gap: 5px;
+    background: var(--beige); border: 1px solid var(--beige-line); border-radius: 8px;
+    padding: 6px 9px; font-size: 11.5px; font-weight: 800; color: var(--beige-text);
+    font-family: inherit; cursor: pointer; letter-spacing: -0.2px;
   }
-  .staff-notice-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-  .staff-notice-title { font-size: 13.5px; font-weight: 800; color: var(--beige-text); }
-  .staff-notice-count {
-    font-size: 11.5px; font-weight: 800; color: var(--beige-text);
-    background: var(--card); border: 1px solid var(--beige-line); border-radius: 999px; padding: 2px 8px;
+  .sn-chip b {
+    background: #fff; border: 1px solid var(--beige-line); border-radius: 4px;
+    padding: 0 5px; font-size: 10.5px; font-weight: 800;
   }
-  .staff-notice-list { display: flex; flex-direction: column; gap: 6px; }
+  .sn-chip .sn-cv { margin-left: auto; font-size: 8px; color: #a8925f; }
+  .sn-list { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
   .staff-notice-row {
     display: block; width: 100%; text-align: left; cursor: pointer;
-    background: var(--card); border: 1px solid var(--beige-line); border-radius: 12px;
-    padding: 9px 10px; font-family: inherit;
+    background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 9px; font-family: inherit;
   }
-  .staff-notice-row:active { filter: brightness(0.97); }
-  .sn-top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--text); }
+  .staff-notice-row:active { filter: brightness(0.98); }
+  .sn-top { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; color: var(--text); }
   .sn-date {
-    flex: none; font-size: 11.5px; font-weight: 800; color: var(--beige-text);
-    background: var(--beige); border: 1px solid var(--beige-line); border-radius: 8px; padding: 1px 6px;
+    flex: none; font-size: 10px; font-weight: 800; color: var(--beige-text);
+    background: var(--beige); border: 1px solid var(--beige-line); border-radius: 5px; padding: 0 5px;
   }
   .sn-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sn-go { flex: none; font-size: 11.5px; color: var(--muted); font-weight: 700; }
-  .sn-line { font-size: 12px; color: var(--beige-text); margin-top: 3px; line-height: 1.4; word-break: keep-all; }
-  .sn-tag { font-weight: 800; }
+  .sn-go { flex: none; font-size: 10px; color: var(--muted); font-weight: 700; }
+  .sn-line { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; word-break: keep-all; }
+  .sn-tag { font-weight: 800; color: var(--beige-text); }
   .top-king-head {
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px;
   }
-  .top-king-title { font-size: 16px; font-weight: 800; margin: 0; }
-  .top-king-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  .rank-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .top-king-title { font-size: 14.5px; font-weight: 800; margin: 0; letter-spacing: -0.4px; }
+  .top-king-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+  .rank-list { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
+  .king-filter { display: flex; align-items: center; gap: 6px; margin: 2px 0 8px; }
+  .king-filter .field-label { margin: 0; }
+  .king-filter select { width: auto; min-width: 106px; }
   .rank-row {
     display: flex; align-items: center; justify-content: space-between;
-    background: var(--card-soft); padding: 10px 12px; border-radius: 12px; font-size: 14px;
+    background: var(--card-soft); padding: 7px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
   }
   .rank-pill {
     background: var(--badge-open-bg); color: var(--badge-open-text);
-    font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    font-weight: 800; font-size: 10.5px; padding: 2px 7px; border-radius: 5px;
   }
-  /* 참가자 명단 행 — 위 줄에 이름(전체 표시), 아래 줄에 인원체크·입금·수정·삭제 버튼.
-     이름은 폰 폭 320px에서도 …으로 잘리지 않고 줄바꿈해서 다 보인다. */
+  label.field-label { margin: 10px 0 4px; font-size: 12px; font-weight: 800; color: var(--muted); }
+  /* 참가자 명단 — 평소엔 한 줄(번호·이름·입금 칩), [관리]를 켜면 그 아래에 인원체크·수정·삭제 */
+  .roster {
+    border: 1px solid var(--border); border-radius: 9px; overflow: hidden;
+    background: #fff; margin-bottom: 3px;
+  }
   .part-row {
-    display: flex; flex-direction: column; align-items: stretch; gap: 7px;
-    background: var(--card-soft); padding: 9px 10px; border-radius: 12px; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 7px; padding: 6px 9px;
+    background: #fff; border-top: 1px solid var(--border); min-width: 0;
   }
-  .part-main { min-width: 0; }
+  .part-row:first-child { border-top: 0; }
+  .part-row.manage { flex-wrap: wrap; }
+  .part-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; }
   .part-name {
-    display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap;
-    font-size: 14px; font-weight: 700; line-height: 1.35;
-    white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
-    overflow: visible; text-overflow: clip;
+    display: flex; align-items: baseline; gap: 5px; min-width: 0;
+    font-size: 12px; font-weight: 700; line-height: 1.3;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .part-name .part-idx { flex: 0 0 auto; color: var(--muted); font-weight: 800; font-size: 11.5px; }
-  .part-name-text { min-width: 0; }
+  .part-name .part-idx { flex: 0 0 auto; color: #b3bac3; font-weight: 800; font-size: 9.5px; min-width: 13px; text-align: right; }
+  .part-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .part-note {
-    font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 3px;
-    white-space: normal; word-break: keep-all; overflow-wrap: anywhere;
+    font-size: 9.5px; color: var(--muted); font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46%;
   }
-  .part-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .part-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; margin-left: auto; }
+  .part-row.manage .part-actions { flex: 1 1 100%; margin: 5px 0 0; }
   .part-btn {
     border: 1px solid var(--border); background: #fff; color: var(--pill-text);
-    border-radius: 9px; padding: 6px 9px; font-size: 11.5px; font-weight: 800;
-    font-family: inherit; cursor: pointer; white-space: nowrap; line-height: 1.35;
+    border-radius: 5px; padding: 3px 6px; font-size: 9.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; white-space: nowrap; line-height: 1.3;
+    letter-spacing: -0.2px;
   }
   .part-btn:active { transform: translateY(1px); }
   .part-btn.att { color: var(--teal-dark); }
   .part-btn.att.on { background: var(--teal); border-color: var(--teal); color: #fff; }
-  .part-btn.edit { color: var(--teal-dark); background: #eaf6f8; border-color: #cfe8ec; }
-  .part-btn.del { color: #b91c1c; background: #fee2e2; border-color: #fecaca; }
-  /* 입금 토글 — 미입금(주황)과 입금완료(초록)를 한 버튼으로: 상태 표시를 겸하고 누르면 바뀐다.
-     요약(💰 입금완료 N명 · 미입금 M명)과 필터 칩은 그대로 운영진에게만 보인다. */
-  .part-btn.pay { color: #92400e; background: #fef3c7; border-color: #fde68a; }
-  .part-btn.pay.paid { color: #166534; background: #dcfce7; border-color: #bbf7d0; }
-  .pay-summary { background: var(--card-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
-  .pay-summary-line { font-size: 13px; font-weight: 800; }
-  .pay-summary-line .done { color: #166534; }
-  .pay-summary-line .wait { color: #b42318; }
-  .pay-chips { display: flex; gap: 6px; margin-top: 8px; }
+  .part-btn.edit { color: var(--teal-dark); background: #f2faf9; border-color: #d5ebe7; }
+  .part-btn.del { color: #c02b3c; background: #fdeff1; border-color: #f7dce0; }
+  .part-btn.pay { color: #9a6b2f; background: #fdf6ec; border-color: #f1e4cf; }
+  .part-btn.pay.paid { color: #0a6b60; background: #e7f5f3; border-color: #c9e8e3; }
+  /* 입금 상태 칩 — 운영진은 눌러서 바꾸고, 회원에게는 읽기 표시로만 보인다 */
+  .pay-state {
+    flex: 0 0 auto; font-size: 9.5px; font-weight: 800; border-radius: 4px; padding: 2px 5px;
+    background: #fef7ec; color: #b45309; border: 1px solid #f6e3c4;
+  }
+  .pay-state.paid { background: #e7f5f3; color: #0a6b60; border-color: #c9e8e3; }
+  .roster-more {
+    display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%;
+    border: 1px solid var(--border); border-top: 0; border-radius: 0 0 9px 9px;
+    background: #fcfdfd; height: 30px; font-size: 10.5px; font-weight: 800; color: var(--pill-text);
+    font-family: inherit; cursor: pointer; letter-spacing: -0.2px; margin-bottom: 3px;
+  }
+  .roster-more .cv { font-size: 7px; color: #9aa4b0; }
+  .roster-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 10px 0 5px; }
+  .roster-head h4 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: -0.4px; }
+  .roster-head h4 span { font-size: 10px; font-weight: 700; color: var(--muted); margin-left: 3px; }
+  .manage-chip {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    border-radius: 5px; padding: 3px 7px; font-size: 9.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; letter-spacing: -0.2px;
+  }
+  .manage-chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  /* 입금 요약 — 한 줄 + 작은 필터 칩 */
+  .pay-summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    background: var(--card-soft); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 8px; margin-bottom: 8px;
+  }
+  .pay-summary-line { font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .pay-summary-line .done { color: #0a6b60; }
+  .pay-summary-line .wait { color: #c2410c; }
+  .pay-chips { display: flex; gap: 4px; margin-top: 0; }
   .pay-chip {
     border: 1px solid var(--border); background: #fff; color: var(--pill-text);
-    border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 800;
-    font-family: inherit; cursor: pointer; white-space: nowrap;
+    border-radius: 5px; padding: 3px 7px; font-size: 9.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; white-space: nowrap; letter-spacing: -0.2px;
   }
-  .pay-chip:active { transform: translateY(1px); }
-  .pay-chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .pay-chip.on { background: var(--teal-soft); border-color: #bfe3de; color: #0a6b60; }
   .staff-hint {
-    font-size: 12px; font-weight: 700; color: var(--teal-dark);
-    background: #eaf6f8; border: 1px solid #cfe8ec; border-radius: 10px;
-    padding: 8px 10px; margin-bottom: 10px;
+    font-size: 10px; font-weight: 800; color: #0a6b60;
+    background: #f2faf9; border: 1px solid #d5ebe7; border-radius: 6px;
+    padding: 4px 7px; margin-bottom: 6px;
   }
-  .nav-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+  /* 일반 회원은 메뉴 3개만 한 줄로 — 남는 폭을 셋이 나눠 갖는다 */
+  .nav-grid.compact .nav-tab { flex: 1 1 0; padding: 8px 4px; }
   .nav-tab {
-    background: var(--pill-bg); color: var(--pill-text);
-    border: none; border-radius: 12px; padding: 11px 14px;
-    font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
-    flex: 1 1 auto; text-align: center; min-width: 80px;
+    background: var(--card); color: var(--pill-text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 4px;
+    font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+    flex: 0 0 calc(25% - 4px); text-align: center; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.3px;
   }
-  .nav-tab.active { background: var(--teal); color: #fff; }
-  .section-title { font-size: 20px; font-weight: 800; margin: 0 0 14px; letter-spacing: -0.2px; }
-  .filter-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+  .nav-tab.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .section-title { font-size: 16px; font-weight: 800; margin: 0 0 10px; letter-spacing: -0.4px; }
+  .section-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  .section-row .section-title { margin: 0; }
+  .section-count { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
   select, input, textarea {
-    width: 100%; padding: 12px 14px; border-radius: 12px;
+    width: 100%; padding: 9px 11px; border-radius: 9px;
     border: 1px solid var(--border); background: #fff; color: var(--text);
-    font-family: inherit; font-size: 15px;
+    font-family: inherit; font-size: 13.5px;
   }
   input:focus, select:focus, textarea:focus { outline: 2px solid rgba(22,105,125,0.22); border-color: var(--teal); }
   label.field-label {
@@ -322,51 +374,80 @@
   .admin-fold[open] > summary::before { content: '▼ '; }
   .admin-fold .admin-body { padding: 0 16px 16px; }
 
-  .trip-list { display: flex; flex-direction: column; gap: 14px; }
+  .trip-list { display: flex; flex-direction: column; gap: 8px; }
+  .glabel { padding: 5px 2px 0; font-size: 10px; font-weight: 800; color: #a6aeb9; letter-spacing: 0.2px; }
+  .trip-list > .glabel:first-child { padding-top: 0; }
   /* 지난 출조 접기 — 오늘 이전에 끝난 출조는 메인 목록에서 빼서 여기에 모아 둔다 */
   .past-trips-box {
-    border: 1px dashed var(--border); border-radius: var(--radius);
-    background: var(--card-soft); overflow: hidden;
+    border: 1px dashed var(--border); border-radius: 12px;
+    background: #fcfdfd; overflow: hidden;
   }
   .past-trips-box > summary {
-    list-style: none; cursor: pointer; padding: 14px 16px;
-    font-size: 13.5px; font-weight: 800; color: var(--muted);
+    list-style: none; cursor: pointer; padding: 10px 12px;
+    font-size: 12px; font-weight: 800; color: var(--muted);
   }
   .past-trips-box > summary::-webkit-details-marker { display: none; }
-  .past-trips-box > summary::after { content: '▼'; float: right; font-size: 10px; line-height: 1.9; }
+  .past-trips-box > summary::after { content: '▼'; float: right; font-size: 8px; line-height: 1.9; }
   .past-trips-box[open] > summary::after { content: '▲'; }
   .past-trips-box > summary:active { opacity: 0.7; }
-  .past-trip-list { padding: 0 12px 14px; gap: 10px; }
+  .past-trip-list { padding: 0 8px 10px; gap: 6px; }
   .past-trip-list .trip-card { box-shadow: none; opacity: 0.94; }
-  .past-trip-list .trip-title { font-size: 16px; }
   .status-past { background: var(--card-soft); color: var(--muted); border: 1px solid var(--border); }
   .trip-card {
     background: var(--card); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
-    display: flex; flex-direction: column; gap: 12px;
+    border-radius: 12px; padding: 10px 11px 9px; box-shadow: 0 1px 2px rgba(16, 24, 32, 0.04);
+    display: flex; flex-direction: column; gap: 7px;
   }
-  .trip-date-box {
-    background: var(--card-soft); border-radius: 14px; padding: 12px; text-align: center;
+  /* 카드 첫 줄 — 왼쪽 날짜, 오른쪽 제목·요약 */
+  .tc-top { display: flex; align-items: stretch; gap: 9px; }
+  .tc-date {
+    flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding-right: 9px; border-right: 1px solid var(--border); text-align: center;
   }
-  .trip-date-main { font-size: 16px; font-weight: 800; }
-  .trip-tide { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 4px; }
-  .trip-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .trip-title { font-size: 18px; font-weight: 800; margin: 0; }
-  .status-badge {
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  .tc-date b { font-size: 13px; font-weight: 900; letter-spacing: -0.6px; line-height: 1.15; }
+  .tc-date span { font-size: 9.5px; font-weight: 800; color: var(--muted); line-height: 1.3; }
+  .tc-date.sun b { color: #c02b3c; }
+  .tc-date.sun span { color: #d9606e; }
+  .tc-date.sat b { color: #3f6c9a; }
+  .tc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
+  .tc-line1 { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .tc-title {
+    font-size: 14px; font-weight: 800; letter-spacing: -0.5px; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .status-open { background: var(--badge-open-bg); color: var(--badge-open-text); }
-  .status-full { background: var(--badge-full-bg); color: var(--badge-full-text); }
-  .status-pre { background: var(--badge-pre-bg); color: var(--badge-pre-text); }
-  .trip-meta { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
-  .trip-memo { font-size: 13px; color: var(--text); margin-top: 2px; }
-  .trip-actions { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; }
-  @media (max-width: 390px) { .trip-actions { grid-template-columns: 1fr; } }
+  .tc-dday {
+    flex: 0 0 auto; margin-left: auto; font-size: 9.5px; font-weight: 800; color: #0a6b60;
+    background: var(--teal-soft); border-radius: 4px; padding: 1px 5px;
+  }
+  .tc-line2, .tc-line3 {
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tc-line2 b, .tc-line3 b { color: var(--pill-text); font-weight: 800; }
+  .tc-line3 b.full { color: #c02b3c; }
+  .tc-sep { color: #c5cbd3; margin: 0 3px; }
+  .tc-tide { color: #0a6b60; font-weight: 800; }
+  .tc-actions { display: flex; align-items: stretch; gap: 5px; margin-top: 1px; }
+  .tc-actions > * { flex: 0 0 auto; }
+  .tc-actions > .btn-primary { flex: 1 1 auto; }
+  .tc-btn {
+    border: 1px solid var(--border); background: var(--card-soft); color: var(--pill-text);
+    border-radius: 8px; padding: 7px 9px; font-size: 11px; font-weight: 800;
+    font-family: inherit; cursor: pointer; text-decoration: none; text-align: center;
+    white-space: nowrap; letter-spacing: -0.3px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .tc-btn:active { transform: translateY(1px); }
+  .tc-actions .btn-primary, .tc-actions .btn-soft, .tc-actions .btn-danger {
+    padding: 7px 9px; font-size: 11px; border-radius: 8px; white-space: nowrap;
+  }
+  .trip-tide { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .tc-lock { font-size: 9.5px; font-weight: 700; color: #b45309; line-height: 1.4; margin-top: -3px; }
   /* 출조 취소 잠금 — 출조일 7일 전부터는 회원이 직접 취소할 수 없다 */
   .cancel-lock-note {
-    font-size: 12px; font-weight: 700; color: #92400e; line-height: 1.45;
-    background: #fef3c7; border: 1px solid #fde68a; border-radius: 10px;
-    padding: 8px 10px; margin-top: 8px; word-break: keep-all;
+    font-size: 10px; font-weight: 700; color: #b45309; line-height: 1.5;
+    background: #fef7ec; border: 1px solid #f6e3c4; border-radius: 6px;
+    padding: 5px 8px; margin-top: 7px; word-break: keep-all;
   }
   .btn-soft.cancel-locked, .btn-danger.cancel-locked { opacity: 0.72; cursor: not-allowed; }
   .cancel-hint { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 6px; }
@@ -404,11 +485,11 @@
   }
   .modal-backdrop.open { display: flex; }
   .modal-sheet {
-    background: #fff; border-radius: 20px; width: 100%; max-width: 560px;
-    max-height: 85vh; overflow-y: auto; padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
-    box-shadow: 0 12px 36px rgba(0,0,0,0.3);
+    background: #fff; border-radius: 16px; width: 100%; max-width: 560px;
+    max-height: 88vh; overflow-y: auto; padding: 13px 12px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 12px 36px rgba(0,0,0,0.24);
   }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
   /* ===== 배 자리 추첨 (운영진 전용) ===== */
   .seat-head { margin-bottom: 8px; }
   .seat-head-title { font-size: 15.5px; font-weight: 800; }
@@ -633,39 +714,52 @@
   .acc-pick-chip.on span { color: rgba(255, 255, 255, 0.85); }
   /* ---------- 월간 출조·물때 달력 ---------- */
   .tide-cal {
-    background: var(--card-soft); border: 1px solid var(--border); border-radius: 16px;
-    padding: 10px 6px 9px; margin: 0 -7px 14px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 8px 7px 7px; margin: 0 0 10px;
   }
-  .tide-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
-  .tide-cal-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.5px; white-space: nowrap; }
-  .tide-cal-nav { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
-  .tide-cal-month { font-size: 12px; font-weight: 800; min-width: 62px; text-align: center; white-space: nowrap; }
+  .tide-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; }
+  .tide-cal-title { font-size: 12px; font-weight: 800; letter-spacing: -0.4px; white-space: nowrap; }
+  .tide-cal-nav { display: flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+  .tide-cal-month { font-size: 11px; font-weight: 800; min-width: 54px; text-align: center; white-space: nowrap; }
   .tide-cal-btn {
-    border: 1px solid var(--border); background: var(--card); color: var(--text);
-    border-radius: 8px; width: 26px; height: 26px; padding: 0; font-size: 11px; line-height: 1;
+    border: 1px solid var(--border); background: var(--card-soft); color: var(--pill-text);
+    border-radius: 6px; width: 21px; height: 21px; padding: 0; font-size: 9px; line-height: 1;
     cursor: pointer; font-family: inherit;
   }
-  .tide-cal-sys { display: flex; gap: 5px; margin-bottom: 7px; }
+  /* 물때식 — 7물때/8물때 큰 2단 탭 대신 헤더 옅의 작은 칩 하나 (누를 때마다 바뀐다) */
+  .tide-sys-chip {
+    border: 1px solid var(--border); background: var(--card-soft); color: var(--pill-text);
+    border-radius: 6px; padding: 3px 7px; font-size: 10px; font-weight: 800;
+    cursor: pointer; font-family: inherit; white-space: nowrap; letter-spacing: -0.3px;
+  }
+  .tide-sys-chip.on8 { background: var(--teal-soft); border-color: #bfe3de; color: #0a6b60; }
+  .tide-cal-btn.collapse {
+    width: auto; padding: 0 6px; font-size: 10px; font-weight: 800; color: var(--muted);
+  }
+  .tide-cal-sys { display: none; }
+  .tide-cal.folded .tide-cal-grid, .tide-cal.folded .tide-note { display: none; }
+  .tide-cal.folded { padding-bottom: 8px; }
   .tide-sys-btn {
     flex: 1 1 0; min-width: 0; border: 1px solid var(--border); background: var(--card); color: var(--muted);
     border-radius: 9px; padding: 6px 2px; font-size: 11px; font-weight: 700; cursor: pointer;
     font-family: inherit; white-space: nowrap;
   }
   .tide-sys-btn.on { background: var(--teal); border-color: var(--teal); color: #ffffff; }
-  .tide-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
-  .tide-cal-wd { text-align: center; font-size: 10px; font-weight: 800; color: var(--muted); padding: 0 0 3px; }
-  .tide-cal-wd.sun { color: #ef4444; }
-  .tide-cal-wd.sat { color: #3b82f6; }
+  .tide-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+  .tide-cal-wd { text-align: center; font-size: 9px; font-weight: 800; color: #a6aeb9; padding: 0 0 2px; }
+  .tide-cal-wd.sun { color: #e08a94; }
+  .tide-cal-wd.sat { color: #8aa6c8; }
   .tide-cell {
-    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
-    min-height: 72px; padding: 4px 1px 3px; display: flex; flex-direction: column;
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    min-height: 52px; padding: 3px 1px 2px; display: flex; flex-direction: column;
     align-items: center; justify-content: flex-start; gap: 0; overflow: hidden;
   }
   .tide-cell.empty { background: transparent; border-color: transparent; }
-  .tide-cell.today { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }
+  .tide-cell.today { border-color: #b9d8d4; background: #f4fbf9; box-shadow: inset 0 0 0 1px #b9d8d4; }
+  .tide-cell.has { background: #f7fbfa; }
   .tide-cell.daylink { cursor: pointer; }
-  .tide-cell.daylink:hover { border-color: var(--teal); background: #f2fbfc; }
-  .tide-cell.daylink:active { background: #e4f5f8; }
+  .tide-cell.daylink:hover { border-color: var(--teal); background: #f2fbfa; }
+  .tide-cell.daylink:active { background: #e9f6f3; }
   .tide-chip:hover { filter: brightness(1.08); }
   .cal-pick-item {
     display: block; width: 100%; text-align: left; background: var(--card-soft);
@@ -675,24 +769,24 @@
   .cal-pick-item:active { background: #e4f5f8; }
   .cal-pick-item strong { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
   .cal-pick-item span { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
-  .tide-dnum { font-size: 13px; font-weight: 800; line-height: 1.2; }
-  .tide-cell.sun .tide-dnum { color: #ef4444; }
-  .tide-cell.sat .tide-dnum { color: #3b82f6; }
-  .tide-name { font-size: 11px; font-weight: 800; line-height: 1.35; white-space: nowrap; letter-spacing: -0.5px; }
+  .tide-dnum { font-size: 11.5px; font-weight: 800; line-height: 1.2; letter-spacing: -0.3px; }
+  .tide-cell.sun .tide-dnum { color: #d9606e; }
+  .tide-cell.sat .tide-dnum { color: #5b82ae; }
+  .tide-name { font-size: 9px; font-weight: 800; line-height: 1.3; white-space: nowrap; letter-spacing: -0.5px; }
   .tide-bar { display: inline-flex; gap: 1px; margin: 1px 0 0; }
   .tide-bar i { display: block; width: 3px; height: 6px; border-radius: 1px; background: var(--border); }
   .tide-lv { font-size: 9px; font-weight: 700; line-height: 1.35; white-space: nowrap; letter-spacing: -0.5px; }
-  .tide-chips { display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 3px; }
+  .tide-chips { display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 2px; }
   .tide-chip {
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    width: 100%; border: 0; border-radius: 4px; padding: 2px 2px;
-    font-size: 9.5px; font-weight: 800; line-height: 1.22; letter-spacing: -0.4px; color: #ffffff; background: var(--teal);
+    width: 100%; border: 0; border-radius: 4px; padding: 1px 2px;
+    font-size: 8.5px; font-weight: 800; line-height: 1.2; letter-spacing: -0.4px; color: #ffffff; background: var(--teal);
     overflow: hidden; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-align: center;
     cursor: pointer; font-family: inherit;
   }
-  .tide-chip.full { background: #b42318; }
-  .tide-chip.pre { background: #64748b; }
-  .tide-chip .tide-chip-num { font-size: 9px; font-weight: 700; opacity: 0.95; }
+  .tide-chip.full { background: #c02b3c; }
+  .tide-chip.pre { background: #8a94a0; }
+  .tide-chip .tide-chip-num { font-size: 8px; font-weight: 700; opacity: 0.95; }
   /* 달력에서는 조류세기를 빼서 날짜 칸을 출조명·인원에 내준다 */
   .tide-legend { display: none; }
   .tide-legend .lg { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
@@ -703,6 +797,27 @@
     display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 4px;
     background: var(--pill-bg); color: var(--pill-text); font-size: 9px; font-weight: 800; vertical-align: 1px;
   }
+  /* ---------- 출조 상세 머리줄 (3번 느낌) ---------- */
+  .mh-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .mh-left h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mh-left .tc-dday { margin-left: 0; }
+  .mt-meta { font-size: 12px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+  .mt-meta2 { margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: -0.2px; }
+  .mt-meta2 b { color: var(--pill-text); font-weight: 800; }
+  .mt-author { color: #a6aeb9; font-weight: 600; }
+  .mt-cap { display: flex; align-items: center; gap: 7px; margin: 7px 0 9px; }
+  .mt-bar { flex: 1; height: 4px; border-radius: 99px; background: #f0f2f4; overflow: hidden; }
+  .mt-bar i { display: block; height: 100%; background: var(--teal); border-radius: 99px; }
+  .mt-capnum { font-size: 10px; font-weight: 800; color: #0a6b60; letter-spacing: 0; white-space: nowrap; }
+  .mt-capnum em { font-style: normal; color: #9aa4b0; font-weight: 700; }
+  .mt-acts { display: flex; gap: 5px; margin: 0 0 9px; }
+  .mt-acts .tc-btn { flex: 1; padding: 7px 4px; font-size: 10.5px; }
+  .mt-hint { font-size: 9.5px; font-weight: 700; color: #a6aeb9; text-align: center; margin: 6px 0 0; }
+  .mt-admin { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+  .mt-admin .btn-soft, .mt-admin .btn-danger { padding: 8px 4px; font-size: 11px; width: 100%; }
+  .mt-note { margin-top: 10px; font-size: 9px; font-weight: 600; color: #a6aeb9; line-height: 1.6; text-align: center; }
+  .roster-empty { font-size: 11px; color: var(--muted); padding: 8px 2px; }
+  .att-mark { font-size: 8px; margin-left: 3px; }
   .tide-modal {
     background: var(--card-soft); border: 1px solid var(--border); border-radius: 12px;
     padding: 9px 10px; margin-bottom: 12px;
@@ -872,7 +987,7 @@
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="kingSummaryCard">
     <div class="top-king-head">
       <div>
         <h2 class="top-king-title" id="kingSummaryTitle">🏆 헛챔질러 2026년 출조왕 TOP 10</h2>
@@ -880,35 +995,42 @@
       </div>
       <button class="btn-soft" onclick="switchTab('kings')">전체 순위 보기</button>
     </div>
-    <label class="field-label" style="margin-top:6px;">조회 연도</label>
-    <select id="kingSummaryYear" onchange="renderKings()" style="margin-bottom:8px;">
-      <option value="2026">2026년</option>
-      <option value="2027">2027년</option>
-    </select>
+    <div class="king-filter">
+      <label class="field-label" for="kingSummaryYear">조회 연도</label>
+      <select id="kingSummaryYear" onchange="renderKings()">
+        <option value="2026">2026년</option>
+        <option value="2027">2027년</option>
+      </select>
+    </div>
     <div id="kingSummaryList"></div>
   </section>
 
   <nav class="nav-grid">
     <button class="nav-tab active" data-tab="trips" onclick="switchTab('trips')">출조 일정</button>
-    <button class="nav-tab" data-tab="register" onclick="switchTab('register')">출조 등록</button>
+    <button class="nav-tab" data-tab="register" data-staff="1" onclick="switchTab('register')">출조 등록</button>
     <button class="nav-tab" data-tab="my" onclick="switchTab('my')">내 신청</button>
-    <button class="nav-tab" data-tab="goods" onclick="switchTab('goods')">👕 팀복·굿즈</button>
-    <button class="nav-tab" data-tab="kings" onclick="switchTab('kings')">🏆 출조왕</button>
-    <button class="nav-tab" data-tab="rules" onclick="switchTab('rules')">📜 회칙</button>
-    <button class="nav-tab" data-tab="account" onclick="switchTab('account')">계정</button>
-    <button class="nav-tab" data-tab="members" onclick="switchTab('members')">전체 명부</button>
+    <button class="nav-tab" data-tab="goods" onclick="switchTab('goods')">팀복·굿즈</button>
+    <button class="nav-tab" data-tab="kings" data-staff="1" onclick="switchTab('kings')">출조왕</button>
+    <button class="nav-tab" data-tab="rules" data-staff="1" onclick="switchTab('rules')">회칙</button>
+    <button class="nav-tab" data-tab="account" data-staff="1" onclick="switchTab('account')">계정</button>
+    <button class="nav-tab" data-tab="members" data-staff="1" onclick="switchTab('members')">전체 명부</button>
   </nav>
 
   <section id="tab-trips" class="card">
-    <h2 class="section-title">출조 일정</h2>
+    <div class="section-row">
+      <h2 class="section-title">출조 일정</h2>
+      <span class="section-count" id="tripCountText">검색 결과 0건</span>
+    </div>
     <div id="staffNotice" class="staff-notice hidden"></div>
     <div class="tide-cal" id="tideCal">
       <div class="tide-cal-head">
-        <div class="tide-cal-title">📅 월간 출조·물때 달력</div>
+        <div class="tide-cal-title">📅 월간 출조·물때</div>
         <div class="tide-cal-nav">
           <button type="button" class="tide-cal-btn" onclick="calShift(-1)" aria-label="이전 달">◀</button>
           <span class="tide-cal-month" id="tideCalMonth">-</span>
           <button type="button" class="tide-cal-btn" onclick="calShift(1)" aria-label="다음 달">▶</button>
+          <button type="button" class="tide-sys-chip" id="tideSysChip" onclick="calToggleSys()" title="서해 7물때식 / 남해·동해 8물때식">7물때</button>
+          <button type="button" class="tide-cal-btn collapse" id="tideCalFold" onclick="calToggleFold()">접기</button>
         </div>
       </div>
       <div class="tide-cal-sys">
@@ -916,23 +1038,19 @@
         <button type="button" class="tide-sys-btn" data-sys="8" onclick="calSetSystem(8)">남해·동해 8물때식</button>
       </div>
       <div class="tide-cal-grid" id="tideCalGrid"></div>
-      <div class="tide-note">음력 날짜로 물때를 자동 계산합니다. 7물때식은 서해 기본, 8물때식은 남해·동해·제주 기준이며 서로 +1물 차이·조금은 같습니다.</div>
+      <div class="tide-note">음력 기준 자동 계산 · 7물때식은 서해, 8물때식은 남해·동해·제주(+1물, 조금은 같음)</div>
     </div>
-    <label class="field-label" style="margin-top:0;">월별 일정 검색</label>
     <div class="filter-row">
       <select id="filterMonth" onchange="renderTrips()">
         <option value="all">전체 월</option>
       </select>
-      <button class="btn-soft" onclick="document.getElementById('filterMonth').value='all'; renderTrips();">전체 월</button>
+      <select id="filterStatus" onchange="renderTrips()">
+        <option value="all">전체 모집 상태</option>
+        <option value="open">모집중</option>
+        <option value="full">마감</option>
+        <option value="pre">모집전</option>
+      </select>
     </div>
-    <label class="field-label">모집 상태별 검색</label>
-    <select id="filterStatus" onchange="renderTrips()" style="margin-bottom:10px;">
-      <option value="all">전체 모집 상태</option>
-      <option value="open">모집중</option>
-      <option value="full">마감</option>
-      <option value="pre">모집전</option>
-    </select>
-    <div style="font-size:13px; color:var(--muted); margin-bottom:12px;" id="tripCountText">검색 결과 0건</div>
     <div id="tripList" class="trip-list"></div>
   </section>
 
@@ -1230,7 +1348,11 @@
 <div class="modal-backdrop" id="tripModal" onclick="if(event.target===this) closeModal('tripModal')">
   <div class="modal-sheet">
     <div class="modal-head">
-      <h3 style="margin:0; font-size:18px;" id="modalTripTitle">출조 상세</h3>
+      <div class="mh-left">
+        <h3 style="margin:0; font-size:16px; letter-spacing:-0.5px;" id="modalTripTitle">출조 상세</h3>
+        <span id="modalTripBadge" class="hidden"></span>
+        <span id="modalTripDday" class="tc-dday hidden"></span>
+      </div>
       <button class="btn-soft" onclick="closeModal('tripModal')">닫기</button>
     </div>
     <div id="modalTripBody"></div>
@@ -1812,7 +1934,30 @@ function updateAccountHint() {
   }
 }
 
+/* 메뉴는 역할에 따라 다르다.
+   운영진은 8개 전부(출조 일정·출조 등록·내 신청·팀복·굿즈·출조왕·회칙·계정·전체 명부),
+   일반 회원은 3개만(출조 일정·내 신청·팀복·굿즈) — 계정은 상단 [계정] 버튼으로 들어간다.
+   출조왕 카드도 운영진에게만 보인다. */
+const MEMBER_HIDDEN_TABS = ['register', 'kings', 'rules', 'members'];
+function applyRoleNav() {
+  const staff = isStaff();
+  const nav = document.querySelector('.nav-grid');
+  if (nav) nav.classList.toggle('compact', !staff);
+  document.querySelectorAll('.nav-tab[data-staff="1"]').forEach(function (b) {
+    b.classList.toggle('hidden', !staff);
+  });
+  const kingCard = document.getElementById('kingSummaryCard');
+  if (kingCard) kingCard.classList.toggle('hidden', !staff);
+  // 역할이 바뀌어 지금 화면이 사라졌으면 출조 일정으로 돌려 보낸다
+  if (!staff) {
+    const cur = document.querySelector('.nav-tab.active');
+    if (cur && MEMBER_HIDDEN_TABS.indexOf(cur.dataset.tab) >= 0) switchTab('trips');
+  }
+}
+
 function switchTab(tab) {
+  // 일반 회원에게는 없는 화면(출조 등록·출조왕·회칙·전체 명부)으로는 들어가지 않는다
+  if (!isStaff() && MEMBER_HIDDEN_TABS.indexOf(tab) >= 0) tab = 'trips';
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   ['trips','register','my','kings','rules','account','members','goods'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
@@ -2609,7 +2754,7 @@ const TIDE_STRENGTH = [
   { pct: 60, level: 3, label: '보통' },     { pct: 75, level: 4, label: '강함' },
   { pct: 86, level: 4, label: '강함' }
 ];
-const TIDE_COLOR = { 1: '#60a5fa', 2: '#3b82f6', 3: '#22c55e', 4: '#f59e0b', 5: '#ef4444' };
+const TIDE_COLOR = { 1: '#9db3c8', 2: '#6d90b3', 3: '#4f9d8b', 4: '#c39a5e', 5: '#c9707c' };
 const TIDE_WD = ['일','월','화','수','목','금','토'];
 
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
@@ -3473,6 +3618,20 @@ function calSetSystem(sys) {
   calView.system = Number(sys) === 8 ? 8 : 7;
   renderTideCalendar();
 }
+/* 헤더의 작은 칩 하나로 7물때식 ↔ 8물때식 */
+function calToggleSys() {
+  if (!calView) { const n = new Date(); calView = { y: n.getFullYear(), m: n.getMonth() + 1, system: 7 }; }
+  calSetSystem(Number(calView.system) === 8 ? 7 : 8);
+}
+/* 달력 접기 — 접으면 헤더와 월만 남기고 날짜·물때 칸을 감춘다 */
+let calFolded = false;
+function calToggleFold(force) {
+  calFolded = force === undefined ? !calFolded : !!force;
+  const box = document.getElementById('tideCal');
+  const btn = document.getElementById('tideCalFold');
+  if (box) box.classList.toggle('folded', calFolded);
+  if (btn) btn.textContent = calFolded ? '펼치기' : '접기';
+}
 function renderTideCalendar() {
   const grid = document.getElementById('tideCalGrid');
   const monthEl = document.getElementById('tideCalMonth');
@@ -3483,6 +3642,12 @@ function renderTideCalendar() {
   const btns = document.querySelectorAll('.tide-sys-btn');
   for (let i = 0; i < btns.length; i++) {
     btns[i].classList.toggle('on', Number(btns[i].getAttribute('data-sys')) === sys);
+  }
+  const chip = document.getElementById('tideSysChip');
+  if (chip) {
+    chip.textContent = sys + '물때';
+    chip.classList.toggle('on8', sys === 8);
+    chip.title = sys === 8 ? '남해·동해 8물때식 (누르면 서해 7물때식)' : '서해 7물때식 (누르면 남해·동해 8물때식)';
   }
   const firstWd = new Date(y, m - 1, 1).getDay();
   const lastDate = new Date(y, m, 0).getDate();
@@ -3567,6 +3732,7 @@ function onCalDayClick(ev, ds) {
   openCalTripPick(ds, dayTrips);
 }
 function openRegisterForDate(ds) {
+  if (!isStaff()) { showToast('출조 등록은 운영진만 할 수 있습니다'); return; }
   switchTab('register');
   const d = document.getElementById('fDate');
   const e = document.getElementById('fEndDate');
@@ -3658,41 +3824,50 @@ function buildTripCard(t, opts) {
   // 모집전(pre)이고 본인이 명단에 없으면 신청 버튼 대신 잠긴 버튼을 보여 준다
   const isPre = t.status === 'pre' && !inConf && !inWait;
   const btnText = inConf ? '신청 완료' : (inWait ? '대기 중' : (isFull ? '대기 신청' : '신청하기'));
-  const dateHtml = t.endDate && t.endDate !== t.date
-    ? `${formatKoreanDate(t.date)}<br>↓<br>${formatKoreanDate(t.endDate)}`
-    : formatKoreanDate(t.date);
+  // 왼쪽 날짜칸 — 12/20 + 요일 (여러 날이면 12/20~22)
+  const ds = String(t.date || '').slice(0, 10);
+  const de = String(t.endDate || t.date || '').slice(0, 10);
+  const md = ds.length === 10 ? Number(ds.slice(5, 7)) + '/' + Number(ds.slice(8, 10)) : ds;
+  const mdEnd = (de && de !== ds && de.length === 10) ? Number(de.slice(8, 10)) : '';
+  const wdIdx = ds.length === 10 ? new Date(ds + 'T00:00:00').getDay() : -1;
+  const wdName = wdIdx >= 0 ? WEEKDAYS[wdIdx] : '';
+  const wdCls = wdIdx === 0 ? ' sun' : (wdIdx === 6 ? ' sat' : '');
+  const dday = isPast ? -1 : dayDiffFromToday(ds);
   const tides = tideText(t);
+  const firstTide = autoTideRows(t)[0];
+  const tideLine = tides || (firstTide ? ('7물때 ' + firstTide.a.name + ' · 8물때 ' + firstTide.b.name) : '');
   const mapUrl = mapLinkOf(t);
-  const summary = [t.boat, formatCost(t.cost), cap > 0 ? `${conf.length}/${cap}명` : `${conf.length}명`, `대기 ${wait.length}건`].filter(Boolean).join(' · ');
+  const capTxt = cap > 0 ? conf.length + '/' + cap + '명' : conf.length + '명';
   const stateCell = isPast ? '' : ((inConf || inWait)
           ? (lock.locked
-              ? `<button class="btn-soft cancel-locked" disabled title="${escapeHtml(CANCEL_LOCK_MSG)}">🔒 ${inConf ? '신청 취소' : '대기 취소'} 잠김</button>`
+              ? `<button class="btn-soft cancel-locked" disabled title="${escapeHtml(CANCEL_LOCK_MSG)}">🔒 ${inConf ? '취소' : '대기취소'} 잠김</button>`
               : `<button class="btn-danger" onclick="cancelTrip('${escapeJs(t.id)}')">${inConf ? '신청 취소' : '대기 취소'}</button>`)
           : (isPre
-              ? `<button class="btn-soft pre-locked" disabled title="아직 모집 오픈 전입니다">모집전 (오픈 전)</button>`
+              ? `<button class="btn-soft pre-locked" disabled title="아직 모집 오픈 전입니다">모집전</button>`
               : `<button class="btn-primary" onclick="onApplyClick('${escapeJs(t.id)}')">${btnText}</button>`));
   return `
-    <article class="trip-card${isPast ? ' past' : ''}">
-      <div class="trip-date-box">
-        <div class="trip-date-main">${dateHtml}</div>
-        ${tides ? `<div class="trip-tide">${escapeHtml(tides)}</div>` : autoTideCardHtml(t)}
+    <article class="trip-card${isPast ? ' past' : ''}" onclick="if(!event.target.closest('button,a')) openTripModal('${escapeJs(t.id)}')">
+      <div class="tc-top">
+        <div class="tc-date${wdCls}">
+          <b>${md}${mdEnd ? '~' + mdEnd : ''}</b>
+          <span>${escapeHtml(wdName)}</span>
+        </div>
+        <div class="tc-info">
+          <div class="tc-line1">
+            <span class="tc-title">${escapeHtml(t.title)}</span>
+            ${isPast ? '<span class="status-badge status-past">지난 출조</span>' : statusBadge(t)}
+            ${!isPast && dday >= 0 && dday <= 60 ? `<span class="tc-dday">D-${dday}</span>` : ''}
+          </div>
+          <div class="tc-line2"><b>${escapeHtml(t.port || '-')}</b>${t.boat ? `<span class="tc-sep">·</span>${escapeHtml(t.boat)}` : ''}${t.cost ? `<span class="tc-sep">·</span>${formatCost(t.cost)}` : ''}</div>
+          <div class="tc-line3">${tideLine ? `<span class="tc-tide">${escapeHtml(tideLine)}</span><span class="tc-sep">·</span>` : ''}<b class="${cap > 0 && conf.length >= cap ? 'full' : ''}">${capTxt}</b>${wait.length ? `<span class="tc-sep">·</span>대기 ${wait.length}` : ''}</div>
+        </div>
       </div>
-      <div class="trip-head">
-        <h3 class="trip-title">${escapeHtml(t.title)}</h3>
-        ${isPast ? '<span class="status-badge status-past">지난 출조</span>' : statusBadge(t)}
-      </div>
-      <div class="trip-meta">
-        <div>등록자: ${escapeHtml(t.author || '-')}</div>
-        <div>출항지: ${escapeHtml(t.port || '-')}</div>
-        <div>${escapeHtml(summary)}</div>
-        ${t.memo ? `<div class="trip-memo">${escapeHtml(t.memo)}</div>` : ''}
-      </div>
-      <div class="trip-actions">
-        <a class="btn-primary" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener">네이버 지도 보기</a>
-        <button class="btn-soft" onclick="openTripModal('${escapeJs(t.id)}')">상세 보기 · 신청자 명단</button>
+      <div class="tc-actions">
+        <a class="tc-btn" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener">지도</a>
+        <button class="tc-btn" onclick="openTripModal('${escapeJs(t.id)}')">상세·명단</button>
         ${stateCell}
       </div>
-      ${!isPast && (inConf || inWait) && lock.locked ? `<div class="cancel-lock-note">🔒 ${escapeHtml(CANCEL_LOCK_MSG)}</div>` : ''}
+      ${!isPast && (inConf || inWait) && lock.locked ? `<div class="tc-lock">🔒 ${escapeHtml(CANCEL_LOCK_MSG)}</div>` : ''}
     </article>
   `;
 }
@@ -3854,6 +4029,20 @@ function isPastTrip(t) {
 /* '지난 출조' 접기 섹션을 펼쳤는지 — 필터를 바꿔 다시 그려도 그대로 유지 */
 let pastTripsOpen = false;
 function onPastTripsToggle(el) { pastTripsOpen = !!(el && el.open); }
+/* 목록에 '2026년 12월' 같은 월 구분선을 끼워 넣어 한 달씩 끊어 읽히게 한다 */
+function tripCardsWithMonths(list, opts) {
+  let out = '', cur = '';
+  (list || []).forEach(function (t) {
+    const m = String((t && t.date) || '').slice(0, 7);
+    if (m && m !== cur) {
+      cur = m;
+      const p = m.split('-');
+      out += `<div class="glabel">${p[0]}년 ${Number(p[1])}월</div>`;
+    }
+    out += buildTripCard(t, opts);
+  });
+  return out;
+}
 function renderTrips() {
   const s = loadStore();
   const m = document.getElementById('filterMonth').value;
@@ -3869,7 +4058,7 @@ function renderTrips() {
   const past = matched.filter(t => isPastTrip(t)).sort((a,b) => (b.date || '').localeCompare(a.date || ''));
   document.getElementById('tripCountText').textContent = `예정된 출조 ${upcoming.length}건 (지난 출조 ${past.length}건)`;
   let html = upcoming.length
-    ? upcoming.map(t => buildTripCard(t)).join('')
+    ? tripCardsWithMonths(upcoming)
     : `<div class="empty-state"><strong>예정된 출조가 없습니다</strong>${past.length ? '지난 출조는 아래 접힌 목록에서 볼 수 있어요.' : `상단 '출조 등록'에서 일정을 추가해 주세요.`}</div>`;
   if (past.length) {
     html += `<details id="pastTripsDetails" class="past-trips-box"${pastTripsOpen ? ' open' : ''} ontoggle="onPastTripsToggle(this)">
@@ -4045,7 +4234,16 @@ function setPayFilter(id, mode) {
 }
 function openTripModal(id) {
   const t = loadStore().trips.find(x => x.id === id); if (!t) return;
+  if (modalTripId !== id) { rosterMoreOpen = false; rosterAdminOn = false; }
+  modalTripId = id;
   document.getElementById('modalTripTitle').textContent = t.title;
+  const badgeEl = document.getElementById('modalTripBadge');
+  const ddayEl = document.getElementById('modalTripDday');
+  const dd = dayDiffFromToday(String(t.date || '').slice(0, 10));
+  badgeEl.innerHTML = statusBadge(t);
+  badgeEl.classList.remove('hidden');
+  if (dd !== null && dd >= 0) { ddayEl.textContent = 'D-' + dd; ddayEl.classList.remove('hidden'); }
+  else { ddayEl.classList.add('hidden'); }
   const seatNo = seatOrderMap(t);   // 추첨을 마쳤으면 이름 → 자리번호
   const seatOrdered = Object.keys(seatNo).length > 0;
   const conf = seatNoOrder(t.confirmed || [], seatNo), wait = t.waitlist || [];
@@ -4057,7 +4255,7 @@ function openTripModal(id) {
   const myCancelHtml = (myInConf || myInWait)
     ? (lock.locked
         ? `<div class="cancel-lock-note">🔒 ${escapeHtml(CANCEL_LOCK_MSG)}</div>`
-        : `<button class="btn-danger btn-block" style="margin-top:16px;" onclick="cancelTrip('${escapeJs(t.id)}')">${myInConf ? '신청 취소' : '대기 취소'}</button>
+        : `<button class="btn-danger btn-block" style="margin-top:10px;" onclick="cancelTrip('${escapeJs(t.id)}')">${myInConf ? '신청 취소' : '대기 취소'}</button>
            <div class="cancel-hint">출조 ${CANCEL_LOCK_DAYS}일 전인 ${escapeHtml(lock.lockDate)}부터는 취소할 수 없어요.</div>`)
     : '';
   // 입금 현황 — 확정·대기 명단 전체를 기준으로 센다
@@ -4071,59 +4269,84 @@ function openTripModal(id) {
   const confView = view(conf), waitView = view(wait);
   const emptyConf = filter !== 'all' ? '조건에 맞는 사람이 없습니다.' : '확정 신청자가 없습니다.';
   const emptyWait = filter !== 'all' ? '조건에 맞는 사람이 없습니다.' : '대기자가 없습니다.';
+  const cap = Number(t.cap || 0);
+  const capPct = cap > 0 ? Math.min(100, Math.round(conf.length / cap * 100)) : 0;
   const payBar = staff ? `
     <div class="pay-summary">
-      <div class="pay-summary-line">💰 입금완료 <span class="done">${paidCount}명</span> · 미입금 <span class="wait">${unpaidCount}명</span></div>
+      <div class="pay-summary-line">💰 입금 <span class="done">${paidCount}</span> · 미입금 <span class="wait">${unpaidCount}</span></div>
       <div class="pay-chips">
         <button class="pay-chip${filter === 'all' ? ' on' : ''}" onclick="setPayFilter('${escapeJs(t.id)}','all')">전체 ${roster.length}</button>
-        <button class="pay-chip${filter === 'unpaid' ? ' on' : ''}" onclick="setPayFilter('${escapeJs(t.id)}','unpaid')">미입금만 ${unpaidCount}</button>
-        <button class="pay-chip${filter === 'paid' ? ' on' : ''}" onclick="setPayFilter('${escapeJs(t.id)}','paid')">입금완료만 ${paidCount}</button>
+        <button class="pay-chip${filter === 'unpaid' ? ' on' : ''}" onclick="setPayFilter('${escapeJs(t.id)}','unpaid')">미입금 ${unpaidCount}</button>
+        <button class="pay-chip${filter === 'paid' ? ' on' : ''}" onclick="setPayFilter('${escapeJs(t.id)}','paid')">입금 ${paidCount}</button>
       </div>
     </div>` : '';
+  // 확정 명단은 기본 10명까지만 — [더 보기]로 펼친다
+  const ROSTER_LIMIT = 10;
+  const confHead = confView.slice(0, (staff && rosterMoreOpen) ? confView.length : ROSTER_LIMIT);
+  const confRest = confView.length - confHead.length;
+  const moreBtn = (confView.length > ROSTER_LIMIT)
+    ? `<button class="roster-more" onclick="toggleRosterMore()">${rosterMoreOpen ? '확정 명단 접기' : '확정 명단 ' + (confView.length - ROSTER_LIMIT) + '명 더 보기'}<span class="cv">${rosterMoreOpen ? '▲' : '▼'}</span></button>`
+    : '';
   document.getElementById('modalTripBody').innerHTML = `
-    <div style="font-size:13px; color:var(--muted); margin-bottom:12px;">${formatKoreanDate(t.date)}${t.endDate && t.endDate !== t.date ? ' ~ ' + formatKoreanDate(t.endDate) : ''} · ${escapeHtml(t.port||'-')} · ${escapeHtml(t.boat||'-')} · ${formatCost(t.cost)}</div>
-    ${autoTideModalHtml(t)}
+    <div class="mt-meta">${formatKoreanDate(t.date)}${t.endDate && t.endDate !== t.date ? ' ~ ' + formatKoreanDate(t.endDate) : ''}</div>
+    <div class="mt-meta2"><b>${escapeHtml(t.port || '-')}</b>${t.boat ? ` · ${escapeHtml(t.boat)}` : ''}${t.cost ? ` · ${formatCost(t.cost)}` : ''}${t.author ? `<span class="mt-author">· 등록 ${escapeHtml(t.author)}</span>` : ''}</div>
+    ${cap > 0 ? `<div class="mt-cap"><span class="mt-bar"><i style="width:${capPct}%"></i></span><span class="mt-capnum">${conf.length} / ${cap}<em> 정원</em></span></div>` : ''}
     ${wxCardHtml()}
     ${promotionNoticeHtml(t)}
-    <div style="display:flex; gap:8px; margin-bottom:12px;">
-      <button type="button" class="btn-soft" style="flex:1;" onclick="copyTripLink('${escapeJs(t.id)}')">🔗 출조 바로가기 링크 복사</button>
-      ${staff ? `<button type="button" class="btn-soft" style="flex:1;" onclick="openSeatDraw('${escapeJs(t.id)}')">🎲 자리 추첨</button>` : ''}
+    <div class="mt-acts">
+      <button type="button" class="tc-btn" onclick="copyTripLink('${escapeJs(t.id)}')">🔗 링크</button>
+      <a class="tc-btn" href="${escapeHtml(mapLinkOf(t))}" target="_blank" rel="noopener">지도</a>
+      ${staff ? `<button type="button" class="tc-btn" onclick="openSeatDraw('${escapeJs(t.id)}')">🎲 자리 추첨</button>` : ''}
     </div>
-    ${staff ? '<div class="staff-hint">운영진으로 보고 있습니다 — 명단의 ✏️ 수정 · 삭제와 인원체크 · 입금 표시를 바로 할 수 있습니다.</div>' : ''}
     ${payBar}
-    <h4 style="margin:8px 0;">확정 명단 (${conf.length}명)${seatOrdered ? '<span class="seat-order-note">자리번호 순</span>' : ''}</h4>
-    ${confView.length ? confView.map(n => participantRow(t, n, seatNoOf(seatNo, n), staff)).join('') : `<div style="font-size:13px; color:var(--muted);">${emptyConf}</div>`}
-    <h4 style="margin:12px 0 8px;">대기 명단 (${wait.length}명)</h4>
-    ${waitView.length ? waitView.map((n,i) => participantRow(t, n, '대기 ' + (wait.indexOf(n)+1), staff)).join('') : `<div style="font-size:13px; color:var(--muted);">${emptyWait}</div>`}
+    <div class="roster-head">
+      <h4>확정 명단<span>${conf.length}명${wait.length ? ' · 대기 ' + wait.length : ''}${seatOrdered ? ' · 자리번호 순' : ''}</span></h4>
+      ${staff ? `<button class="manage-chip${rosterAdminOn ? ' on' : ''}" onclick="toggleRosterAdmin()">${rosterAdminOn ? '관리 중' : '관리'}</button>` : ''}
+    </div>
+    ${confView.length ? `<div class="roster">${confHead.map(n => participantRow(t, n, seatNoOf(seatNo, n) || (conf.indexOf(n) + 1), staff)).join('')}</div>${moreBtn}` : `<div class="roster-empty">${emptyConf}</div>`}
+    ${wait.length ? `<div class="roster-head" style="margin-top:12px;"><h4>대기 명단<span>${wait.length}명</span></h4></div>
+      ${waitView.length ? `<div class="roster">${waitView.map((n,i) => participantRow(t, n, '대기 ' + (wait.indexOf(n)+1), staff)).join('')}</div>` : `<div class="roster-empty">${emptyWait}</div>`}` : ''}
+    ${staff ? `<div class="mt-hint">${rosterAdminOn ? '행 아래 버튼으로 인원체크·수정·삭제' : '명단 위 [관리]를 켜면 인원체크·수정·삭제가 나타납니다'}</div>` : ''}
     ${myCancelHtml}
     ${staff ? `
-    <button class="btn-primary" style="width:100%; margin-top:16px;" onclick="openTripEdit('${escapeJs(t.id)}')">✏️ 출조 수정</button>
-    <button class="btn-danger" style="width:100%; margin-top:8px;" onclick="deleteTrip('${escapeJs(t.id)}')">출조 삭제</button>` : ''}
+    <div class="mt-admin">
+      <button class="btn-soft" onclick="openTripEdit('${escapeJs(t.id)}')">✏️ 출조 수정</button>
+      <button class="btn-danger" onclick="deleteTrip('${escapeJs(t.id)}')">출조 삭제</button>
+    </div>` : ''}
+    <div class="mt-note">입금 표시는 운영진만 바꿀 수 있습니다</div>
   `;
   document.getElementById('tripModal').classList.add('open');
   wxStart(t);
 }
-// 명단 한 줄. 위 줄에 이름·비고(운영진만), 아래 줄에 인원체크·입금·수정·삭제 버튼.
-// 인원체크·입금은 운영진만 누를 수 있다. 회원에게는 인원체크 완료된 사람만 클릭할 수 없는 배지로 보인다.
+/* 명단 관리 — 평소엔 이름·입금 칩만, [관리]를 켜면 행마다 인원체크·수정·삭제 */
+let modalTripId = '';
+let rosterAdminOn = false;
+let rosterMoreOpen = false;
+function toggleRosterAdmin() { rosterAdminOn = !rosterAdminOn; if (modalTripId) openTripModal(modalTripId); }
+function toggleRosterMore() { rosterMoreOpen = !rosterMoreOpen; if (modalTripId) openTripModal(modalTripId); }
+// 명단 한 줄 — 번호·이름·비고·입금 칩. [관리]를 켜면 그 아래에 인원체크·수정·삭제.
 function participantRow(t, name, idxLabel, staff) {
   const att = (t.attended || []).includes(name);
   const p = (t.participants || []).find(x => x.name === name) || {};
-  const notes = [];
-  if (staff && p.memo) notes.push(p.memo);
-  const attHtml = staff
-    ? `<button class="part-btn att${att ? ' on' : ''}" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(name)}')">${att ? '✅ 인원체크 완료' : '인원체크'}</button>`
-    : (att ? `<span class="part-btn att on" style="cursor:default;pointer-events:none;">✅ 인원체크 완료</span>` : '');
-  return `<div class="part-row">
-      <div class="part-main">
-        <div class="part-name">${idxLabel ? `<span class="part-idx">${escapeHtml(idxLabel)}</span>` : ''}<span class="part-name-text">${escapeHtml(name)}</span></div>
-        ${notes.length ? `<div class="part-note">${escapeHtml(notes.join(' · '))}</div>` : ''}
-      </div>
-      <div class="part-actions">
-        ${attHtml}
-        ${staff ? `<button class="part-btn pay${p.paid ? ' paid' : ''}" onclick="togglePaid('${escapeJs(t.id)}','${escapeJs(name)}')">${p.paid ? '💰 입금완료' : '미입금 · 확인'}</button>
+  const managing = !!staff && rosterAdminOn;
+  const notes = (staff && p.memo) ? p.memo : '';
+  const attMark = att ? '<span class="att-mark">✅</span>' : '';
+  const right = staff
+    ? `<button class="part-btn pay${p.paid ? ' paid' : ''}" onclick="togglePaid('${escapeJs(t.id)}','${escapeJs(name)}')">${p.paid ? '입금완료' : '미입금'}</button>`
+    : (att ? '<span class="pay-state paid">참석</span>' : '');
+  const manageBtns = managing
+    ? `<div class="part-actions">
+        <button class="part-btn att${att ? ' on' : ''}" onclick="toggleAttended('${escapeJs(t.id)}','${escapeJs(name)}')">${att ? '✅ 인원체크 완료' : '인원체크'}</button>
         <button class="part-btn edit" onclick="openPartEdit('${escapeJs(t.id)}','${escapeJs(name)}')">✏️ 수정</button>
-        <button class="part-btn del" onclick="deleteParticipant('${escapeJs(t.id)}','${escapeJs(name)}')">삭제</button>` : ''}
+        <button class="part-btn del" onclick="deleteParticipant('${escapeJs(t.id)}','${escapeJs(name)}')">삭제</button>
+      </div>` : '';
+  return `<div class="part-row${managing ? ' manage' : ''}">
+      <div class="part-main">
+        <div class="part-name">${idxLabel ? `<span class="part-idx">${escapeHtml(idxLabel)}</span>` : ''}<span class="part-name-text">${escapeHtml(name)}${attMark}</span></div>
+        ${notes ? `<span class="part-note">${escapeHtml(notes)}</span>` : ''}
       </div>
+      ${right}
+      ${manageBtns}
     </div>`;
 }
 // 한 사람 입금 표시만 1탭으로 바꾼다 (이름·구분·비고는 그대로).
@@ -4888,6 +5111,11 @@ function staffNoticeRows() {
   return rows;
 }
 let _staffNoticeHtml = '';
+let staffNoticeOpen = false;
+function toggleStaffNotice() {
+  staffNoticeOpen = !staffNoticeOpen;
+  renderStaffNotices();
+}
 function renderStaffNotices() {
   const box = document.getElementById('staffNotice');
   if (!box) return;
@@ -4896,11 +5124,11 @@ function renderStaffNotices() {
   if (!rows.length) { _staffNoticeHtml = ''; box.classList.add('hidden'); box.innerHTML = ''; return; }
   const count = rows.reduce(function (n, r) { return n + r.lines.length; }, 0);
   const html =
-    '<div class="staff-notice-head">' +
-      '<div class="staff-notice-title">🔔 운영진 알림</div>' +
-      '<div class="staff-notice-count">' + count + '건</div>' +
-    '</div>' +
-    '<div class="staff-notice-list">' +
+    '<button type="button" class="sn-chip" onclick="toggleStaffNotice()">' +
+      '<span>🔔 운영진 알림</span><b>' + count + '</b>' +
+      '<span class="sn-cv">' + (staffNoticeOpen ? '▲' : '▼') + '</span>' +
+    '</button>' +
+    (staffNoticeOpen ? '<div class="sn-list">' +
       rows.map(function (r) {
         return '<button type="button" class="staff-notice-row" onclick="openTripModal(\'' + escapeJs(r.id) + '\')">' +
           '<div class="sn-top">' +
@@ -4912,8 +5140,7 @@ function renderStaffNotices() {
             return '<div class="sn-line"><span class="sn-tag">' + escapeHtml(l.tag) + '</span> ' + escapeHtml(l.text) + '</div>';
           }).join('') +
         '</button>';
-      }).join('') +
-    '</div>';
+      }).join('') + '</div>' : '');
   // 배경 동기화로 자주 다시 그려지는데, 내용이 같으면 DOM을 건드리지 않는다 (누르는 중에 줄이 바뀌어 탭이 썰리는 것을 막음)
   if (html !== _staffNoticeHtml) {
     box.innerHTML = html;
@@ -4923,6 +5150,7 @@ function renderStaffNotices() {
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function renderAll() {
+  applyRoleNav();
   renderTideCalendar();
   renderHeaderAndStats();
   renderKings();
@@ -4966,7 +5194,7 @@ if (_urlProfile.mode === 'prefill') {
   showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
 }
 restoreProfileFromBackup();
-const APP_BUILD_VERSION = '20261215_1445';
+const APP_BUILD_VERSION = '20261215_1710';
 (function checkAppVersion() {
   try {
     const cur = localStorage.getItem('hc_app_build');
