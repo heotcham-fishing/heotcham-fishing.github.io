@@ -485,9 +485,53 @@ input{font:inherit}
 @media(prefers-reduced-motion:reduce){
   .sw,.bub,.aqb,.aq-fish,.aq-fish .inner,.wva,.wvb,.wvc,#hullG,.blink,.flicker,.glit ellipse,.hook.live,.mk-cur{animation:none}
 }
+/* ---------- 로그인 게이트 ---------- */
+body.auth .app,body.auth .tabbar,body.auth .fab,body.auth .chat{display:none}
+.authgate{position:fixed;inset:0;z-index:120;display:none;overflow-y:auto;
+  background:radial-gradient(120% 55% at 50% 0%, #0d3449 0%, #04121d 62%) no-repeat, var(--bg);
+  padding:calc(22px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.authgate.on{display:block}
+.authbox{max-width:430px;margin:0 auto}
+.authlogo{text-align:center;margin:10px 0 14px}
+.authlogo b{display:block;font-family:'Jua',sans-serif;font-size:27px;letter-spacing:-.6px;color:#eafdff}
+.authlogo span{display:block;font-size:9px;color:var(--dim);letter-spacing:.18em;margin-top:3px}
+.authcard{background:linear-gradient(180deg,#0e2c3f,#081d29);border:1px solid var(--line2);border-radius:18px;
+  padding:16px 15px 14px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.authcard h2{font-family:'Jua',sans-serif;font-weight:400;font-size:18px;margin:0 0 8px;letter-spacing:-.3px}
+.authexist{padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.55;font-weight:700;color:#2b1e02;
+  background:linear-gradient(180deg,#ffe08a,#f5c33f);margin-bottom:12px}
+.authexist small{display:block;font-weight:600;font-size:10.5px;color:#4a3607;margin-top:2px}
+.authnote{font-size:11.5px;color:#9fc0ce;line-height:1.55;margin:0 0 11px}
+.authfield{margin-bottom:9px}
+.authfield label{display:block;font-size:10.5px;color:#8fb9c6;margin-bottom:4px;font-weight:700}
+.authfield label span{font-weight:400;color:#5d7c8c}
+.authfield input{width:100%;padding:11px 12px;border-radius:11px;background:#061a26;border:1px solid #1f4d64;
+  color:#eafdff;font-size:13.5px;outline:none}
+.authfield input:focus{border-color:var(--teal);box-shadow:0 0 0 2px rgba(47,211,192,.16)}
+.authfield input::placeholder{color:#4f6f7f}
+.authbtn{width:100%;padding:13px;border-radius:12px;font-weight:800;font-size:14px;margin-top:5px;
+  background:linear-gradient(180deg,#1fa294,#12766e);border:1px solid #3ac7b7;color:#04241f}
+.authbtn:active{transform:scale(.985)}
+.authbtn.alt{background:#0c2a3a;border-color:#1c465a;color:#a6c4d2;font-weight:700;font-size:12px;margin-top:8px}
+.autherr{min-height:16px;font-size:11.5px;color:#ff9f8f;margin-top:8px;line-height:1.45}
+.authacct{font-size:11px;color:#7fa0b1;text-align:center;margin-top:12px;line-height:1.5}
+.acctcard{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:linear-gradient(180deg,#0e2c3f,#0a2233);border:1px solid var(--line2)}
+.acctcard .mid{flex:1;min-width:0}
+.acctcard .mid em{display:block;font-style:normal;font-size:9.5px;color:#7fa0b1;letter-spacing:.04em}
+.acctcard .mid b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:15px;color:#eafdff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acctbtns{display:flex;gap:6px;margin-top:8px}
+.acctbtns button{flex:1;padding:9px 6px;border-radius:11px;font-size:11.5px;font-weight:700;background:#0a2233;border:1px solid var(--line2);color:#bcd8e3}
+.acctbtns button.pw{background:#07231f;border-color:#1f5b57;color:#a9f2e6}
+.acctbtns button:active{transform:scale(.98)}
 </style>
 </head>
-<body>
+<body class="auth">
+<div class="authgate" id="authGate">
+  <div class="authbox">
+    <div class="authlogo"><b>🎣 헛챔질러 선상낚시</b><span>IDLE · NIGHT BOAT</span></div>
+    <div class="authcard" id="authCard"></div>
+  </div>
+</div>
 <div class="app">
   <header class="topbar">
     <div class="brand"><b>헛챔질러 선상낚시</b><span>IDLE · NIGHT BOAT</span></div>
@@ -629,6 +673,7 @@ input{font:inherit}
 
     <!-- ================= 내정보 ================= -->
     <section id="tab-me" class="tab">
+      <div class="sec" id="acctWrap"></div>
       <div class="sec">
         <div id="meCard"></div>
         <div class="sechead" style="margin-top:11px"><h2>🎣 장착 장비</h2><em>상점에서 강화</em></div>
@@ -703,10 +748,20 @@ var POINTS=[
    fish:['jjukkumi','gabojingeo','ureok','gwangyeo','chamdom'],mx:52,mx2:26},
   {id:'oeyeondo',name:'외연도항 열기 선상',short:'외연도',req:4,cost:2000,sub:'열기 정출',boat:'열기호',
    fish:['yeolgi','gaeureok','bolrak','chamdom','neungseongeo','daechamdom'],mx:58,mx2:30},
+  {id:'pohang',name:'포항 구룡포 팁런',short:'포항·구룡포',req:6,cost:3500,sub:'무늬오징어 에깅·팁런',boat:'구룡포 3호',
+   fish:['munuiojingeo','nongeo','hanchi','bengeom','godeungeo','gwangyeo'],mx:56,mx2:28},
   {id:'yeosu',name:'여수·거문도 진프로',short:'여수·거문도',req:7,cost:5000,sub:'타이라바',boat:'진프로',
    fish:['chamdom','mineo','bangeo','daesamchi','dageumbari','busiri','godeungeo'],mx:64,mx2:34},
+  {id:'gyeongju',name:'경주 감포 대삼치',short:'경주·감포',req:8,cost:7000,sub:'대삼치 캐스팅·지깅',boat:'대성호',
+   fish:['daesamchi','samsi','busiri','bangeo','chamdarang'],mx:66,mx2:34},
   {id:'gonghyeonjin',name:'고성 공현진 피싱호',short:'공현진',req:10,cost:10000,sub:'대구라바',boat:'피싱호',
-   fish:['daegu','imyeonsueo','daewangmuneo','gaebokchi'],mx:72,mx2:38}
+   fish:['daegu','imyeonsueo','daewangmuneo','gaebokchi'],mx:72,mx2:38},
+  {id:'chuja',name:'제주 추자도 지깅·타이라바',short:'추자도',req:12,cost:15000,sub:'대물 참돔·부시리·벵에돔',boat:'프로낚시호',
+   fish:['chamdom','bengeom','busiri','bangeo','daesamchi','gingkori','doldom','bolrak','munuiojingeo','chamjogi'],mx:74,mx2:40},
+  {id:'yeoseodo',name:'완도 여서도 타이라바·지깅',short:'여서도',req:14,cost:22000,sub:'참돔·부시리·다금바리',boat:'에이스호',
+   fish:['chamdom','gingkori','ssombang','yeolgi','dageumbari','busiri','bangeo','ureok','gwangyeo'],mx:80,mx2:44},
+  {id:'daemado',name:'대마도 원정 선상',short:'대마도',req:16,cost:30000,sub:'돌돔·긴꼬리뱅에돔·한치',boat:'쓰시마리조트호',
+   fish:['doldom','gingkori','hanchi','chamdom','busiri','bangeo','dageumbari','munuiojingeo','bengeom'],mx:88,mx2:48}
 ];
 var PMAP={}; POINTS.forEach(function(p){ PMAP[p.id]=p; });
 
@@ -739,6 +794,21 @@ var SPECIES=[
   {id:'imyeonsueo',name:'임연수어',pt:'gonghyeonjin',r:'uncommon',mn:28,mx:55,ppc:125,shape:'fish',c1:'#7f95a5',c2:'#e8f0f5',fin:'#4f616c',pat:'stripes'},
   {id:'daewangmuneo',name:'대왕문어',pt:'gonghyeonjin',r:'legend',mn:60,mx:170,ppc:265,shape:'octo',c1:'#b06a55',c2:'#efbda9',fin:'#7a4131',pat:'none'},
   {id:'gaebokchi',name:'개복치',pt:'gonghyeonjin',r:'legend',mn:100,mx:220,ppc:305,shape:'round',c1:'#8fa3ad',c2:'#eaf1f4',fin:'#5a6d77',pat:'speckle'},
+  /* --- 포항·구룡포 --- */
+  {id:'munuiojingeo',name:'무늬오징어',pt:'pohang',r:'rare',mn:22,mx:52,ppc:260,shape:'squid',c1:'#c98d7a',c2:'#f6ddd0',fin:'#8a5a4e',pat:'speckle'},
+  {id:'nongeo',name:'농어',pt:'pohang',r:'rare',mn:40,mx:92,ppc:240,shape:'long',c1:'#7c93a1',c2:'#eef4f7',fin:'#4a6170',pat:'spots'},
+  /* --- 경주·감포 --- */
+  {id:'samsi',name:'삼치',pt:'gyeongju',r:'uncommon',mn:40,mx:82,ppc:150,shape:'long',c1:'#6c9bb0',c2:'#e4f2f7',fin:'#3e6373',pat:'stripes'},
+  {id:'chamdarang',name:'참다랑어',pt:'gyeongju',r:'legend',mn:100,mx:220,ppc:520,shape:'fish',c1:'#2f4f6e',c2:'#e8f0f4',fin:'#1c344a',pat:'none',bigeye:true},
+  /* --- 추자도 --- */
+  {id:'bengeom',name:'벵에돔',pt:'chuja',r:'rare',mn:25,mx:52,ppc:230,shape:'fish',c1:'#4a6d84',c2:'#e2edf3',fin:'#26414f',pat:'goldline'},
+  {id:'chamjogi',name:'참조기',pt:'chuja',r:'common',mn:16,mx:32,ppc:95,shape:'fish',c1:'#d8c07a',c2:'#fff6dc',fin:'#a88f4a',pat:'goldline'},
+  /* --- 여서도 --- */
+  {id:'gingkori',name:'긴꼬리뱅에돔',pt:'yeoseodo',r:'epic',mn:30,mx:65,ppc:330,shape:'fish',c1:'#3f5f7a',c2:'#dfe9f0',fin:'#1f3346',pat:'bands'},
+  {id:'ssombang',name:'쏨뱅이',pt:'yeoseodo',r:'uncommon',mn:18,mx:34,ppc:180,shape:'fish',c1:'#b8584a',c2:'#f0c3b0',fin:'#7a3428',pat:'bands',bigeye:true},
+  /* --- 대마도 --- */
+  {id:'doldom',name:'돌돔',pt:'daemado',r:'epic',mn:28,mx:62,ppc:350,shape:'fish',c1:'#c9643f',c2:'#f7d1a8',fin:'#7a3b22',pat:'bands'},
+  {id:'hanchi',name:'한치',pt:'daemado',r:'uncommon',mn:16,mx:38,ppc:140,shape:'squid',c1:'#d9b8c4',c2:'#fff0f4',fin:'#9a7a88',pat:'none'},
   /* --- 지난 방파제 시절 (기존 저장 호환용) --- */
   {id:'mangdungeo',name:'망둥어',pt:'legacy',r:'common',mn:10,mx:26,ppc:40,shape:'fish',c1:'#9c8a63',c2:'#e0d3ae',fin:'#6a5c42',pat:'spots'},
   {id:'jeongae',name:'전갱이',pt:'legacy',r:'common',mn:18,mx:40,ppc:42,shape:'fish',c1:'#6f96b4',c2:'#e6f1f7',fin:'#3a5d78',pat:'none'},
@@ -757,9 +827,17 @@ var GEAR=[
   {id:'cooler',g:'boat',name:'쿨러',icon:'🧊',desc:'보관 칸수 (최대 40)',max:9,cost:1600},
   {id:'sonar',g:'boat',name:'어군탐지기',icon:'📡',desc:'방치 효율·희귀',max:8,cost:1900},
   {id:'auto',g:'boat',name:'자동 급처',icon:'🤖',desc:'쿨러 차면 자동 판매',max:3,cost:0},
-  {id:'vessel',g:'boat',name:'탑승 선박',icon:'⛴️',desc:'전체 어획·희귀',max:5,cost:9000}
+  {id:'vessel',g:'boat',name:'탑승 선박',icon:'⛴️',desc:'전체 어획·희귀',max:5,cost:9000},
+  {id:'castrod',g:'tackle',name:'캐스팅 로드',icon:'🎯',desc:'대삼치·부시리·삼치 확률',max:8,cost:3200},
+  {id:'jigrod',g:'tackle',name:'지깅 로드',icon:'🪝',desc:'부시리·방어·다금바리 확률',max:8,cost:3600},
+  {id:'egingrod',g:'tackle',name:'에깅·팁런 로드',icon:'🦑',desc:'무늬오징어·한치 확률',max:8,cost:2800}
 ];
 var GMAT={}; GEAR.forEach(function(g){ GMAT[g.id]=g; });
+var GEAR_BOOST={
+  castrod:{daesamchi:1,samsi:1,busiri:0.5,chamdarang:0.5},
+  jigrod:{busiri:1,bangeo:1,dageumbari:1,chamdarang:0.5,gingkori:0.3},
+  egingrod:{munuiojingeo:1,hanchi:0.8}
+};
 var VESSELS=['1.5톤 보트','3톤 어선','5톤 낚싯배','9톤 신형 낚싯배','진프로급 15톤'];
 function gearCost(id,lv){
   if(id==='auto') return lv===0?6000:lv===1?40000:250000;
@@ -769,11 +847,21 @@ function gearCost(id,lv){
 
 var RIGS=[
   {id:'basic',name:'기본 채비',icon:'🪝',price:0,desc:'우럭·광어 두루 쓰는 만능 채비',rare:1,sp:{}},
-  {id:'saengmikki',name:'생미끼 세트',icon:'🦐',price:4500,desc:'희귀 전반 +8%',rare:1.08,sp:{}},
-  {id:'tairaba',name:'타이라바 세트',icon:'🦑',price:3000,desc:'부시리·방어·대삼치 대물',rare:1.10,sp:{busiri:1.7,bangeo:1.8,daesamchi:1.5}},
+  {id:'saengmikki',name:'생미끼 세트',icon:'🦐',price:4500,desc:'크릴·전갱이 생미끼 · 참돔·벵에돔·볼락',rare:1.05,sp:{chamdom:1.5,bengeom:1.5,gingkori:1.4,bolrak:1.2}},
+  {id:'tairaba',name:'타이라바 세트',icon:'🦑',price:3000,desc:'참돔·부시리·방어 대물 타이라바',rare:1.10,sp:{chamdom:2.0,daechamdom:1.6,busiri:1.7,bangeo:1.8,daesamchi:1.3}},
   {id:'egi',name:'에기 (쭈갑)',icon:'🐙',price:2500,desc:'쭈꾸미·갑오징어 집중',rare:1,sp:{jjukkumi:2.4,gabojingeo:2.2}},
   {id:'yeolgicard',name:'열기 카드채비',icon:'🃏',price:6000,desc:'열기만 노리는 채비',rare:1,sp:{yeolgi:2.8}},
-  {id:'daeguraba',name:'대구라바',icon:'🐟',price:8000,desc:'대구·임연수어 집중',rare:1.05,sp:{daegu:2.6,imyeonsueo:1.9}}
+  {id:'daeguraba',name:'대구라바',icon:'🐟',price:8000,desc:'대구·임연수어 집중',rare:1.05,sp:{daegu:2.6,imyeonsueo:1.9}},
+  {id:'metaljig',name:'메탈지그 세트',icon:'🪙',price:3500,desc:'40~150g 메탈지그 · 참돔·부시리·대삼치',rare:1.04,sp:{chamdom:1.5,busiri:1.4,daesamchi:1.6,bangeo:1.3,samsi:1.4}},
+  {id:'minnow',name:'미노우·펜슬 세트',icon:'🐠',price:4000,desc:'대삼치·부시리·농어 캐스팅',rare:1.04,sp:{daesamchi:2.0,samsi:1.6,busiri:1.4,nongeo:1.8}},
+  {id:'popper',name:'포퍼 세트',icon:'💥',price:4500,desc:'방어·부시리 표층 파핑',rare:1.04,sp:{bangeo:1.9,busiri:1.9,chamdarang:1.4,nongeo:1.3}},
+  {id:'samchi_cast',name:'대삼치 캐스팅 세트',icon:'🎯',price:5500,desc:'미노우·펜슬 40~80g · 대삼치 캐스팅',rare:1.06,sp:{daesamchi:2.8,samsi:2.2,busiri:1.5,bangeo:1.3,chamdarang:1.6}},
+  {id:'samchi_jig',name:'대삼치 지깅 세트',icon:'⚡',price:6000,desc:'메탈지그 40~80g · 대삼치·부시리 지깅',rare:1.06,sp:{daesamchi:2.6,busiri:1.6,bangeo:1.5,chamdarang:1.2}},
+  {id:'eging',name:'에깅 세트 (에기 3.0~3.5호)',icon:'🦑',price:5500,desc:'무늬오징어 에깅 · 얕은 여밭 공략',rare:1.04,sp:{munuiojingeo:2.7,hanchi:1.3}},
+  {id:'tiprun',name:'팁런 세트 (에기 3.0~3.5호)',icon:'🎣',price:6500,desc:'무늬오징어 선상 팁런 · 수심 공략',rare:1.05,sp:{munuiojingeo:2.8,hanchi:1.5}},
+  {id:'ikametal',name:'이카메탈·오모리 세트',icon:'💡',price:7000,desc:'이카메탈 60~100g · 한치 집중',rare:1.05,sp:{hanchi:3.0,munuiojingeo:1.2}},
+  {id:'bigjig',name:'빅게임 지깅 세트',icon:'🏋️',price:12000,desc:'메탈지그 130~300g · 부시리·방어·참다랑어',rare:1.08,sp:{busiri:2.2,bangeo:2.2,chamdarang:2.0,dageumbari:1.5,gingkori:1.2,daesamchi:1.2}},
+  {id:'popping',name:'빅게임 파핑 세트',icon:'🌊',price:12000,desc:'포퍼·스틱베이트 · 부시리·방어 표층',rare:1.08,sp:{busiri:2.3,bangeo:2.0,chamdarang:1.6,daesamchi:1.5,samsi:1.3}}
 ];
 var RMAP={}; RIGS.forEach(function(r){ RMAP[r.id]=r; });
 
@@ -796,79 +884,320 @@ var MISSION_POOL=[
   {sp:'bangeo',need:1,gold:3600,exp:140,title:'방어 한 마리',pt:'yeosu'},
   {sp:'gabojingeo',need:3,gold:2000,exp:70,title:'갑오징어 3마리',pt:'daeyado'},
   {sp:'sungeo',need:4,gold:1500,exp:55,title:'숭어 4마리',pt:'yeongheung'},
-  {sp:'neungseongeo',need:1,gold:4200,exp:160,title:'능성어 한 마리',pt:'oeyeondo'}
+  {sp:'neungseongeo',need:1,gold:4200,exp:160,title:'능성어 한 마리',pt:'oeyeondo'},
+  {sp:'munuiojingeo',need:3,gold:2800,exp:95,title:'포항 무늬오징어 3마리',pt:'pohang'},
+  {sp:'daesamchi',need:2,gold:3800,exp:150,title:'경주 대삼치 2마리',pt:'gyeongju'},
+  {sp:'bengeom',need:2,gold:2800,exp:100,title:'추자도 벵에돔 2마리',pt:'chuja'},
+  {sp:'gingkori',need:2,gold:3400,exp:120,title:'여서도 긴꼬리뱅에돔 2마리',pt:'yeoseodo'},
+  {sp:'doldom',need:1,gold:3800,exp:150,title:'대마도 돌돔 한 마리',pt:'daemado'},
+  {sp:'hanchi',need:4,gold:2200,exp:80,title:'대마도 한치 4마리',pt:'daemado'},
+  {sp:'nongeo',need:1,gold:3000,exp:110,title:'포항 농어 한 마리',pt:'pohang'},
+  {sp:'chamdarang',need:1,gold:6000,exp:220,title:'경주 참다랑어 한 마리',pt:'gyeongju'}
 ];
 
 /* =====================================================================
    2. 저장 (기존 hcg1: 키와 호환)
    ===================================================================== */
-var LS='hcg1:';
+var LS='hcg1:';                 /* 예전 무인증 저장 키 접두어 — 원본 그대로 보존 */
+var ACCT_KEY='hcg1:accounts';   /* {닉네임키:{nick,salt,hash,created,updated}} */
+var SESS_KEY='hcg1:session';    /* {k,nick} 로그인 유지 */
+var FIELDS=['gold','level','exp','point','unlocked','gear','autoOn','cooler','seen','dex','stats','lastSeen','nick','rig','rigs','aqua','aquaTheme','mcount','miss'];
+var PRE=LS;                     /* 지금 불러온 계정의 저장 접두어 (로그인하면 hcg1:acct:<닉>: ) */
 var store={
-  read:function(k,d){ try{ var v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
-  write:function(k,v){ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} }
+  read:function(k,d){ try{ var v=localStorage.getItem(PRE+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+  write:function(k,v){ try{ localStorage.setItem(PRE+k,JSON.stringify(v)); }catch(e){} }
 };
-var S={
-  gold: store.read('gold',0),
-  level: store.read('level',1),
-  exp: store.read('exp',0),
-  point: store.read('point','yeongheung'),
-  unlocked: store.read('unlocked',['yeongheung']),
-  gear: Object.assign({rod:1,reel:1,cooler:1,sonar:1,auto:0,line:1,lamp:1,net:1,knife:1,vessel:1}, store.read('gear',{})),
-  autoOn: store.read('autoOn',true),
-  cooler: store.read('cooler',[]),
-  seen: store.read('seen',{}),
-  dex: store.read('dex',{}),
-  stats: Object.assign({catch:0,best:0,bestSp:'',earned:0,sold:0}, store.read('stats',{})),
-  lastSeen: store.read('lastSeen',0),
-  nick: store.read('nick','이정연 82 평택'),
-  rig: store.read('rig','basic'),
-  rigs: store.read('rigs',['basic']),
-  aqua: store.read('aqua',[]),
-  aquaTheme: store.read('aquaTheme','basic'),
-  mcount: store.read('mcount',{}),
-  miss: store.read('miss',null)
-};
+var S={};
+function resetState(){
+  S={
+    gold: store.read('gold',0),
+    level: store.read('level',1),
+    exp: store.read('exp',0),
+    point: store.read('point','yeongheung'),
+    unlocked: store.read('unlocked',['yeongheung']),
+    gear: Object.assign({rod:1,reel:1,cooler:1,sonar:1,auto:0,line:1,lamp:1,net:1,knife:1,vessel:1,castrod:1,jigrod:1,egingrod:1}, store.read('gear',{})),
+    autoOn: store.read('autoOn',true),
+    cooler: store.read('cooler',[]),
+    seen: store.read('seen',{}),
+    dex: store.read('dex',{}),
+    stats: Object.assign({catch:0,best:0,bestSp:'',earned:0,sold:0}, store.read('stats',{})),
+    lastSeen: store.read('lastSeen',0),
+    nick: store.read('nick', (typeof curAcct!=='undefined' && curAcct.nick) ? curAcct.nick : '이정연 82 평택'),
+    rig: store.read('rig','basic'),
+    rigs: store.read('rigs',['basic']),
+    aqua: store.read('aqua',[]),
+    aquaTheme: store.read('aquaTheme','basic'),
+    mcount: store.read('mcount',{}),
+    miss: store.read('miss',null)
+  };
 
-/* --- 방어 코드: 예전 저장값을 새 구조로 옮김 --- */
-var RAW_UNL=store.read('unlocked',null), RAW_PT=store.read('point',null);
-if(!Array.isArray(S.unlocked)) S.unlocked=['yeongheung'];
-S.unlocked=S.unlocked.map(function(x){ return x==='pier'?'yeongheung':x; })
-  .filter(function(x,i,a){ return !!PMAP[x] && a.indexOf(x)===i; });
-if(S.unlocked.indexOf('yeongheung')<0) S.unlocked.unshift('yeongheung');
-if(!PMAP[S.point]) S.point='yeongheung';
-/* 옛 저장값(pier 등)을 새 출조지 id로 바꿔서 다시 저장 */
-if(RAW_PT!==S.point) store.write('point',S.point);
-if(JSON.stringify(RAW_UNL)!==JSON.stringify(S.unlocked)) store.write('unlocked',S.unlocked);
-if(!Array.isArray(S.cooler)) S.cooler=[];
-S.cooler=S.cooler.filter(function(it){ return it && SPMAP[it.s]; });
-var coolerTouched=false;
-S.cooler.forEach(function(it){
-  if(!it.i){ it.i=Date.now()+'-'+Math.floor(Math.random()*9999); coolerTouched=true; }
-  if(!it.t||typeof it.t!=='number'){ it.t=Date.now(); coolerTouched=true; }
-  if(typeof it.p!=='number'||!isFinite(it.p)){ it.p=100; coolerTouched=true; }
-  if(typeof it.c!=='number'||!isFinite(it.c)){ it.c=30; coolerTouched=true; }
-});
-if(coolerTouched) store.write('cooler',S.cooler);
-if(!S.dex||typeof S.dex!=='object') S.dex={};
-if(!S.seen||typeof S.seen!=='object') S.seen={};
-if(!S.stats||typeof S.stats!=='object') S.stats={catch:0,best:0,bestSp:'',earned:0,sold:0};
-if(!S.gear||typeof S.gear!=='object') S.gear={};
-GEAR.forEach(function(g){ if(typeof S.gear[g.id]!=='number') S.gear[g.id]= g.id==='auto'?0:1; });
-if(!RMAP[S.rig]) S.rig='basic';
-if(!Array.isArray(S.rigs)||S.rigs.indexOf('basic')<0) S.rigs=['basic'];
-S.rigs=S.rigs.filter(function(x){ return !!RMAP[x]; });
-if(S.rigs.indexOf(S.rig)<0) S.rig='basic';
-if(!Array.isArray(S.aqua)) S.aqua=[];
-S.aqua=S.aqua.filter(function(a){ return a && SPMAP[a.s]; });
-if(['basic','coral','deep'].indexOf(S.aquaTheme)<0) S.aquaTheme='basic';
-if(!S.mcount||typeof S.mcount!=='object') S.mcount={};
-if(!Array.isArray(S.miss)||S.miss.length!==3){
-  S.miss=[{k:0,base:0},{k:1,base:0},{k:2,base:0}];
-  S.miss.forEach(function(m){ m.base=S.mcount[MISSION_POOL[m.k].sp]||0; });
-  store.write('miss',S.miss);
+  /* --- 방어 코드: 예전 저장값을 새 구조로 옮김 --- */
+  var RAW_UNL=store.read('unlocked',null), RAW_PT=store.read('point',null);
+  if(!Array.isArray(S.unlocked)) S.unlocked=['yeongheung'];
+  S.unlocked=S.unlocked.map(function(x){ return x==='pier'?'yeongheung':x; })
+    .filter(function(x,i,a){ return !!PMAP[x] && a.indexOf(x)===i; });
+  if(S.unlocked.indexOf('yeongheung')<0) S.unlocked.unshift('yeongheung');
+  if(!PMAP[S.point]) S.point='yeongheung';
+  /* 옛 저장값(pier 등)을 새 출조지 id로 바꿔서 다시 저장 */
+  if(RAW_PT!==S.point) store.write('point',S.point);
+  if(JSON.stringify(RAW_UNL)!==JSON.stringify(S.unlocked)) store.write('unlocked',S.unlocked);
+  if(!Array.isArray(S.cooler)) S.cooler=[];
+  S.cooler=S.cooler.filter(function(it){ return it && SPMAP[it.s]; });
+  var coolerTouched=false;
+  S.cooler.forEach(function(it){
+    if(!it.i){ it.i=Date.now()+'-'+Math.floor(Math.random()*9999); coolerTouched=true; }
+    if(!it.t||typeof it.t!=='number'){ it.t=Date.now(); coolerTouched=true; }
+    if(typeof it.p!=='number'||!isFinite(it.p)){ it.p=100; coolerTouched=true; }
+    if(typeof it.c!=='number'||!isFinite(it.c)){ it.c=30; coolerTouched=true; }
+  });
+  if(coolerTouched) store.write('cooler',S.cooler);
+  if(!S.dex||typeof S.dex!=='object') S.dex={};
+  if(!S.seen||typeof S.seen!=='object') S.seen={};
+  if(!S.stats||typeof S.stats!=='object') S.stats={catch:0,best:0,bestSp:'',earned:0,sold:0};
+  if(!S.gear||typeof S.gear!=='object') S.gear={};
+  GEAR.forEach(function(g){ if(typeof S.gear[g.id]!=='number') S.gear[g.id]= g.id==='auto'?0:1; });
+  if(!RMAP[S.rig]) S.rig='basic';
+  if(!Array.isArray(S.rigs)||S.rigs.indexOf('basic')<0) S.rigs=['basic'];
+  S.rigs=S.rigs.filter(function(x){ return !!RMAP[x]; });
+  if(S.rigs.indexOf(S.rig)<0) S.rig='basic';
+  if(!Array.isArray(S.aqua)) S.aqua=[];
+  S.aqua=S.aqua.filter(function(a){ return a && SPMAP[a.s]; });
+  if(['basic','coral','deep'].indexOf(S.aquaTheme)<0) S.aquaTheme='basic';
+  if(!S.mcount||typeof S.mcount!=='object') S.mcount={};
+  if(!Array.isArray(S.miss)||S.miss.length!==3){
+    S.miss=[{k:0,base:0},{k:1,base:0},{k:2,base:0}];
+    S.miss.forEach(function(m){ m.base=S.mcount[MISSION_POOL[m.k].sp]||0; });
+    store.write('miss',S.miss);
+  }
 }
 
 function save(k){ store.write(k, S[k]); }
+
+/* =====================================================================
+   2-B. 계정 · 로그인 (기존 진행 데이터는 그대로 보존하며 계정별로 분리 저장)
+   ===================================================================== */
+var curAcct={k:'',nick:''};
+function acctPrefix(k){ return LS+'acct:'+encodeURIComponent(k)+':'; }
+function normNick(n){ return String(n==null?'':n).trim().replace(/\s+/g,' '); }
+function nickKeyOf(n){ return normNick(n).toLowerCase(); }
+function readAccounts(){
+  try{ var a=JSON.parse(localStorage.getItem(ACCT_KEY)||'{}'); return (a&&typeof a==='object')?a:{}; }catch(e){ return {}; }
+}
+function writeAccounts(a){ try{ localStorage.setItem(ACCT_KEY, JSON.stringify(a)); }catch(e){} }
+function readSession(){ try{ var s=JSON.parse(localStorage.getItem(SESS_KEY)||'null'); return (s&&s.k)?s:null; }catch(e){ return null; } }
+function writeSession(s){ try{ if(s) localStorage.setItem(SESS_KEY, JSON.stringify(s)); else localStorage.removeItem(SESS_KEY); }catch(e){} }
+function randomSalt(){
+  try{
+    var b=new Uint8Array(16);
+    if(window.crypto&&window.crypto.getRandomValues) window.crypto.getRandomValues(b);
+    else for(var i=0;i<b.length;i++) b[i]=Math.floor(Math.random()*256);
+    return Array.prototype.map.call(b,function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
+  }catch(e){ return String(Date.now())+Math.floor(Math.random()*1e9); }
+}
+function fallbackHash(s){
+  var h1=0x811c9dc5, h2=0x01000193;
+  for(var i=0;i<s.length;i++){ h1^=s.charCodeAt(i); h1=(h1*0x01000193)>>>0; h2=(h2+s.charCodeAt(i)*31)>>>0; }
+  var out=''; for(var j=0;j<8;j++){ h1=((h1*1664525)+(h2+1013904223))>>>0; h2=(((h2^h1)*69069)+1)>>>0; out+=('00000000'+h1.toString(16)).slice(-8); }
+  return 'fb$'+out;
+}
+function hashPw(pw,salt){
+  var data=String(salt)+'|'+String(pw);
+  try{
+    if(window.crypto&&window.crypto.subtle&&window.TextEncoder){
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(data)).then(function(buf){
+        return 'sha256$'+Array.prototype.map.call(new Uint8Array(buf),function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
+      },function(){ return fallbackHash(data); });
+    }
+  }catch(e){}
+  return Promise.resolve(fallbackHash(data));
+}
+function hashForStored(stored,pw,salt){
+  if(stored && stored.indexOf('fb$')===0) return Promise.resolve(fallbackHash(String(salt)+'|'+String(pw)));
+  return hashPw(pw,salt);
+}
+function hasLegacyData(){
+  try{ for(var i=0;i<FIELDS.length;i++){ if(localStorage.getItem(LS+FIELDS[i])!=null) return true; } }catch(e){}
+  return false;
+}
+function legacySummary(){
+  try{
+    var g=JSON.parse(localStorage.getItem(LS+'gold')||'0');
+    var lv=JSON.parse(localStorage.getItem(LS+'level')||'1');
+    var dx=JSON.parse(localStorage.getItem(LS+'dex')||'{}');
+    var n=Object.keys(dx||{}).length;
+    return 'Lv '+lv+' · 코인 '+Number(g||0).toLocaleString('ko-KR')+'G'+(n?' · 도감 '+n+'종':'');
+  }catch(e){ return ''; }
+}
+function legacyNick(){
+  try{ var v=JSON.parse(localStorage.getItem(LS+'nick')||'null'); if(v) return String(v); }catch(e){}
+  return '';
+}
+function migrateLegacyTo(k){
+  var pre=acctPrefix(k);
+  FIELDS.forEach(function(f){
+    try{ var v=localStorage.getItem(LS+f); if(v!=null) localStorage.setItem(pre+f,v); }catch(e){}   /* 원본 hcg1: 키는 지우지 않고 그대로 둔다 */
+  });
+  try{ localStorage.setItem(LS+'legacyOwner', k); }catch(e){}
+}
+function createAccount(nick,pw){
+  var k=nickKeyOf(nick); if(!k) return Promise.reject(new Error('닉네임을 입력해 주세요'));
+  var acc=readAccounts();
+  if(acc[k]) return Promise.reject(new Error('이미 있는 닉네임이에요'));
+  var salt=randomSalt();
+  return hashPw(pw,salt).then(function(hash){
+    var acc2=readAccounts();
+    acc2[k]={nick:normNick(nick), salt:salt, hash:hash, created:Date.now(), updated:Date.now()};
+    writeAccounts(acc2);
+    return acc2[k];
+  });
+}
+function verifyAccount(k,pw){
+  var acc=readAccounts(); var a=acc[k]; if(!a) return Promise.resolve(false);
+  return hashForStored(a.hash,pw,a.salt||'').then(function(hash){ return hash===a.hash; });
+}
+function accountList(){
+  var acc=readAccounts();
+  return Object.keys(acc).map(function(k){ return acc[k]; }).sort(function(a,b){ return (b.updated||0)-(a.updated||0); });
+}
+function setActiveAccount(k){
+  var acc=readAccounts(); var a=acc[k]; if(!a) return false;
+  curAcct={k:k, nick:a.nick};
+  PRE=acctPrefix(k);
+  writeSession({k:k, nick:a.nick});
+  return true;
+}
+function touchAccount(k){ try{ var acc=readAccounts(); if(acc[k]){ acc[k].updated=Date.now(); writeAccounts(acc); } }catch(e){} }
+
+var authMode='login';
+function showAuthGate(){
+  document.body.classList.add('auth');
+  stopLoop();
+  var gate=$('authGate'); if(gate) gate.classList.add('on');
+  renderAuthGate();
+}
+function hideAuthGate(){
+  var gate=$('authGate'); if(gate) gate.classList.remove('on');
+  document.body.classList.remove('auth');
+}
+function authErr(msg){ var e=$('authErr'); if(e) e.textContent=msg||''; }
+function renderAuthGate(){
+  var card=$('authCard'); if(!card) return;
+  var list=accountList();
+  var html='';
+  if(authMode==='claim'){
+    var sum=legacySummary();
+    html+='<div class="authexist">기존 진행 데이터가 있어요! 비밀번호를 설정하면 그대로 이어집니다'+(sum?'<small>'+esc(sum)+'</small>':'')+'</div>';
+    html+='<p class="authnote">지금까지 모은 코인·레벨·장비·도감·수족관을 새 계정으로 그대로 옮겨요. 닉네임(기존 닉네임 그대로)과 비밀번호만 정하면 바로 이어서 출항해요.</p>';
+  }else if(list.length){
+    html+='<p class="authnote">닉네임과 비밀번호를 넣고 출항하세요.<br>이 기기에 저장된 계정: <b style="color:#9dffe0">'+list.slice(0,4).map(function(a){ return esc(a.nick); }).join(' · ')+(list.length>4?' …':'')+'</b></p>';
+  }else{
+    html+='<p class="authnote">처음이면 닉네임과 비밀번호를 정해 새 계정을 만들어요. 다음에도 같은 닉네임·비밀번호로 이어서 할 수 있어요.</p>';
+  }
+  var nickVal=authMode==='claim'?(legacyNick()||'이정연 82 평택'):'';
+  html+='<div class="authfield"><label>닉네임</label><input id="authNick" maxlength="16" autocomplete="username" placeholder="예: 이정연 82 평택" value="'+esc(nickVal)+'"></div>'
+    +'<div class="authfield"><label>비밀번호</label><input id="authPw" type="password" autocomplete="'+(authMode==='claim'?'new-password':'current-password')+'" placeholder="4자 이상" maxlength="40"></div>'
+    +'<div class="authfield"><label>비밀번호 확인 <span>(새 계정·기존 데이터 이관 때)</span></label><input id="authPw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력" maxlength="40"></div>'
+    +'<div class="autherr" id="authErr"></div>'
+    +'<button class="authbtn" id="authGo">'+(authMode==='claim'?'비밀번호 설정하고 이어하기':'로그인 · 출항하기')+'</button>';
+  if(authMode==='claim'){
+    html+='<button class="authbtn alt" id="authNew">기존 데이터 말고 다른 계정으로 새로 시작</button>';
+  }else if(list.length){
+    html+='<div class="authacct">처음 쓰는 닉네임이면 비밀번호를 두 번 입력해 새 계정을 만들어요.</div>';
+  }
+  card.innerHTML=html;
+  var go=$('authGo'); if(go) go.addEventListener('click',onAuthSubmit);
+  var nw=$('authNew'); if(nw) nw.addEventListener('click',function(){ authMode='login'; renderAuthGate(); });
+  ['authNick','authPw','authPw2'].forEach(function(id){
+    var el=$(id); if(el) el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); onAuthSubmit(); } });
+  });
+}
+function onAuthSubmit(){
+  var nick=normNick(($('authNick')||{}).value||'');
+  var pw=($('authPw')||{}).value||'';
+  var pw2=($('authPw2')||{}).value||'';
+  if(!nick){ authErr('닉네임을 입력해 주세요'); return; }
+  if(!pw){ authErr('비밀번호를 입력해 주세요'); return; }
+  var accs=readAccounts(), k=nickKeyOf(nick), ex=accs[k];
+  if(authMode==='claim'){
+    if(pw.length<4){ authErr('비밀번호는 4자 이상으로 정해 주세요'); return; }
+    if(pw!==pw2){ authErr('비밀번호 확인이 서로 달라요'); return; }
+    if(ex){ authErr('이미 같은 닉네임의 계정이 있어요. 다른 닉네임을 넣어 주세요'); return; }
+    createAccount(nick,pw).then(function(){
+      migrateLegacyTo(k);
+      enterAccount(k,true);
+    },function(err){ authErr(err.message||'계정을 만들지 못했어요'); });
+    return;
+  }
+  if(ex){
+    verifyAccount(k,pw).then(function(ok){
+      if(!ok){ authErr('비밀번호가 맞지 않아요'); return; }
+      touchAccount(k);
+      enterAccount(k);
+    });
+  }else{
+    if(pw.length<4){ authErr('새 계정 비밀번호는 4자 이상으로 정해 주세요'); return; }
+    if(pw!==pw2){ authErr('비밀번호 확인이 서로 달라요'); return; }
+    createAccount(nick,pw).then(function(){ enterAccount(k); },function(err){ authErr(err.message||'계정을 만들지 못했어요'); });
+  }
+}
+var gameStarted=false;
+function enterAccount(k,noIntro){
+  if(!setActiveAccount(k)){ authErr('계정을 찾을 수 없어요'); return; }
+  hideAuthGate();
+  resetState();
+  if(!gameStarted){ gameStarted=true; startGame(noIntro); }
+  else { renderAll(); startLoop(); }
+}
+function onLogout(){
+  try{ stopLoop(); S.lastSeen=Date.now(); save('lastSeen'); }catch(e){}
+  writeSession(null);
+  curAcct={k:'',nick:''};
+  try{ location.reload(); }catch(e){ authMode='login'; showAuthGate(); }
+}
+function openPwModal(){
+  var m=$('modal'); if(!m) return;
+  m.innerHTML='<h3 class="mtitle">🔑 비밀번호 변경</h3>'
+    +'<div class="authfield"><label>현재 비밀번호</label><input id="pwCur" type="password" maxlength="40" autocomplete="current-password"></div>'
+    +'<div class="authfield"><label>새 비밀번호 (4자 이상)</label><input id="pwNew" type="password" maxlength="40" autocomplete="new-password"></div>'
+    +'<div class="authfield"><label>새 비밀번호 확인</label><input id="pwNew2" type="password" maxlength="40" autocomplete="new-password"></div>'
+    +'<div class="autherr" id="pwErr"></div>'
+    +'<div class="mrow"><button class="mbtn no" data-pwm="no">취소</button><button class="mbtn go" data-pwm="ok">변경하기</button></div>';
+  $('layer').classList.add('on');
+  Array.prototype.forEach.call(m.querySelectorAll('[data-pwm]'),function(b){
+    b.addEventListener('click',function(){ if(b.getAttribute('data-pwm')==='no'){ closeModal(); return; } submitPwChange(); });
+  });
+}
+function submitPwChange(){
+  var err=$('pwErr');
+  function fail(msg){ if(err) err.textContent=msg; }
+  var cur=($('pwCur')||{}).value||'', nw=($('pwNew')||{}).value||'', nw2=($('pwNew2')||{}).value||'';
+  if(!cur){ fail('현재 비밀번호를 입력해 주세요'); return; }
+  if(nw.length<4){ fail('새 비밀번호는 4자 이상으로 정해 주세요'); return; }
+  if(nw!==nw2){ fail('새 비밀번호 확인이 서로 달라요'); return; }
+  var k=curAcct.k, acc=readAccounts(), a=acc[k];
+  if(!a){ fail('계정을 찾을 수 없어요'); return; }
+  hashForStored(a.hash,cur,a.salt||'').then(function(h){
+    if(h!==a.hash){ fail('현재 비밀번호가 맞지 않아요'); return; }
+    var salt=randomSalt();
+    return hashPw(nw,salt).then(function(nh){
+      var acc2=readAccounts(); if(!acc2[k]){ fail('계정을 찾을 수 없어요'); return; }
+      acc2[k].salt=salt; acc2[k].hash=nh; acc2[k].updated=Date.now(); writeAccounts(acc2);
+      closeModal(); toast('🔑 비밀번호를 바꿨어요');
+    });
+  });
+}
+function renderAcct(){
+  var el=$('acctWrap'); if(!el) return;
+  var nick=curAcct.nick||S.nick||'';
+  el.innerHTML='<div class="acctcard"><div style="font-size:20px">🔐</div>'
+    +'<div class="mid"><em>로그인 중 · 내 계정</em><b id="acctNick">'+esc(nick)+'</b></div></div>'
+    +'<div class="acctbtns"><button class="pw" id="btnPwChange">🔑 비밀번호 변경</button><button id="btnLogout">↩️ 계정 전환(로그아웃)</button></div>';
+  var pb=$('btnPwChange'); if(pb) pb.addEventListener('click',openPwModal);
+  var lb=$('btnLogout'); if(lb) lb.addEventListener('click',function(){
+    openModal('<h3 class="mtitle">↩️ 계정 전환</h3><div class="mbody">로그아웃하고 다른 닉네임으로 로그인해요.<br>지금 계정의 진행 데이터는 이 기기에 그대로 남아 있어요.</div>',
+      '로그아웃','취소', onLogout);
+  });
+}
 
 /* =====================================================================
    3. 유틸
@@ -1271,6 +1600,7 @@ function pickFish(pt,mode){
   pt.fish.forEach(function(id){
     var s=SPMAP[id]; if(!s) return;
     var w=RARITY[s.r].w*(boost[s.r]||1)*((rig.sp&&rig.sp[id])||1);
+    Object.keys(GEAR_BOOST).forEach(function(gid){ var gb=GEAR_BOOST[gid][s.id]; if(gb) w*=1+0.06*(gv(gid)-1)*gb; });
     list.push({sp:s,w:w}); total+=w;
   });
   if(!list.length) return null;
@@ -1513,14 +1843,16 @@ function buildMap(){
   +'</g>'
   /* 바다 이름 */
   +'<g fill="#5f93a8" font-family="Jua,Pretendard,sans-serif" font-size="7" opacity=".55">'
-    +'<text x="26" y="152">서해</text><text x="205" y="120">동해</text><text x="176" y="306">남해</text>'
+    +'<text x="26" y="152">서해</text><text x="205" y="120">동해</text><text x="146" y="307">남해</text>'
   +'</g>'
   /* 지역명 */
   +'<g fill="#b7dfc2" font-family="Jua,Pretendard,sans-serif" font-size="6.8" opacity=".68">'
     +'<text x="106" y="178">경기</text><text x="146" y="164">강원</text><text x="93" y="212">충남</text>'
     +'<text x="103" y="240">전북</text><text x="152" y="220">경북</text><text x="97" y="268">전남</text>'
     +'<text x="142" y="258">경남</text><text x="86" y="325" text-anchor="middle">제주</text>'
-  +'</g></g>';
+  +'</g></g>'
+  /* 대마도 섬 (지도 좌표계 바깥 = 화면 좌표) */
+  +'<ellipse cx="188" cy="281" rx="7.5" ry="3.2" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".6" stroke-opacity=".45" transform="rotate(16 188 281)"/>';
   POINTS.forEach(function(p){
     var un=S.unlocked.indexOf(p.id)>=0, on=p.id===S.point;
     var col= on? '#2fd3c0' : un? '#f6c35c' : '#667f8c';
@@ -1543,12 +1875,17 @@ function buildMap(){
     g.addEventListener('click',function(){ selectPoint(g.getAttribute('data-map')); });
   });
 }
-/* 지도 좌표 */
-POINTS[0].mapx=74; POINTS[0].mapy=178; POINTS[0].la='end';
-POINTS[1].mapx=68; POINTS[1].mapy=199; POINTS[1].la='end';
-POINTS[2].mapx=58; POINTS[2].mapy=221; POINTS[2].la='end';
-POINTS[3].mapx=112; POINTS[3].mapy=287; POINTS[3].la='start';
-POINTS[4].mapx=172; POINTS[4].mapy=142; POINTS[4].la='start';
+/* 지도 좌표 (id 기준) */
+PMAP.yeongheung.mapx=74; PMAP.yeongheung.mapy=178; PMAP.yeongheung.la='end';
+PMAP.daeyado.mapx=68; PMAP.daeyado.mapy=199; PMAP.daeyado.la='end';
+PMAP.oeyeondo.mapx=58; PMAP.oeyeondo.mapy=221; PMAP.oeyeondo.la='end';
+PMAP.pohang.mapx=177; PMAP.pohang.mapy=212; PMAP.pohang.la='start';
+PMAP.yeosu.mapx=126; PMAP.yeosu.mapy=268; PMAP.yeosu.la='start';
+PMAP.gyeongju.mapx=176; PMAP.gyeongju.mapy=241; PMAP.gyeongju.la='start';
+PMAP.gonghyeonjin.mapx=172; PMAP.gonghyeonjin.mapy=142; PMAP.gonghyeonjin.la='start';
+PMAP.chuja.mapx=72; PMAP.chuja.mapy=282; PMAP.chuja.la='end';
+PMAP.yeoseodo.mapx=98; PMAP.yeoseodo.mapy=280; PMAP.yeoseodo.la='start';
+PMAP.daemado.mapx=188; PMAP.daemado.mapy=280; PMAP.daemado.la='start';
 var mapSel='yeongheung';
 function selectPoint(id){
   if(!PMAP[id]) return;
@@ -1639,6 +1976,9 @@ function effText(id,lv){
   if(id==='sonar') return '방치 효율 '+Math.round(sonarEff()*100)+'%';
   if(id==='auto') return ['꺼짐','흔함·드묾 급처','희귀 이하 급처','전체 급처'][lv];
   if(id==='vessel') return vesselName();
+  if(id==='castrod') return d?('대삼치·부시리·삼치 +'+Math.round(d*6)+'%'):'기본 성능';
+  if(id==='jigrod') return d?('부시리·방어·다금바리 +'+Math.round(d*6)+'%'):'기본 성능';
+  if(id==='egingrod') return d?('무늬오징어·한치 +'+Math.round(d*6)+'%'):'기본 성능';
   return '';
 }
 function renderShop(){
@@ -1656,7 +1996,7 @@ function renderShop(){
         +'<div class="gmid"><div class="t">'+r.name+(eq?' <em>사용 중</em>':'')+'</div>'
           +'<div class="d">'+r.desc+'</div></div>'+btn+'</div>';
     });
-    html+='<div class="tip">채비마다 잘 물리는 어종이 달라요. <b>에기</b>는 쭈갑, <b>열기 카드채비</b>는 열기, <b>대구라바</b>는 대구에 강해요.</div>';
+    html+='<div class="tip">채비마다 잘 물리는 어종이 달라요. <b>에기</b>는 쭈갑, <b>타이라바</b>는 참돔·부시리, <b>대삼치 캐스팅 세트</b>는 대삼치, <b>에깅·팁런 세트</b>는 무늬오징어, <b>이카메탈</b>은 한치, <b>빅게임 지깅·파핑 세트</b>는 부시리·방어에 강해요.</div>';
     el.innerHTML=html;
     Array.prototype.forEach.call(el.querySelectorAll('[data-buy]'),function(b){ b.addEventListener('click',function(){ buyRig(b.getAttribute('data-buy')); }); });
     Array.prototype.forEach.call(el.querySelectorAll('[data-eq]'),function(b){ b.addEventListener('click',function(){ equipRig(b.getAttribute('data-eq')); }); });
@@ -1686,7 +2026,8 @@ function renderShop(){
   });
 }
 var SLOTS=[{id:'rod',icon:'🎣',name:'낚싯대'},{id:'reel',icon:'🌀',name:'릴'},{id:'line',icon:'🧵',name:'PE라인'},
-           {id:'lamp',icon:'💡',name:'집어등'},{id:'net',icon:'🥅',name:'뜰채'},{id:'knife',icon:'🔪',name:'피빼기'}];
+           {id:'lamp',icon:'💡',name:'집어등'},{id:'net',icon:'🥅',name:'뜰채'},{id:'knife',icon:'🔪',name:'피빼기'},
+           {id:'castrod',icon:'🎯',name:'캐스팅 로드'},{id:'jigrod',icon:'🪝',name:'지깅 로드'},{id:'egingrod',icon:'🦑',name:'에깅·팁런 로드'}];
 function renderMe(){
   var el=$('meCard'); if(!el) return;
   var rig=rigOf(S.rig);
@@ -1912,7 +2253,7 @@ function renderFeed(){
 function renderFishTab(){ renderHud(); renderPoints(); renderCooler(); renderFeed(); }
 function renderAll(){
   renderHeader(); renderFishTab(); buildMap(); renderPtCard(); renderMissions();
-  renderShop(); renderMe(); renderAqua(); renderDex();
+  renderShop(); renderMe(); renderAcct(); renderAqua(); renderDex();
 }
 
 /* =====================================================================
@@ -2489,8 +2830,8 @@ function setSub(name){
   $('subDex').style.display=(name==='dex')?'':'none';
   if(name==='dex') renderDex();
 }
-function boot(){
-  var firstRun=(function(){ try{ return localStorage.getItem(LS+'gold')==null; }catch(e){ return false; } })();
+function startGame(noIntro){
+  var firstRun=!noIntro && (function(){ try{ return !(store.read('lastSeen',0)>0); }catch(e){ return false; } })();
   refreshTide();
   refreshCond();
   buildScene();
@@ -2576,6 +2917,16 @@ function boot(){
       +'· 쿨러는 <b>판매</b>하면 골드, <b>도감</b>에 등록하면 절반 값 + 경험치, <b>수족관</b>에 넣으면 수조에서 자라요.</div>',
       '출항하기',null,null);
   }
+}
+/* 시작: 세션이 있으면 바로 게임, 없으면 로그인/기존 데이터 이관 화면 */
+function boot(){
+  var sess=readSession(), accs=readAccounts();
+  if(sess && accs[sess.k]){
+    if(setActiveAccount(sess.k)){ hideAuthGate(); resetState(); gameStarted=true; startGame(false); return; }
+  }
+  if(sess) writeSession(null);
+  authMode=(Object.keys(accs).length===0 && hasLegacyData())?'claim':'login';
+  showAuthGate();
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
