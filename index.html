@@ -721,6 +721,25 @@
   .acc-pick-chip:active { transform: translateY(1px); }
   .acc-pick-chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
   .acc-pick-chip.on span { color: rgba(255, 255, 255, 0.85); }
+  /* 4자리 PIN 로그인 창 */
+  .pin-who { font-size: 15px; font-weight: 800; color: var(--text); margin: 2px 0 6px; letter-spacing: -0.3px; }
+  .pin-who:empty { display: none; }
+  .pin-guide { font-size: 13px; font-weight: 600; color: var(--muted); line-height: 1.55; margin: 4px 0 8px; }
+  .pin-input {
+    width: 100%; box-sizing: border-box; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; font-size: 15px; font-weight: 700; font-family: inherit; color: var(--text);
+    background: var(--card);
+  }
+  .pin-input:focus { outline: none; border-color: var(--teal); }
+  .pin-input-big {
+    font-size: 26px; text-align: center; letter-spacing: 14px; padding: 12px 10px 12px 24px; font-weight: 800;
+  }
+  .pin-row { display: flex; gap: 8px; }
+  .pin-row .pin-input { text-align: center; letter-spacing: 8px; font-size: 20px; font-weight: 800; }
+  .pin-error { min-height: 18px; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: #c02b3c; line-height: 1.4; }
+  .pin-forgot { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .acc-my-name { font-size: 18px; font-weight: 800; letter-spacing: -0.4px; color: var(--text); }
+  .acc-my-role { font-size: 12.5px; font-weight: 700; color: var(--teal); margin-top: 2px; }
   /* ---------- 월간 출조·물때 달력 ---------- */
   .tide-cal {
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -961,11 +980,11 @@
 <main class="container">
   <div id="guestBar" class="kakao-banner hidden">
     <div class="kakao-banner-top">
-      <div class="kakao-banner-text">닉네임을 한 번만 고르면 다음부터 바로 로그인돼요.</div>
+      <div class="kakao-banner-text">회원은 이름을 누르고 4자리 PIN으로 본인 확인을 해요.</div>
       <button type="button" class="kakao-banner-x" onclick="dismissGuestBar()" aria-label="안내 닫기">×</button>
     </div>
     <div class="kakao-banner-btns">
-      <button type="button" class="btn-primary" onclick="goQuickPick()">1초 로그인</button>
+      <button type="button" class="btn-primary" onclick="goQuickPick()">회원 로그인</button>
     </div>
   </div>
 
@@ -1288,43 +1307,33 @@
 
   <section id="tab-account" class="panel hidden">
     <div class="card" id="accPickCard">
-      <h2 class="acc-card-title">회원 명부에서 바로 선택</h2>
-      <div class="acc-card-sub">이름을 한 번 누르면 바로 로그인됩니다. 카톡·네이버 앱에서 열었을 때 쓰세요.</div>
+      <h2 class="acc-card-title">회원 로그인 (4자리 PIN)</h2>
+      <div class="acc-card-sub">이름을 누르면 본인 확인을 위해 4자리 PIN을 확인합니다. 처음 로그인하는 분은 앞으로 쓸 PIN을 새로 정합니다.</div>
       <div id="accPickFilterWrap" class="hidden">
         <input id="accPickFilter" type="text" placeholder="이름으로 찾기" oninput="renderAccountPicker()">
       </div>
       <div class="acc-pick-list" id="accPickList"></div>
       <div class="field-hint" id="accPickCount"></div>
+      <button type="button" class="btn-soft" style="margin-top:12px; width:100%;" onclick="openPinModal('', {manual:true})">명단에 없으면 직접 입력</button>
     </div>
 
-    <div class="card">
-      <h2 class="acc-card-title">헛챔질러 전용 닉네임</h2>
-      <div class="acc-card-sub">카카오톡·카페 닉네임과 동일하게 사용합니다.</div>
-      <input id="accName" type="text" list="nameOptions" placeholder="예: 이정연 82 평택" oninput="markAccountDirty(); updateAccountHint()">
-      <datalist id="nameOptions"></datalist>
-      <div class="field-hint" id="accNameHint"></div>
-      <button class="btn-primary" style="margin-top:14px;" onclick="saveNickname()">닉네임 저장</button>
-      <div class="acc-role-row">
-        <label for="accRole">역할</label>
-        <select id="accRole" onchange="markAccountRoleDirty()">
-          <option value="일반 회원">일반 회원</option>
-          <option value="운영진">운영진</option>
-          <option value="부매니저">부매니저</option>
-          <option value="매니저">매니저</option>
-        </select>
-      </div>
+    <div class="card hidden" id="accMyCard">
+      <h2 class="acc-card-title">내 계정</h2>
+      <div class="acc-my-name" id="accMyName">—</div>
+      <div class="acc-my-role" id="accMyRole">—</div>
+      <div class="field-hint">역할은 전체 회원 명부의 값에서 자동으로 맞춰집니다.</div>
+      <button type="button" class="btn-soft" style="margin-top:12px;" onclick="logoutAccount()">로그아웃</button>
+    </div>
 
-      <div class="acc-backup">
-        <div class="acc-backup-title">다른 앱에서 열어도 이름 유지</div>
-        <div class="field-hint">
-          카카오톡·네이버 앱 등 다른 앱의 브라우저는 저장 공간을 따로 씁니다. 그런 앱에서 열었을 때 이름이 비어 보이면,
-          아래 링크를 즐겨찾기나 '나와의 채팅'에 저장해 두세요. 링크를 열면 저장한 이름이 한 번에 불러와집니다.
-        </div>
-        <div class="acc-link-row">
-          <input id="accLinkValue" type="text" readonly placeholder="닉네임을 저장하면 링크가 만들어집니다">
-          <button type="button" class="btn-soft" onclick="copyAccountLink()">링크 복사</button>
-        </div>
+    <div class="card hidden" id="accPinChangeCard">
+      <h2 class="acc-card-title">내 PIN 변경</h2>
+      <div class="acc-card-sub">지금 쓰는 PIN과 새로 쓸 4자리 숫자를 입력해 주세요.</div>
+      <div class="pin-row">
+        <input id="pinCurInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="현재 PIN" aria-label="현재 PIN" oninput="digitsOnly(this)">
+        <input id="pinNewInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="새 PIN" aria-label="새 PIN" oninput="digitsOnly(this)">
       </div>
+      <button type="button" class="btn-primary" style="margin-top:12px;" onclick="changeMyPin()">PIN 변경</button>
+      <div class="field-hint">비밀번호를 잊으셨다면 운영진에게 초기화를 요청해 주세요.</div>
     </div>
 
     <div class="card member-id-card">
@@ -1401,14 +1410,33 @@
 <div class="modal-backdrop" id="nickPickModal" onclick="if(event.target===this) closeNickPick()">
   <div class="modal-sheet">
     <div class="modal-head">
-      <h3 style="margin:0; font-size:18px;">닉네임 한 번만 고르면 끝나요</h3>
+      <h3 style="margin:0; font-size:18px;">회원 로그인</h3>
       <button class="btn-soft" onclick="closeNickPick()">닫기</button>
     </div>
-    <div class="field-hint" id="nickPickSub" style="margin:0 0 10px;">카톡·카페에서 쓰는 닉네임을 눌러 주세요. 다음부터는 자동 로그인됩니다.</div>
+    <div class="field-hint" id="nickPickSub" style="margin:0 0 10px;">카톡·카페에서 쓰는 닉네임을 누르고 4자리 PIN을 입력해 주세요. 처음 로그인하면 앞으로 쓸 PIN을 새로 정합니다.</div>
     <input id="nickPickFilter" type="text" placeholder="이름으로 찾기" oninput="renderNickPick()" style="margin-bottom:2px;">
     <div class="acc-pick-list" id="nickPickList" style="max-height:44vh;"></div>
     <div class="field-hint" id="nickPickCount"></div>
     <button type="button" class="btn-soft" style="margin-top:14px; width:100%;" onclick="nickPickGoManual()">명단에 없으면 직접 입력</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pinModal" onclick="if(event.target===this) closePinModal()">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="4자리 PIN 확인">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:18px;" id="pinModalTitle">본인 확인</h3>
+      <button type="button" class="btn-soft" onclick="closePinModal()">닫기</button>
+    </div>
+    <div class="pin-who" id="pinWho"></div>
+    <div id="pinNameField" class="hidden">
+      <label class="field-label" for="pinNameInput">닉네임</label>
+      <input id="pinNameInput" type="text" list="nameOptions" placeholder="예: 이정연 82 평택" autocomplete="off" oninput="onPinNameInput()">
+    </div>
+    <div class="pin-guide" id="pinGuide"></div>
+    <input id="pinInput" class="pin-input pin-input-big" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="••••" aria-label="4자리 숫자 PIN" oninput="digitsOnly(this)" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitPinModal();}">
+    <div class="pin-error" id="pinError" role="alert"></div>
+    <div class="pin-forgot">비밀번호를 잊으셨다면 운영진에게 초기화를 요청해 주세요.</div>
+    <button type="button" class="btn-primary" id="pinSubmitBtn" style="margin-top:12px; width:100%;" onclick="submitPinModal()">확인</button>
   </div>
 </div>
 
@@ -1529,9 +1557,12 @@ function normalizeRole(r) {
 /* window.name 백업: 이 탭 안에서는 새로고침·페이지 이동에도 window.name이 남는다.
    카톡 인앱 브라우저처럼 쿠키·localStorage·IndexedDB가 막혔을 때의 마지막 그릇이다. */
 const WN_PREFIX = 'HC_PROFILE:';
+/* PIN 인증을 거친 로그인임을 표시하는 버전. 예전에 PIN 없이 저장된 자동 로그인은 이 값이 없어 로그아웃된다. */
+const PIN_AUTH_VERSION = '1';
+const PROFILE_KEYS = ['hc_user_name', 'hc_user_role', 'hc_pin_verified'];
 function writeWindowNameProfile(name, role) {
   try {
-    const token = WN_PREFIX + encodeURIComponent(JSON.stringify({ name: String(name || ''), role: normalizeRole(role) }));
+    const token = WN_PREFIX + encodeURIComponent(JSON.stringify({ name: String(name || ''), role: normalizeRole(role), v: PIN_AUTH_VERSION }));
     const parts = String(window.name || '').split('|').filter(function (p) {
       return p && p.indexOf(WN_PREFIX) !== 0;
     });
@@ -1546,44 +1577,62 @@ function readWindowNameProfile() {
       if (parts[i].indexOf(WN_PREFIX) === 0) {
         let obj;
         try { obj = JSON.parse(decodeURIComponent(parts[i].slice(WN_PREFIX.length))); } catch (e) { return null; }
-        if (obj && obj.name) return { name: String(obj.name), role: normalizeRole(obj.role) };
+        if (obj && obj.name) return { name: String(obj.name), role: normalizeRole(obj.role), v: String(obj.v || '') };
       }
     }
   } catch (e) {}
   return null;
 }
-/* 닉네임·역할·연동 주소를 localStorage + 1년 쿠키 + IndexedDB + window.name 네 곳에 같이 남긴다 */
+function clearWindowNameProfile() {
+  try {
+    window.name = String(window.name || '').split('|').filter(function (p) {
+      return p && p.indexOf(WN_PREFIX) !== 0;
+    }).join('|');
+  } catch (e) {}
+}
+/* 이름·역할·PIN 인증 표시를 localStorage + 1년 쿠키 + IndexedDB + window.name 네 곳에 같이 남긴다.
+   이 함수는 PIN 인증(loginWithPin)을 통과했거나, 이미 인증된 세션의 역할을 서버 값으로 맞출 때만 부른다. */
 function persistProfile(name, role) {
   const n = String(name || '').trim();
   const r = normalizeRole(role);
   lsSet('hc_user_name', n);
   lsSet('hc_user_role', r);
+  lsSet('hc_pin_verified', PIN_AUTH_VERSION);
   writeCookie('hc_user_name', n);
   writeCookie('hc_user_role', r);
+  writeCookie('hc_pin_verified', PIN_AUTH_VERSION);
   idbSet('hc_user_name', n);
   idbSet('hc_user_role', r);
+  idbSet('hc_pin_verified', PIN_AUTH_VERSION);
   writeWindowNameProfile(n, r);
   return { name: n, role: r };
 }
-let accNameDirty = false;
-let accRoleDirty = false;
-function markAccountDirty() { accNameDirty = true; }
-function markAccountRoleDirty() { accRoleDirty = true; }
-function getProfile() {
+/* 로그아웃: 네 곳에 남은 로그인 정보를 모두 지운다 */
+function clearProfile() {
+  PROFILE_KEYS.forEach(function (k) { lsDel(k); writeCookie(k, ''); idbSet(k, ''); });
+  clearWindowNameProfile();
+}
+/* 저장소에서 읽기만 한다 (PIN 인증 여부 검사 전) */
+function readStoredProfile() {
   let name = lsGet('hc_user_name');
   let role = lsGet('hc_user_role');
+  let ver = lsGet('hc_pin_verified');
   if (!name) {
     // 이 브라우저의 저장소가 비었으면 1년 쿠키에 남겨 둔 이름으로 되살린다
     name = readCookie('hc_user_name');
     if (name) {
       role = role || readCookie('hc_user_role');
+      ver = ver || readCookie('hc_pin_verified');
       lsSet('hc_user_name', name);
       lsSet('hc_user_role', role);
+      lsSet('hc_pin_verified', ver);
       idbSet('hc_user_name', name);
       idbSet('hc_user_role', role);
+      idbSet('hc_pin_verified', ver);
     }
   } else {
     role = role || readCookie('hc_user_role');
+    ver = ver || readCookie('hc_pin_verified');
   }
   if (!name) {
     // 이 탭에서 방금 로그인한 기록이 window.name에 남아 있으면 그것으로 되살린다
@@ -1591,92 +1640,78 @@ function getProfile() {
     if (wn && wn.name) {
       name = wn.name;
       role = wn.role;
+      ver = wn.v;
       lsSet('hc_user_name', name);
       lsSet('hc_user_role', role);
+      lsSet('hc_pin_verified', ver);
       writeCookie('hc_user_name', name);
       writeCookie('hc_user_role', role);
+      writeCookie('hc_pin_verified', ver);
       idbSet('hc_user_name', name);
       idbSet('hc_user_role', role);
+      idbSet('hc_pin_verified', ver);
     }
   }
+  return { name: name || '', role: normalizeRole(role), ver: ver || '' };
+}
+/* 로그인된 회원만 돌려준다. PIN 인증 표시(PIN_AUTH_VERSION)가 없는 예전 자동 로그인은 게스트로 본다. */
+function getProfile() {
+  const s = readStoredProfile();
+  const ok = !!s.name && s.ver === PIN_AUTH_VERSION;
   return {
-    name: name || '게스트',
-    role: normalizeRole(role),
-    apiUrl: getApiUrl()
+    name: ok ? s.name : '게스트',
+    role: ok ? normalizeRole(s.role) : '일반 회원',
+    apiUrl: getApiUrl(),
+    loggedIn: ok
   };
 }
-/* 페이지를 열 때 localStorage·쿠키가 모두 비어 있으면 IndexedDB 백업에서 되살린다 */
+/* 예전(PIN 없이 이름만 저장하던) 자동 로그인을 로그아웃시킨다. 한 번은 PIN 인증을 거치게 하기 위함. */
+function dropLegacySessions() {
+  const s = readStoredProfile();
+  if (s.name && s.ver !== PIN_AUTH_VERSION) {
+    clearProfile();
+    return true;
+  }
+  return false;
+}
+/* 페이지를 열 때 localStorage·쿠키가 모두 비어 있으면 IndexedDB 백업에서 되살린다 (PIN 인증을 거친 로그인만) */
 async function restoreProfileFromBackup() {
   if (profileName()) {
     const p = getProfile();
     writeCookie('hc_user_name', p.name);
     writeCookie('hc_user_role', p.role);
+    writeCookie('hc_pin_verified', PIN_AUTH_VERSION);
     idbSet('hc_user_name', p.name);
     idbSet('hc_user_role', p.role);
+    idbSet('hc_pin_verified', PIN_AUTH_VERSION);
     return;
   }
   const name = await idbGet('hc_user_name');
   if (!name) return;
+  const ver = await idbGet('hc_pin_verified');
+  if (ver !== PIN_AUTH_VERSION) { idbSet('hc_user_name', ''); idbSet('hc_user_role', ''); return; }
   const role = await idbGet('hc_user_role');
   persistProfile(name, role);
   renderAll();
-  showToast('저장해 둔 닉네임을 불러왔습니다');
+  showToast('저장해 둔 로그인을 불러왔습니다');
 }
-/* 다른 앱(카카오톡·네이버앱 등)에서는 저장소가 따로라서, 계정 링크(?u=)로 열면 그 이름을 한 번에 불러온다.
-   이 브라우저에 이미 다른 이름이 저장되어 있으면 말없이 덚어쓰지 않고 입력칸에만 채워 둔다. */
-function restoreProfileFromUrl() {
-  const out = { mode: '', name: '', role: '' };
+/* ?u=닉네임&r=역할 주소로 남의 계정·운영진 권한에 자동 로그인되던 기능은 없앴다.
+   예전에 공유된 링크로 들어오면 주소에서 그 값만 지우고, 이름을 눌러 4자리 PIN으로 로그인하게 한다. */
+function stripAuthParamsFromUrl() {
   try {
     const params = new URLSearchParams(location.search);
-    const name = (params.get('u') || '').trim();
-    if (!name) return out;
-    const role = params.get('r') || '';
-    const cur = getProfile().name;
-    out.name = name;
-    out.role = normalizeRole(role || (cur !== '게스트' ? getProfile().role : ''));
-    if (cur === name) {
-      out.mode = 'same';
-    } else if (cur === '게스트') {
-      persistProfile(name, out.role);
-      out.mode = 'restored';
-    } else {
-      out.mode = 'prefill';
-    }
-    const url = new URL(location.href);
-    url.searchParams.delete('u');
-    url.searchParams.delete('r');
-    try { history.replaceState(null, '', url.pathname + (url.search || '') + url.hash); } catch (e) {}
-    return out;
-  } catch (e) { return out; }
+    const hadAuth = params.has('u') || params.has('r');
+    if (!hadAuth) return { hadAuth: false };
+    params.delete('u');
+    params.delete('r');
+    const qs = params.toString();
+    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    return { hadAuth: true };
+  } catch (e) { return { hadAuth: false }; }
 }
 function profileName() {
   const n = getProfile().name;
   return n === '게스트' ? '' : n;
-}
-function accountLink() {
-  const p = getProfile();
-  if (!p.name || p.name === '게스트') return '';
-  return location.origin + location.pathname + '?u=' + encodeURIComponent(p.name) + '&r=' + encodeURIComponent(p.role);
-}
-async function copyAccountLink() {
-  const link = accountLink();
-  const input = document.getElementById('accLinkValue');
-  if (!link) { showToast('먼저 닉네임을 저장해 주세요'); return; }
-  let copied = false;
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(link);
-      copied = true;
-    }
-  } catch (e) {}
-  if (!copied && input) {
-    try {
-      input.focus();
-      input.setSelectionRange(0, link.length);
-      copied = document.execCommand('copy');
-    } catch (e) {}
-  }
-  showToast(copied ? '계정 링크를 복사했습니다' : '링크를 길게 눌러 복사해 주세요');
 }
 /* 회원번호: 처음 한 번 만들고 로컬 저장 + 쿠키에 남겨 다시 열어도 같은 번호를 쓴다 */
 function ensureMemberId() {
@@ -1723,7 +1758,17 @@ function applyServerData(json) {
   if (Array.isArray(json.trips)) s.trips = json.trips;
   if (Array.isArray(json.members)) s.members = json.members;
   saveStore(s);
+  syncRoleFromServer();
   renderAll();
+}
+/* 로그인한 회원의 역할은 브라우저에 저장된 값이 아니라 항상 서버(전체 회원 명부)의 값으로 맞춘다. */
+function syncRoleFromServer() {
+  const p = getProfile();
+  if (p.name === '게스트') return;
+  const s = loadStore();
+  const hit = (s.members || []).find(function (m) { return m && sameMember(m.name, p.name); });
+  const serverRole = hit ? normalizeRole(hit.role) : '일반 회원';
+  if (serverRole !== p.role) persistProfile(p.name, serverRole);
 }
 // 시트(Apps Script)로 쓰기 요청. text/plain 이어야 CORS preflight 없이 전송된다.
 async function apiPost(action, data) {
@@ -1762,25 +1807,7 @@ async function refreshData() {
   showToast(ok ? '새로고침 완료' : '시트 연동에 실패했습니다 (저장된 데이터 표시 중)');
 }
 
-/* ---------------- 계정 ---------------- */
-async function saveNickname() {
-  const name = document.getElementById('accName').value.trim();
-  const role = document.getElementById('accRole').value;
-  if (!name) { showToast('닉네임을 입력해 주세요'); return; }
-  persistProfile(name, role);
-  accNameDirty = false;
-  accRoleDirty = false;
-  ensureMemberId();
-  renderAll();
-  showToast('닉네임이 저장되었습니다');
-  // 처음 정한 닉네임이면 시트 명부에도 등록 (이미 있으면 건드리지 않음)
-  try {
-    const json = await apiPost('upsertMember', { member: { name: name, role: role.replace(/ /g, '') }, createOnly: true });
-    applyServerData(json);
-  } catch (e) {
-    console.warn('회원 명부 반영 실패:', e);
-  }
-}
+/* ---------------- 계정 (4자리 PIN 로그인) ---------------- */
 function saveAdminSettings() {
   const apiUrl = document.getElementById('accApiUrl').value.trim();
   if (apiUrl) lsSet('hc_api_url', apiUrl);
@@ -1789,18 +1816,23 @@ function saveAdminSettings() {
 }
 function renderAccount() {
   const p = getProfile();
-  const savedName = p.name === '게스트' ? '' : p.name;
-  const nameEl = document.getElementById('accName');
-  const roleEl = document.getElementById('accRole');
-  // 입력 중에 배경 동기화(renderAll)가 돌아도 쓰던 글자가 지워지지 않게 한다
-  if (nameEl && !accNameDirty) nameEl.value = savedName;
-  if (roleEl && !accRoleDirty) roleEl.value = p.role;
+  const loggedIn = p.name !== '게스트';
   document.getElementById('accApiUrl').value = lsGet('hc_api_url');
   document.getElementById('memberIdValue').textContent = ensureMemberId();
-  const linkEl = document.getElementById('accLinkValue');
-  if (linkEl) linkEl.value = accountLink();
-  updateAccountHint();
+  const myCard = document.getElementById('accMyCard');
+  if (myCard) myCard.classList.toggle('hidden', !loggedIn);
+  if (loggedIn) {
+    const nm = document.getElementById('accMyName'); if (nm) nm.textContent = p.name + ' 님';
+    const rl = document.getElementById('accMyRole'); if (rl) rl.textContent = p.role;
+  }
+  const pc = document.getElementById('accPinChangeCard');
+  if (pc) pc.classList.toggle('hidden', !loggedIn);
   renderAccountPicker();
+}
+/* PIN 입력칸에는 숫자만 4자리까지 */
+function digitsOnly(el) {
+  const v = String(el.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+  if (el.value !== v) el.value = v;
 }
 /* 회원 명부 칩 — 이름을 한 번 누르면 바로 그 이름으로 로그인한다.
    명부 시트는 몇 명뿐이므로, 출조 명단에 실제로 올라온 이름까지 함께 보여 준다. */
@@ -1850,8 +1882,12 @@ function pickerPeople() {
   const s = loadStore();
   const key = nameKey;
   const roleOf = {};
+  const hasPinOf = {};
   (s.members || []).forEach(function (m) {
-    if (m && m.name) roleOf[key(m.name)] = normalizeRole(m.role);
+    if (m && m.name) {
+      roleOf[key(m.name)] = normalizeRole(m.role);
+      hasPinOf[key(m.name)] = hasPinOf[key(m.name)] === true || m.hasPin === true;
+    }
   });
   // 명부 시트에 있는 표기를 우선한다 (명부가 더 오래되고 정확한 이름이다)
   const memberName = {};
@@ -1866,7 +1902,7 @@ function pickerPeople() {
     const k = key(name);
     if (!k || seen[k]) return;
     seen[k] = true;
-    out.push({ name: memberName[k] || name, role: roleOf[k] || '일반 회원' });
+    out.push({ name: memberName[k] || name, role: roleOf[k] || '일반 회원', hasPin: hasPinOf[k] === true });
   };
   (s.trips || []).forEach(function (t) {
     (t.confirmed || []).concat(t.waitlist || []).forEach(add);
@@ -1892,7 +1928,7 @@ function renderAccountPicker() {
     ? list.map(function (m) {
         const on = nameKey(m.name) === curKey ? ' on' : '';
         return '<button type="button" class="acc-pick-chip' + on + '" data-name="' + escapeHtml(m.name)
-          + '" onclick="loginAsMember(this.dataset.name)">' + escapeHtml(m.name)
+          + '" onclick="openPinModal(this.dataset.name)">' + escapeHtml(m.name)
           + '<span>' + escapeHtml(m.role) + '</span></button>';
       }).join('')
     : '<div class="field-hint" style="margin:0;">'
@@ -1905,14 +1941,185 @@ function renderAccountPicker() {
       : '';
   }
 }
-function loginAsMember(name) {
+/* ---------------- 4자리 PIN 로그인 창 ---------------- */
+let pinTarget = { name: '', tripId: null, manual: false, mode: 'login', resetTarget: '' };
+function findPickerMember(name) {
+  const nm = String(name || '').trim();
+  if (!nm) return null;
+  const all = pickerPeople();
+  for (let i = 0; i < all.length; i++) if (all[i].name === nm) return all[i];
+  for (let i = 0; i < all.length; i++) if (sameMember(all[i].name, nm)) return all[i];
+  return null;
+}
+function pinGuideFor(name) {
+  const nm = String(name || '').trim();
+  const hit = nm ? findPickerMember(nm) : null;
+  if (!nm) return { guide: '카톡·카페에서 쓰는 닉네임을 정확히 입력하고, 앞으로 쓸 4자리 숫자 PIN을 정해 주세요.', btn: 'PIN 설정하고 로그인' };
+  if (hit && hit.hasPin) return { guide: '본인 확인을 위해 4자리 PIN을 입력해 주세요.', btn: '로그인' };
+  return { guide: '처음 로그인하시네요! 앞으로 사용할 4자리 숫자 비밀번호(PIN)를 설정해 주세요.', btn: 'PIN 설정하고 로그인' };
+}
+function openPinModal(name, opts) {
+  opts = opts || {};
+  pinTarget = {
+    name: String(name || '').trim(),
+    tripId: opts.tripId || null,
+    manual: !!opts.manual,
+    mode: opts.mode || 'login',
+    resetTarget: String(opts.resetTarget || '')
+  };
+  const titleEl = document.getElementById('pinModalTitle');
+  const whoEl = document.getElementById('pinWho');
+  const guideEl = document.getElementById('pinGuide');
+  const nameField = document.getElementById('pinNameField');
+  const nameInput = document.getElementById('pinNameInput');
+  const errEl = document.getElementById('pinError');
+  const btn = document.getElementById('pinSubmitBtn');
+  const pinEl = document.getElementById('pinInput');
+  errEl.textContent = '';
+  pinEl.value = '';
+  if (pinTarget.mode === 'reset') {
+    titleEl.textContent = 'PIN 초기화';
+    whoEl.textContent = pinTarget.resetTarget + ' 님';
+    guideEl.textContent = '운영진 본인의 4자리 PIN을 입력하면 이 회원의 PIN이 비워집니다. 그 회원은 다음 로그인 때 새 PIN을 정합니다.';
+    nameField.classList.add('hidden');
+    btn.textContent = 'PIN 초기화';
+  } else if (pinTarget.manual || !pinTarget.name) {
+    titleEl.textContent = '회원 로그인';
+    whoEl.textContent = '';
+    nameField.classList.remove('hidden');
+    nameInput.value = pinTarget.name;
+    const g = pinGuideFor(pinTarget.name);
+    guideEl.textContent = g.guide;
+    btn.textContent = g.btn;
+  } else {
+    titleEl.textContent = '본인 확인';
+    whoEl.textContent = pinTarget.name + ' 님';
+    nameField.classList.add('hidden');
+    const g = pinGuideFor(pinTarget.name);
+    guideEl.textContent = g.guide;
+    btn.textContent = g.btn;
+  }
+  document.getElementById('pinModal').classList.add('open');
+  setTimeout(function () {
+    try {
+      const target = (!nameField.classList.contains('hidden') && !nameInput.value) ? nameInput : pinEl;
+      target.focus();
+    } catch (e) {}
+  }, 250);
+}
+function onPinNameInput() {
+  const nm = (document.getElementById('pinNameInput').value || '').trim();
+  const g = pinGuideFor(nm);
+  document.getElementById('pinGuide').textContent = g.guide;
+  document.getElementById('pinSubmitBtn').textContent = g.btn;
+  document.getElementById('pinError').textContent = '';
+}
+function closePinModal() {
+  const el = document.getElementById('pinModal');
+  if (el) el.classList.remove('open');
+  pinTarget = { name: '', tripId: null, manual: false, mode: 'login', resetTarget: '' };
+}
+function logoutAccount() {
+  if (!confirm('로그아웃할까요?')) return;
+  clearProfile();
+  renderAll();
+  showToast('로그아웃되었습니다');
+}
+async function submitPinModal() {
+  const errEl = document.getElementById('pinError');
+  const btn = document.getElementById('pinSubmitBtn');
+  const pinEl = document.getElementById('pinInput');
+  const pin = String(pinEl.value || '').trim();
+  errEl.textContent = '';
+  if (!/^\d{4}$/.test(pin)) { errEl.textContent = '4자리 숫자 PIN을 입력해 주세요.'; try { pinEl.focus(); } catch (e) {} return; }
+
+  if (pinTarget.mode === 'reset') {
+    btn.disabled = true;
+    try {
+      const json = await apiPost('resetPin', { name: pinTarget.resetTarget, actorName: profileName(), actorPin: pin });
+      if (json && Array.isArray(json.members)) { const s = loadStore(); s.members = json.members; if (Array.isArray(json.trips)) s.trips = json.trips; saveStore(s); }
+      const target = pinTarget.resetTarget;
+      closePinModal();
+      renderAll();
+      showToast(target + ' 님의 PIN을 초기화했습니다. 다음 로그인 때 새 PIN을 정합니다.');
+    } catch (err) {
+      errEl.textContent = (err && err.message) ? err.message : 'PIN 초기화에 실패했습니다.';
+      try { pinEl.select(); } catch (e) {}
+    } finally { btn.disabled = false; }
+    return;
+  }
+
+  let name = pinTarget.name;
+  if (pinTarget.manual || !name) {
+    name = (document.getElementById('pinNameInput').value || '').trim();
+    if (!name) { errEl.textContent = '닉네임을 입력해 주세요.'; return; }
+  }
+  btn.disabled = true;
+  const oldLabel = btn.textContent;
+  btn.textContent = '확인 중…';
+  try {
+    const json = await apiPost('loginWithPin', { name: name, pin: pin });
+    const m = json.member || {};
+    const loggedName = String(m.name || name);
+    persistProfile(loggedName, m.role || '일반 회원');
+    if (Array.isArray(json.members)) {
+      const s = loadStore();
+      s.members = json.members;
+      if (Array.isArray(json.trips)) s.trips = json.trips;
+      saveStore(s);
+      syncRoleFromServer();
+    }
+    const tripId = pinTarget.tripId;
+    const wasNew = !!json.isNewPin;
+    closePinModal();
+    renderAll();
+    updateGuestBar();
+    if (tripId) {
+      const t = loadStore().trips.find(x => x.id === tripId);
+      if (t) {
+        switchTab('trips');
+        const k = nameKey(loggedName);
+        if ((t.confirmed || []).some(function (n) { return nameKey(n) === k; })) { showToast(loggedName + ' 님 · 이미 신청 완료된 출조예요'); return; }
+        if ((t.waitlist || []).some(function (n) { return nameKey(n) === k; })) { showToast(loggedName + ' 님 · 이미 대기 중인 출조예요'); return; }
+        toggleApply(tripId, { justLoggedIn: true });
+        return;
+      }
+    }
+    showToast(wasNew ? loggedName + ' 님 · PIN을 설정하고 로그인했어요' : loggedName + ' 님으로 로그인했어요');
+  } catch (err) {
+    errEl.textContent = (err && err.message) ? err.message : 'PIN 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+    try { pinEl.select(); } catch (e) {}
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+  }
+}
+async function changeMyPin() {
+  const me = profileName();
+  if (!me) { showToast('먼저 로그인해 주세요'); return; }
+  const curEl = document.getElementById('pinCurInput');
+  const newEl = document.getElementById('pinNewInput');
+  const cur = String(curEl.value || '').trim();
+  const nxt = String(newEl.value || '').trim();
+  if (!/^\d{4}$/.test(cur)) { showToast('현재 PIN 4자리를 입력해 주세요'); curEl.focus(); return; }
+  if (!/^\d{4}$/.test(nxt)) { showToast('새 PIN은 4자리 숫자로 입력해 주세요'); newEl.focus(); return; }
+  if (cur === nxt) { showToast('현재 PIN과 다른 숫자로 정해 주세요'); newEl.focus(); return; }
+  try {
+    const json = await apiPost('changePin', { name: me, currentPin: cur, newPin: nxt });
+    if (json && Array.isArray(json.members)) { const s = loadStore(); s.members = json.members; if (Array.isArray(json.trips)) s.trips = json.trips; saveStore(s); }
+    curEl.value = '';
+    newEl.value = '';
+    renderAll();
+    showToast('PIN이 변경되었습니다');
+  } catch (err) {
+    showToast((err && err.message) || 'PIN 변경에 실패했습니다');
+  }
+}
+function askResetPin(name) {
   const nm = String(name || '').trim();
   if (!nm) return;
-  const hit = pickerPeople().filter(function (m) { return m.name === nm; })[0];
-  persistProfile(nm, hit && hit.role);
-  renderAll();
-  updateGuestBar();
-  showToast(nm + ' 님으로 로그인했어요');
+  if (!isStaff()) { showToast('운영진만 PIN을 초기화할 수 있습니다'); return; }
+  openPinModal('', { mode: 'reset', resetTarget: nm });
 }
 function knownNames() {
   const set = new Set();
@@ -1928,19 +2135,6 @@ function renderNameOptions() {
   const dl = document.getElementById('nameOptions');
   if (!dl) return;
   dl.innerHTML = knownNames().map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
-}
-function updateAccountHint() {
-  const hint = document.getElementById('accNameHint');
-  const el = document.getElementById('accName');
-  if (!hint || !el) return;
-  const v = (el.value || '').trim();
-  if (!v) {
-    hint.textContent = '카카오톡·카페에서 쓰는 닉네임을 그대로 입력해 주세요.';
-  } else if (knownNames().some(n => sameMember(n, v))) {
-    hint.textContent = '시트 명단에 있는 이름입니다. 기존 신청 기록과 이어집니다.';
-  } else {
-    hint.textContent = '시트 명단에 없는 이름입니다. 기존 신청과 이어지려면 명단의 이름과 똑같이 입력해 주세요. (마침표·띄어쓰기는 달라도 같은 이름으로 봅니다)';
-  }
 }
 
 /* 메뉴는 역할에 따라 다르다.
@@ -2005,8 +2199,8 @@ function openNickPick(tripId) {
   const sub = document.getElementById('nickPickSub');
   if (sub) {
     sub.textContent = t
-      ? `'${t.title}' 신청 전에 닉네임을 한 번만 골라 주세요. 고르면 로그인과 신청이 한 번에 끝납니다.`
-      : '카톡·카페에서 쓰는 닉네임을 눌러 주세요. 다음부터는 자동 로그인됩니다.';
+      ? `'${t.title}' 신청 전에 닉네임을 누르고 4자리 PIN을 입력해 주세요. 본인 확인이 끝나면 신청까지 바로 이어집니다.`
+      : '카톡·카페에서 쓰는 닉네임을 누르고 4자리 PIN을 입력해 주세요. 처음 로그인하면 앞으로 쓸 PIN을 새로 정합니다.';
   }
   const f = document.getElementById('nickPickFilter');
   if (f) f.value = '';
@@ -2025,9 +2219,7 @@ function nickPickGoManual() {
   nickPickTripId = null;
   const el = document.getElementById('nickPickModal');
   if (el) el.classList.remove('open');
-  goQuickPick();
-  const hint = document.getElementById('accNameHint');
-  if (hint && !tripId) hint.textContent = '카카오톡·카페에서 쓰는 닉네임을 그대로 입력해 주세요.';
+  openPinModal('', { manual: true, tripId: tripId });
 }
 function renderNickPick() {
   const box = document.getElementById('nickPickList');
@@ -2066,26 +2258,16 @@ function renderNickPick() {
       : '';
   }
 }
-/* 이름을 한 번 고르면 그 이름으로 로그인하고, 이어서 그 출조에 바로 신청한다.
-   이미 신청·대기한 이름이면 신청하지 않고 현재 상태만 알려 준다. */
+/* 이름을 누르면 바로 로그인하지 않고 4자리 PIN 입력 창을 띄운다.
+   PIN 인증이 끝나면(submitPinModal) 그 이름으로 로그인되고, 이어서 그 출조에 바로 신청한다. */
 function pickNick(name) {
   const nm = String(name || '').trim();
   if (!nm) return;
-  const hit = pickerPeople().filter(function (m) { return m.name === nm; })[0];
-  persistProfile(nm, hit && hit.role);
   const tripId = nickPickTripId;
   nickPickTripId = null;
   const el = document.getElementById('nickPickModal');
   if (el) el.classList.remove('open');
-  renderAll();
-  updateGuestBar();
-  const t = tripId ? loadStore().trips.find(x => x.id === tripId) : null;
-  if (!t) { switchTab('trips'); showToast(nm + ' 님으로 로그인했어요'); return; }
-  switchTab('trips');
-  const k = nameKey(nm);
-  if ((t.confirmed || []).some(function (n) { return nameKey(n) === k; })) { showToast(nm + ' 님 · 이미 신청 완료된 출조예요'); return; }
-  if ((t.waitlist || []).some(function (n) { return nameKey(n) === k; })) { showToast(nm + ' 님 · 이미 대기 중인 출조예요'); return; }
-  toggleApply(tripId, { justLoggedIn: true });
+  openPinModal(nm, { tripId: tripId });
 }
 
 /* ---------------- 출조 등록 화면 ---------------- */
@@ -2097,7 +2279,7 @@ function renderRegisterHeader() {
     box.textContent = name;
   } else {
     box.classList.add('empty');
-    box.innerHTML = '계정 탭에서 닉네임을 먼저 저장해 주세요. <button type="button" class="link-btn" onclick="switchTab(\'account\')">계정으로 이동</button>';
+    box.innerHTML = '계정 탭에서 4자리 PIN으로 먼저 로그인해 주세요. <button type="button" class="link-btn" onclick="switchTab(\'account\')">계정으로 이동</button>';
   }
 }
 function onStartDateChange() {
@@ -4091,7 +4273,7 @@ function renderMyTrips() {
   const list = me ? loadStore().trips.filter(t => (t.confirmed || []).some(n => sameMember(n, me)) || (t.waitlist || []).some(n => sameMember(n, me))) : [];
   document.getElementById('myTripList').innerHTML = list.length
     ? list.map(buildTripCard).join('')
-    : `<div class="empty-state"><strong>${me ? '신청한 출조가 없습니다' : '닉네임이 아직 없습니다'}</strong>${me ? '출조 일정에서 신청해 보세요.' : '계정 탭에서 닉네임을 저장해 주세요.'}</div>`;
+    : `<div class="empty-state"><strong>${me ? '신청한 출조가 없습니다' : '아직 로그인하지 않았습니다'}</strong>${me ? '출조 일정에서 신청해 보세요.' : '계정 탭에서 이름을 누르고 4자리 PIN으로 로그인해 주세요.'}</div>`;
 }
 function computeKings(year) {
   const counts = {}, seen = new Set();
@@ -4144,7 +4326,10 @@ function renderMembers() {
           <div class="member-name"><span>${escapeHtml(m.name)}</span><span class="status-badge ${m.status==='활성'?'status-open':'status-pre'}">${escapeHtml(m.status)}</span></div>
           <div class="member-sub">${escapeHtml(m.role)}${m.joinDate ? ' · 가입일 ' + escapeHtml(m.joinDate) : ''}</div>
         </div>
-        <button class="btn-soft" style="padding:6px 10px; font-size:12px;" onclick="deleteMember('${escapeJs(m.name)}')">삭제</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          ${(m.hasPin && isStaff()) ? `<button class="btn-soft" style="padding:6px 10px; font-size:12px;" onclick="askResetPin('${escapeJs(m.name)}')">PIN 초기화</button>` : ''}
+          <button class="btn-soft" style="padding:6px 10px; font-size:12px;" onclick="deleteMember('${escapeJs(m.name)}')">삭제</button>
+        </div>
       </div>`).join('')
     : `<div class="empty-state"><strong>등록된 회원이 없습니다</strong></div>`;
 }
@@ -4153,7 +4338,7 @@ function renderMembers() {
 async function saveNewTrip(e) {
   e.preventDefault();
   const me = canonicalName(profileName());
-  if (!me) { showToast('먼저 [계정]에서 닉네임을 저장해 주세요'); switchTab('account'); return; }
+  if (!me) { showToast('먼저 [계정]에서 4자리 PIN으로 로그인해 주세요'); switchTab('account'); return; }
 
   const title = document.getElementById('fTitle').value.trim();
   if (!title) { showToast('출조명을 입력해 주세요'); return; }
@@ -5200,37 +5385,38 @@ function openTripFromUrl() {
   return true;
 }
 ensureMemberId();
-const _urlProfile = restoreProfileFromUrl();
-renderAll();
-openTripFromUrl();
-if (_urlProfile.mode === 'prefill') {
-  // 이미 다른 이름이 저장된 브라우저: 저장된 이름은 두고, 링크의 이름을 입력칸에만 채워 준다
-  const _nameEl = document.getElementById('accName');
-  if (_nameEl) _nameEl.value = _urlProfile.name;
-  accNameDirty = true;
-  updateAccountHint();
-  showToast('링크의 닉네임을 입력칸에 넣었습니다. [닉네임 저장]을 누르면 바뀝니다');
-} else if (_urlProfile.mode === 'restored') {
-  showToast('계정 링크에 담긴 닉네임을 불러왔습니다');
-}
-restoreProfileFromBackup();
-const APP_BUILD_VERSION = '20261216_0012';
-(function checkAppVersion() {
+const APP_BUILD_VERSION = '20261219_1758';
+function checkAppVersionNeedsReload() {
   try {
     const cur = localStorage.getItem('hc_app_build');
     if (cur && cur !== APP_BUILD_VERSION) {
       localStorage.setItem('hc_app_build', APP_BUILD_VERSION);
       // 구버전 캐시된 화면이면 강제로 최신 버전을 다시 받는다
-      location.reload(true);
-      return;
+      location.reload();
+      return true;
     }
     localStorage.setItem('hc_app_build', APP_BUILD_VERSION);
   } catch (e) {}
-})();
-
-// 첫 접속이면 즉시 불러오고, 이미 캐시가 있어도 백그라운드에서 최신 시트 데이터로 갱신한다
-syncFromSheet().then(function () { openTripFromUrl(); });
-syncGoods(true);
+  return false;
+}
+if (!checkAppVersionNeedsReload()) {
+  // ?u=닉네임&r=역할 자동 로그인은 없앴다: 그 값이 붙은 옛 링크는 주소에서 값만 지운다
+  const _urlAuth = stripAuthParamsFromUrl();
+  // PIN 인증 전에 저장된 예전 자동 로그인은 로그아웃시킨다
+  const _legacyDropped = dropLegacySessions();
+  renderAll();
+  openTripFromUrl();
+  if (_legacyDropped) {
+    showToast('보안 업데이트로 다시 로그인해 주세요. 이름을 누르고 4자리 PIN으로 본인 확인합니다.');
+  } else if (_urlAuth.hadAuth) {
+    showToast('링크 자동 로그인은 없어졌습니다. 이름을 누르고 4자리 PIN으로 로그인해 주세요.');
+    if (!profileName()) switchTab('account');
+  }
+  restoreProfileFromBackup();
+  // 첫 접속이면 즉시 불러오고, 이미 캐시가 있어도 백그라운드에서 최신 시트 데이터로 갱신한다
+  syncFromSheet().then(function () { openTripFromUrl(); });
+  syncGoods(true);
+}
 </script>
 
 <div id="goodsEditModal" class="ge-modal" onclick="goodsEditBackdrop(event)">
