@@ -15,7 +15,14 @@
  *   { action:'upsertMember',     member:{ name, role, status, joinDate, memo }, createOnly?:true }
  *   { action:'deleteMember',     name }
  *   { action:'refreshAll' }      // 모든 출조의 확정/대기/잔여/비고를 다시 계산하고 캘린더도 맞춘다
+ *   { action:'loginWithPin',     name, pin }               // 본인 4자리 PIN 로그인(첫 로그인이면 새 PIN 설정)
+ *   { action:'changePin',        name, currentPin, newPin } // 본인 PIN 변경(현재 PIN 확인)
+ *   { action:'resetPin',         name, actorName, actorPin } // 운영진이 다른 회원의 PIN 초기화(운영진 본인 PIN 확인)
  * 모든 응답은 최신 데이터 { ok:true, trips, members } 를 함께 돌려줍니다.
+ *
+ * PIN 은 '전체 회원 명부' F열(PIN)에 해시로 저장하고, 어떤 응답에도 PIN 값·해시를 내려보내지 않습니다.
+ * members 응답에는 hasPin(true/false)만 들어갑니다. 시트에서 PIN 칸을 비우면 그 회원은 다음 로그인 때
+ * 새 PIN을 다시 정합니다.
  *
  * 출조를 바꾸는 action 은 시트를 고친 뒤 구글 캘린더(실행 계정의 기본 캘린더)의 일정도 맞춥니다.
  * 캘린더 오류(권한·할당량)는 시트 저장을 막지 않도록 try/catch 로 감싸 둡니다.
@@ -38,12 +45,18 @@ const SHEET_MEMBERS = '전체 회원 명부';
 
 const TRIP_HEADERS = ['출조ID', '출조일', '종료일(연박시)', '7물때식', '8물때식', '구분', '출조명', '상태', '등록자', '출항지', '선사·장소', '선비(원)', '정원', '확정', '대기', '잔여', '비고', '네이버지도 링크'];
 const PART_HEADERS = ['출조ID', '출조일', '출조명', '닉네임', '구분(확정/대기)', '입금상태', '참석여부', '신청일시', '비고'];
-const MEMBER_HEADERS = ['닉네임', '역할', '상태', '가입일', '비고'];
+const MEMBER_HEADERS = ['닉네임', '역할', '상태', '가입일', '비고', 'PIN'];
 
 // 열 위치(0부터)
 const C_TRIP = { id: 0, date: 1, endDate: 2, tide7: 3, tide8: 4, kind: 5, title: 6, status: 7, author: 8, port: 9, boat: 10, cost: 11, cap: 12, confCount: 13, waitCount: 14, remain: 15, memo: 16, map: 17 };
 const C_PART = { tripId: 0, date: 1, title: 2, name: 3, type: 4, paid: 5, attended: 6, appliedAt: 7, memo: 8 };
-const C_MEM = { name: 0, role: 1, status: 2, joinDate: 3, memo: 4 };
+const C_MEM = { name: 0, role: 1, status: 2, joinDate: 3, memo: 4, pin: 5 };
+
+// PIN(4자리) 저장·검증 설정
+const PIN_HASH_PREFIX = 'h1:';        // 이 접두사로 시작하면 해시, 그 밖의 4자리 숫자는 운영진이 시트에 직접 넣은 PIN
+const PIN_MAX_FAILS = 5;              // 5회 틀리면
+const PIN_LOCK_MS = 10 * 60 * 1000;   // 10분 잠금
+const STAFF_ROLES = ['운영진', '부매니저', '매니저'];
 
 /* ------------------------------------------------------------------ */
 /* 진입점                                                              */
@@ -148,6 +161,12 @@ function handleAction(body) {
     deleteMember(ctx, body.name || (body.member && body.member.name));
   } else if (action === 'refreshAll') {
     refreshAll(ctx);
+  } else if (action === 'loginWithPin') {
+    return loginWithPin(ctx, body.name, body.pin);
+  } else if (action === 'changePin') {
+    changePin(ctx, body.name, body.currentPin, body.newPin);
+  } else if (action === 'resetPin') {
+    resetPin(ctx, body.name, body.actorName, body.actorPin);
   } else if (action !== 'getAll') {
     throw new Error('알 수 없는 action: ' + action);
   }
@@ -163,12 +182,26 @@ function handleAction(body) {
 
 function openContext() {
   var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var members = getOrCreateSheet(ss, SHEET_MEMBERS, MEMBER_HEADERS);
+  // 기존 시트에 PIN 열이 없으면 머리말만 채워 넣는다 (데이터 행은 그대로)
+  ensureSheetHeaders(members, MEMBER_HEADERS);
   return {
     ss: ss,
     trips: getOrCreateSheet(ss, SHEET_TRIPS, TRIP_HEADERS),
     parts: getOrCreateSheet(ss, SHEET_PARTS, PART_HEADERS),
-    members: getOrCreateSheet(ss, SHEET_MEMBERS, MEMBER_HEADERS)
+    members: members
   };
+}
+
+// 1행 머리말 중 비어 있는 칸만 채운다. (예전 5열 회원 명부에 6번째 'PIN' 머리말 추가)
+function ensureSheetHeaders(sheet, headers) {
+  if (sheet.getLastRow() === 0) return;
+  var current = sheet.getRange(1, 1, 1, headers.length).getValues()[0];
+  for (var i = 0; i < headers.length; i++) {
+    if (!str(current[i]) && headers[i]) {
+      sheet.getRange(1, i + 1).setValue(headers[i]).setFontWeight('bold');
+    }
+  }
 }
 
 function getOrCreateSheet(ss, name, headers) {
@@ -288,7 +321,8 @@ function readAll() {
       role: str(v[C_MEM.role]) || '일반회원',
       status: str(v[C_MEM.status]) || '활성',
       joinDate: toDateStr(v[C_MEM.joinDate]),
-      memo: str(v[C_MEM.memo])
+      memo: str(v[C_MEM.memo]),
+      hasPin: storedPinText(v[C_MEM.pin]) !== ''   // PIN 값·해시는 절대 내려보내지 않는다
     };
   });
 
@@ -557,7 +591,8 @@ function upsertMember(ctx, member, createOnly) {
       str(member.role) || str(current[C_MEM.role]) || '일반회원',
       str(member.status) || str(current[C_MEM.status]) || '활성',
       member.joinDate !== undefined && member.joinDate !== '' ? toDateStr(member.joinDate) : str(current[C_MEM.joinDate]),
-      member.memo !== undefined ? str(member.memo) : str(current[C_MEM.memo])
+      member.memo !== undefined ? str(member.memo) : str(current[C_MEM.memo]),
+      str(current[C_MEM.pin])   // 기존 PIN 은 그대로 둔다 (덮어쓰지 않음)
     ]]);
     return;
   }
@@ -566,7 +601,8 @@ function upsertMember(ctx, member, createOnly) {
     normalizeRole(member.role),
     str(member.status) || '활성',
     member.joinDate ? toDateStr(member.joinDate) : toDateStr(new Date()),
-    str(member.memo)
+    str(member.memo),
+    ''
   ]);
 }
 
@@ -575,6 +611,213 @@ function deleteMember(ctx, name) {
   if (!name) throw new Error('닉네임이 필요합니다');
   var row = findMemberRow(ctx.members, name);
   if (row > 0) ctx.members.deleteRow(row);
+}
+
+/* ------------------------------------------------------------------ */
+/* 4자리 PIN 로그인                                                    */
+/* ------------------------------------------------------------------ */
+
+// 닉네임 비교용 키: 마침표는 지우고 띄어쓰기는 하나로 ('이정연 82. 평택' = '이정연 82 평택')
+function memberKey(v) {
+  return String(v === null || v === undefined ? '' : v).replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function normalizePin(v) {
+  var s = str(v);
+  return /^\d{4}$/.test(s) ? s : '';
+}
+
+// 시트 칸 값 → PIN 문자열. 숫자로 저장되어 앞의 0이 사라졌으면 4자리로 되살린다 (예: 123 → 0123)
+function storedPinText(raw) {
+  if (raw === null || raw === undefined) return '';
+  if (typeof raw === 'number') {
+    var n = Math.round(raw);
+    if (n >= 0 && n <= 9999) return ('0000' + n).slice(-4);
+    return String(raw);
+  }
+  var s = String(raw).trim();
+  if (/^\d{1,4}$/.test(s)) return ('0000' + s).slice(-4);
+  return s;
+}
+
+// 회원별 PIN 해시 (시트에는 이 값이 들어가고, 시트를 봐도 PIN 숫자는 알 수 없다)
+function pinDigest(name, pin) {
+  var raw = 'heotcham-pin-v1|' + memberKey(name) + '|' + pin;
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8);
+  var hex = '';
+  for (var i = 0; i < bytes.length; i++) {
+    var b = bytes[i] & 0xff;
+    hex += (b < 16 ? '0' : '') + b.toString(16);
+  }
+  return PIN_HASH_PREFIX + hex;
+}
+
+// 해시로 저장된 PIN 이면 해시를 비교하고, 운영진이 시트에 직접 넣은 4자리 숫자면 그 값과 비교한다
+function pinMatches(storedRaw, name, pin) {
+  var s = storedPinText(storedRaw);
+  if (!s) return false;
+  if (s.indexOf(PIN_HASH_PREFIX) === 0) return s === pinDigest(name, pin);
+  return s === pin;
+}
+
+// 회원 명부에서 닉네임 키가 같은 행을 찾아 돌려준다 (없으면 null)
+function findMemberRecord(sheet, name) {
+  var key = memberKey(name);
+  if (!key) return null;
+  var rows = readRows(sheet);
+  var first = null;
+  for (var i = 0; i < rows.length; i++) {
+    var v = rows[i].values;
+    var nm = str(v[C_MEM.name]);
+    if (!nm || memberKey(nm) !== key) continue;
+    var rec = {
+      row: rows[i].row,
+      name: nm,
+      role: str(v[C_MEM.role]) || '일반회원',
+      status: str(v[C_MEM.status]) || '활성',
+      pinRaw: v[C_MEM.pin],
+      hasPin: storedPinText(v[C_MEM.pin]) !== ''
+    };
+    // 마침표·띄어쓰기만 다른 같은 이름이 두 줄이면 PIN 이 있는 줄을 우선한다
+    if (rec.hasPin) return rec;
+    if (!first) first = rec;
+  }
+  return first;
+}
+
+function writePinCell(sheet, row, name, pin) {
+  var cell = sheet.getRange(row, C_MEM.pin + 1);
+  cell.setNumberFormat('@'); // '0123' 처럼 0으로 시작하는 PIN 도 글자 그대로
+  cell.setValue(pin ? pinDigest(name, pin) : '');
+}
+
+function isStaffRole(role) {
+  return STAFF_ROLES.indexOf(str(role).replace(/\s+/g, '')) >= 0;
+}
+
+function pinFailKey(name) {
+  return 'pinfail_' + memberKey(name);
+}
+
+function pinLockLeftMs(name) {
+  try {
+    var raw = CacheService.getScriptCache().get(pinFailKey(name));
+    if (!raw) return 0;
+    var o = JSON.parse(raw);
+    if (o && o.lockUntil && o.lockUntil > Date.now()) return o.lockUntil - Date.now();
+  } catch (e) {}
+  return 0;
+}
+
+function pinFailAdd(name) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var k = pinFailKey(name);
+    var o = { n: 0 };
+    try { o = JSON.parse(cache.get(k) || '') || { n: 0 }; } catch (ignore) { o = { n: 0 }; }
+    o.n = (o.n || 0) + 1;
+    if (o.n >= PIN_MAX_FAILS) o.lockUntil = Date.now() + PIN_LOCK_MS;
+    cache.put(k, JSON.stringify(o), Math.ceil(PIN_LOCK_MS / 1000));
+    return o;
+  } catch (e) { return { n: 0 }; }
+}
+
+function pinFailClear(name) {
+  try { CacheService.getScriptCache().remove(pinFailKey(name)); } catch (e) {}
+}
+
+// PIN 로그인: 시트의 PIN 칸이 비어 있으면 입력한 4자리 숫자를 새 PIN 으로 저장한다.
+// 명부에 없는 닉네임이면 일반회원으로 명부에 새로 올리고 PIN 을 저장한다(새 회원 가입).
+function loginWithPin(ctx, rawName, rawPin) {
+  var name = str(rawName);
+  if (!name) return { ok: false, error: '닉네임을 입력해 주세요.' };
+  if (name.length > 40) return { ok: false, error: '닉네임이 너무 깁니다.' };
+  var pin = normalizePin(rawPin);
+  if (!pin) return { ok: false, error: '4자리 숫자 PIN을 입력해 주세요.' };
+
+  var left = pinLockLeftMs(name);
+  if (left > 0) {
+    return { ok: false, error: 'PIN을 여러 번 잘못 입력해 잠시 잠겼습니다. ' + Math.max(1, Math.ceil(left / 60000)) + '분 뒤 다시 시도해 주세요.' };
+  }
+
+  var hit = findMemberRecord(ctx.members, name);
+  if (!hit) {
+    // 새 회원: 일반회원으로 명부에 추가하고 이번 PIN 을 설정
+    var newRow = ctx.members.getLastRow() + 1;
+    ctx.members.getRange(newRow, 1, 1, MEMBER_HEADERS.length).setValues([[name, '일반회원', '활성', toDateStr(new Date()), '', '']]);
+    writePinCell(ctx.members, newRow, name, pin);
+    pinFailClear(name);
+    return loginSuccess(ctx, { name: name, role: '일반회원', status: '활성' }, true, true);
+  }
+
+  if (!hit.hasPin) {
+    // 첫 로그인: 앞으로 쓸 PIN 을 새로 정한다
+    writePinCell(ctx.members, hit.row, hit.name, pin);
+    pinFailClear(hit.name);
+    return loginSuccess(ctx, { name: hit.name, role: hit.role, status: hit.status }, true, false);
+  }
+
+  if (pinMatches(hit.pinRaw, hit.name, pin)) {
+    pinFailClear(hit.name);
+    return loginSuccess(ctx, { name: hit.name, role: hit.role, status: hit.status }, false, false);
+  }
+
+  pinFailAdd(name);
+  return { ok: false, error: 'PIN 번호가 일치하지 않습니다.' };
+}
+
+function loginSuccess(ctx, member, isNewPin, isNewMember) {
+  var out = readAll();
+  out.ok = true;
+  out.action = 'loginWithPin';
+  out.member = { name: member.name, role: member.role, status: member.status };
+  out.isNewPin = !!isNewPin;
+  out.isNewMember = !!isNewMember;
+  return out;
+}
+
+// 본인 PIN 변경: 현재 PIN 이 맞아야 바꾼다
+function changePin(ctx, rawName, rawCurrent, rawNew) {
+  var name = str(rawName);
+  var cur = normalizePin(rawCurrent);
+  var next = normalizePin(rawNew);
+  if (!name) throw new Error('로그인이 필요합니다.');
+  if (!cur) throw new Error('현재 PIN 4자리를 입력해 주세요.');
+  if (!next) throw new Error('새 PIN은 4자리 숫자로 입력해 주세요.');
+  var hit = findMemberRecord(ctx.members, name);
+  if (!hit) throw new Error('회원 명부에서 닉네임을 찾을 수 없습니다.');
+  if (!hit.hasPin) throw new Error('아직 PIN이 설정되지 않았습니다. 먼저 로그인하며 PIN을 설정해 주세요.');
+  var left = pinLockLeftMs(hit.name);
+  if (left > 0) throw new Error('PIN을 여러 번 잘못 입력해 잠시 잠겼습니다. ' + Math.max(1, Math.ceil(left / 60000)) + '분 뒤 다시 시도해 주세요.');
+  if (!pinMatches(hit.pinRaw, hit.name, cur)) {
+    pinFailAdd(hit.name);
+    throw new Error('현재 PIN이 일치하지 않습니다.');
+  }
+  if (cur === next) throw new Error('현재 PIN과 다른 숫자로 정해 주세요.');
+  writePinCell(ctx.members, hit.row, hit.name, next);
+  pinFailClear(hit.name);
+}
+
+// 운영진이 다른 회원의 PIN 을 초기화한다: 운영진 본인의 PIN 이 맞아야 한다
+function resetPin(ctx, rawTarget, rawActor, rawActorPin) {
+  var target = str(rawTarget);
+  var actor = str(rawActor);
+  var pin = normalizePin(rawActorPin);
+  if (!target) throw new Error('초기화할 회원을 선택해 주세요.');
+  if (!actor) throw new Error('운영진 확인이 필요합니다.');
+  if (!pin) throw new Error('운영진 본인 PIN 4자리를 입력해 주세요.');
+  var actorRec = findMemberRecord(ctx.members, actor);
+  if (!actorRec) throw new Error('운영진 정보를 찾을 수 없습니다.');
+  if (!isStaffRole(actorRec.role)) throw new Error('운영진만 PIN을 초기화할 수 있습니다.');
+  if (pinLockLeftMs(actorRec.name) > 0) throw new Error('PIN을 여러 번 잘못 입력해 잠시 잠겼습니다. 잠시 뒤 다시 시도해 주세요.');
+  if (!actorRec.hasPin || !pinMatches(actorRec.pinRaw, actorRec.name, pin)) {
+    pinFailAdd(actorRec.name);
+    throw new Error('운영진 PIN이 일치하지 않습니다.');
+  }
+  var hit = findMemberRecord(ctx.members, target);
+  if (!hit) throw new Error('회원을 찾을 수 없습니다: ' + target);
+  writePinCell(ctx.members, hit.row, hit.name, '');
+  return hit.name;
 }
 
 /* ------------------------------------------------------------------ */
