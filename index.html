@@ -114,6 +114,7 @@
     letter-spacing: -0.2px;
   }
   .btn-primary:active { background: var(--teal-dark); }
+  .btn-primary:disabled { opacity: 0.65; cursor: wait; }
   .btn-block { width: 100%; }
   .btn-danger {
     background: #fdeff1; color: #c02b3c;
@@ -1801,33 +1802,76 @@ function syncRoleFromServer() {
   const serverRole = hit ? normalizeRole(hit.role) : '일반 회원';
   if (serverRole !== p.role) persistProfile(p.name, serverRole);
 }
+/* Apps Script 가 잠금 경합으로 돌려준 오류인지 — 이때는 시트에 아무것도 쓰이지 않았으므로 다시 보내도 안전하다 */
+function isLockTimeoutMessage(msg) {
+  return /lock timeout|holding the lock/i.test(String(msg || ''));
+}
+/* 잠깐 쉬었다가 다시 보내 볼 만한 일시적 오류인지 (잠금 경합·네트워크 끊김·일시적 서버 오류) */
+function isRetryableApiMessage(msg) {
+  const m = String(msg || '');
+  return isLockTimeoutMessage(m)
+    || /^HTTP (?:408|429|5\d\d)/i.test(m)
+    || /Failed to fetch|NetworkError|Load failed|network error|timed? ?out|timeout/i.test(m);
+}
+function sleepMs(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+const API_RETRY_DELAYS = [1500, 2500, 3500];   // 동시 접속이 몰릴 때 잠시 쉬었다가 다시 시도
+/* 여러 번 보내도 결과가 같은 요청 — 응답만 끊긴 네트워크 오류에도 다시 보내도 안전하다.
+   addGoodsOrder 처럼 보낼 때마다 새 행이 생기는 요청은 Lock timeout 일 때만 다시 보낸다. */
+const API_IDEMPOTENT_ACTIONS = {
+  getAll: 1, getGoods: 1, applyTrip: 1, cancelTrip: 1, editParticipant: 1, updateAttendance: 1,
+  editTrip: 1, deleteTrip: 1, addTrip: 1, deleteParticipant: 1, refreshAll: 1,
+  upsertMember: 1, deleteMember: 1, editGoodsOrder: 1, deleteGoodsOrder: 1, updateGoodsPaid: 1
+};
 // 시트(Apps Script)로 쓰기 요청. text/plain 이어야 CORS preflight 없이 전송된다.
-async function apiPost(action, data) {
+// Lock timeout 이거나 잠깐 끊긴 네트워크 오류면 잠시 쉬었다가 최대 3번 다시 보낸다.
+async function apiPost(action, data, opts) {
   const url = getApiUrl();
   if (!url) throw new Error('연동 주소가 없습니다');
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(Object.assign({ action: action }, data || {}))
-  });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const json = await res.json();
-  if (!json || json.ok === false) throw new Error((json && json.error) || '시트 저장 실패');
-  return json;
+  const body = JSON.stringify(Object.assign({ action: action }, data || {}));
+  const maxRetry = (opts && typeof opts.retries === 'number') ? opts.retries : API_RETRY_DELAYS.length;
+  let lastErr = null;
+  for (let attempt = 0; attempt <= maxRetry; attempt++) {
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: body
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (!json || json.ok === false) throw new Error((json && json.error) || '시트 저장 실패');
+      return json;
+    } catch (e) {
+      lastErr = e;
+      const msg = String((e && e.message) || e || '');
+      const lockTimeout = isLockTimeoutMessage(msg);
+      const repeatable = lockTimeout || (isRetryableApiMessage(msg) && !!API_IDEMPOTENT_ACTIONS[action]);
+      if (attempt >= maxRetry || !repeatable) throw e;
+      console.warn('시트 요청 재시도 ' + (attempt + 1) + '/' + maxRetry + ' (' + action + '): ' + msg);
+      await sleepMs(API_RETRY_DELAYS[Math.min(attempt, API_RETRY_DELAYS.length - 1)]);
+    }
+  }
+  throw lastErr;
 }
 async function syncFromSheet() {
   const apiUrl = getApiUrl();
   if (!apiUrl) return false;
-  try {
-    const res = await fetch(apiUrl + '?action=getAll', { cache: 'no-store' });
-    if (!res.ok) return false;
-    const json = await res.json();
-    if (json && json.ok !== false && Array.isArray(json.trips)) {
-      applyServerData(json);
-      return true;
+  for (let attempt = 0; attempt <= API_RETRY_DELAYS.length; attempt++) {
+    try {
+      const res = await fetch(apiUrl + '?action=getAll', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (json && json.ok !== false && Array.isArray(json.trips)) {
+        applyServerData(json);
+        return true;
+      }
+      throw new Error((json && json.error) || '시트 응답 형식 오류');
+    } catch (e) {
+      console.warn('시트 연동 실패:', e);
+      const msg = String((e && e.message) || e || '');
+      if (attempt >= API_RETRY_DELAYS.length || !isRetryableApiMessage(msg)) return false;
+      await sleepMs(API_RETRY_DELAYS[attempt]);
     }
-  } catch (e) {
-    console.warn('시트 연동 실패:', e);
   }
   return false;
 }
@@ -4075,7 +4119,9 @@ function buildTripCard(t, opts) {
               : `<button class="btn-danger" onclick="cancelTrip('${escapeJs(t.id)}')">${inConf ? '신청 취소' : '대기 취소'}</button>`)
           : (isPre
               ? `<button class="btn-soft pre-locked" disabled title="아직 모집 오픈 전입니다">모집전</button>`
-              : `<button class="btn-primary" onclick="onApplyClick('${escapeJs(t.id)}')">${btnText}</button>`));
+              : (applyBusy[t.id]
+                  ? `<button class="btn-primary" disabled>⏳ 신청 처리 중…</button>`
+                  : `<button class="btn-primary" onclick="onApplyClick('${escapeJs(t.id)}')">${btnText}</button>`)));
   return `
     <article class="trip-card${isPast ? ' past' : ''}" onclick="if(!event.target.closest('button,a')) openTripModal('${escapeJs(t.id)}')">
       <div class="tc-top">
@@ -4104,49 +4150,55 @@ function buildTripCard(t, opts) {
 }
 /* 게스트가 [신청하기]를 누르면 곧바로 닉네임 선택 창을 띄운다.
    이름을 한 번 고르면 로그인과 신청이 그 자리에서 끝나고, 카드에 신청 상태가 바로 보인다. */
+let applyBusy = {};   // 출조ID → true (서버 응답을 기다리는 동안 중복 클릭을 막는다)
 function onApplyClick(id) {
+  if (applyBusy[id]) { showToast('신청 처리 중입니다… 잠시만 기다려 주세요'); return; }
   const t = loadStore().trips.find(x => x.id === id);
   if (t && t.status === 'pre') { showToast('아직 모집 오픈 전입니다'); return; }
   if (!profileName()) { openNickPick(id); return; }
   toggleApply(id);
 }
+/* 신청 버튼: 서버에 저장되기 전에는 명단을 바꾸지 않는다.
+   예전에는 먼저 화면에 넣었다가 저장이 실패하면 되돌려서 "신청했는데 취소됐다"처럼 보였다.
+   이제는 처리 중 표시만 하고, 서버가 성공(ok:true)을 돌려준 뒤 서버 데이터로 화면을 그린다. */
 async function toggleApply(id, opts) {
   const me = profileName();
   if (!me) { openNickPick(id); return; }
+  if (applyBusy[id]) { showToast('신청 처리 중입니다… 잠시만 기다려 주세요'); return; }
   const s = loadStore();
   const t = s.trips.find(x => x.id === id);
   if (!t) return;
-  t.confirmed = t.confirmed || []; t.waitlist = t.waitlist || [];
+  const conf = t.confirmed || [], wait = t.waitlist || [];
   // 모집전(pre)에는 아직 아무도 신청할 수 없다 (이미 명단에 있는 본인의 취소는 그대로 허용)
-  if (t.status === 'pre' && !findMemberName(t.confirmed, me) && !findMemberName(t.waitlist, me)) {
+  if (t.status === 'pre' && !findMemberName(conf, me) && !findMemberName(wait, me)) {
     showToast('아직 모집 오픈 전입니다');
     return;
   }
-  if (findMemberName(t.confirmed, me) || findMemberName(t.waitlist, me)) {
+  if (findMemberName(conf, me) || findMemberName(wait, me)) {
     showToast(me + ' 님은 이미 신청·대기 중인 출조예요');
     return;
   }
   // 시트에 이미 저장된 표기('이정연 82 평택')가 있으면 그 표기로 신청해 명단이 갈라지지 않게 한다
   const applyName = canonicalName(me);
-  const snap = snapshotStore();
-  let action, msg;
-  {
-    const cap = Number(t.cap || 0);
-    if (t.status === 'full' || (cap > 0 && t.confirmed.length >= cap)) {
-      t.waitlist.push(applyName); msg = '대기 신청되었습니다';
-    } else {
-      t.confirmed.push(applyName); msg = '신청이 완료되었습니다';
-    }
-    action = 'applyTrip';
-  }
-  saveStore(s); renderAll();
+  const cap = Number(t.cap || 0);
+  const willWait = t.status === 'full' || (cap > 0 && conf.length >= cap);
+  const msg = willWait ? '대기 신청되었습니다' : '신청이 완료되었습니다';
+  applyBusy[id] = true;
+  renderAll();
+  showToast('신청 처리 중입니다… 접속이 많아 잠시 걸릴 수 있어요');
   try {
-    const json = await apiPost(action, { tripId: id, name: applyName });
+    const json = await apiPost('applyTrip', { tripId: id, name: applyName });
+    delete applyBusy[id];
     applyServerData(json);
-    showToast((opts && opts.justLoggedIn ? me + ' 님으로 로그인 · ' : '') + msg);
+    // 서버가 돌려준 명단에 내 이름이 실제로 들어갔는지 확인한다
+    const fresh = loadStore().trips.find(x => x.id === id);
+    const saved = !!(fresh && (findMemberName(fresh.confirmed || [], applyName) || findMemberName(fresh.waitlist || [], applyName)));
+    if (saved) showToast((opts && opts.justLoggedIn ? me + ' 님으로 로그인 · ' : '') + msg);
+    else showToast('접속이 많아 저장이 지연되었습니다. 다시 한 번 눌러 주세요');
   } catch (e) {
-    restoreStore(snap);
-    showToast('시트 저장 실패 — 잠시 후 다시 시도해 주세요');
+    delete applyBusy[id];
+    renderAll();
+    showToast('접속이 많아 저장이 지연되었습니다. 다시 한 번 눌러 주세요');
     console.warn(e);
   }
 }
@@ -5425,7 +5477,7 @@ function openTripFromUrl() {
   return true;
 }
 ensureMemberId();
-const APP_BUILD_VERSION = '20261225_1757';
+const APP_BUILD_VERSION = '20261225_2030';
 function checkAppVersionNeedsReload() {
   try {
     const cur = localStorage.getItem('hc_app_build');
