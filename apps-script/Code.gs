@@ -65,10 +65,12 @@ const STAFF_ROLES = ['운영진', '부매니저', '매니저'];
 function doGet(e) {
   try {
     var action = String((e && e.parameter && e.parameter.action) || '').trim();
+    // 조회(GET)는 읽기 전용이라 스크립트 잠금을 잡지 않는다.
+    // 여러 회원이 동시에 접속·새로고침해도 LockService 경합(Lock timeout)이 생기지 않게 한다.
     if (action === 'getGoods') {
-      return jsonOut(withLock(function () { return readGoodsAll(); }));
+      return jsonOut(readGoodsAll(action));
     }
-    var payload = withLock(function () { return readAll(); });
+    var payload = readAll();
     return jsonOut(payload);
   } catch (err) {
     return jsonOut({ ok: false, error: errText(err) });
