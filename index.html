@@ -4577,7 +4577,7 @@ function openTripModal(id) {
     </div>` : '';
   // 확정 명단은 기본 10명까지만 — [더 보기]로 펼친다
   const ROSTER_LIMIT = 10;
-  const confHead = confView.slice(0, (staff && rosterMoreOpen) ? confView.length : ROSTER_LIMIT);
+  const confHead = confView.slice(0, rosterMoreOpen ? confView.length : ROSTER_LIMIT);
   const confRest = confView.length - confHead.length;
   const moreBtn = (confView.length > ROSTER_LIMIT)
     ? `<button class="roster-more" onclick="toggleRosterMore()">${rosterMoreOpen ? '확정 명단 접기' : '확정 명단 ' + (confView.length - ROSTER_LIMIT) + '명 더 보기'}<span class="cv">${rosterMoreOpen ? '▲' : '▼'}</span></button>`
@@ -5477,7 +5477,7 @@ function openTripFromUrl() {
   return true;
 }
 ensureMemberId();
-const APP_BUILD_VERSION = '20261225_2030';
+const APP_BUILD_VERSION = '20261225_2045';
 function checkAppVersionNeedsReload() {
   try {
     const cur = localStorage.getItem('hc_app_build');
