@@ -460,6 +460,29 @@
   }
   .btn-soft.cancel-locked, .btn-danger.cancel-locked { opacity: 0.72; cursor: not-allowed; }
   .cancel-hint { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 6px; }
+  /* 출조 취소·환불 규정 안내 박스 — 내 신청 탭·출조 상세 모달에서 눈에 띄게 */
+  .cancel-policy {
+    background: #fff7ed; border: 1.5px solid #fdba74; border-left: 5px solid #ea580c;
+    border-radius: 12px; padding: 11px 13px 12px; margin: 0 0 11px;
+  }
+  .cancel-policy.compact { padding: 9px 11px 10px; margin: 10px 0 0; }
+  .cancel-policy-head {
+    font-size: 13px; font-weight: 900; color: #c2410c; letter-spacing: -0.2px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .cancel-policy-list { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .cancel-policy-list li {
+    display: flex; align-items: flex-start; gap: 6px;
+    font-size: 12px; font-weight: 700; color: #7c2d12; line-height: 1.45; word-break: keep-all;
+  }
+  .cancel-policy-list li .num {
+    flex: 0 0 16px; height: 16px; border-radius: 50%; background: #ea580c; color: #fff;
+    font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    margin-top: 1px; line-height: 1;
+  }
+  .cancel-policy-list li b { color: #9a3412; font-weight: 900; }
+  .cancel-policy.compact .cancel-policy-head { font-size: 12px; }
+  .cancel-policy.compact .cancel-policy-list li { font-size: 11.5px; }
   /* 취소로 대기 1번이 확정으로 올라갔을 때 — 운영진이 톡방에 바로 붙여 넣을 문구 */
   .promo-note {
     background: #dcfce7; border: 1px solid #bbf7d0; border-radius: 12px;
@@ -1144,6 +1167,14 @@
 
   <section id="tab-my" class="card hidden">
     <h2 class="section-title">내 신청</h2>
+    <div id="cancelPolicyMy" class="cancel-policy" role="note" aria-label="출조 취소·환불 규정">
+      <div class="cancel-policy-head">⚠️ 출조 취소·환불 규정</div>
+      <ol class="cancel-policy-list">
+        <li><span class="num">1</span><span>선비 입금 시부터 취소 시 <b>5,000원 차감 후 환불</b></span></li>
+        <li><span class="num">2</span><span><b>일주일(7일) 전부터 취소 불가</b> (본인이 양도자 구할 것)</span></li>
+        <li><span class="num">3</span><span>정말 부득이한 사정은 <b>장만근 회장 승인</b> 하에 참작</span></li>
+      </ol>
+    </div>
     <div id="myTripList" class="trip-list"></div>
   </section>
 
@@ -4173,9 +4204,10 @@ async function cancelTrip(id) {
   const myName = confName || waitName || me;
   const lock = cancelLockOf(t);
   if (lock.locked) { showToast(CANCEL_LOCK_MSG); return; }
-  const ask = wasConfirmed
+  const ask = (wasConfirmed
     ? myName + ' 님의 신청을 취소할까요?\n확정 명단에서 빠지고, 대기자가 있으면 대기 1번이 바로 확정으로 올라갑니다.'
-    : myName + ' 님의 대기 신청을 취소할까요?';
+    : myName + ' 님의 대기 신청을 취소할까요?')
+    + '\n\n[출조 취소·환불 규정]\n① 선비 입금 시부터 취소 시 5,000원 차감 후 환불\n② 일주일(7일) 전부터 취소 불가 (본인이 양도자 구할 것)\n③ 정말 부득이한 사정은 장만근 회장 승인 하에 참작';
   if (!confirm(ask)) return;
 
   const snap = snapshotStore();
@@ -4455,10 +4487,18 @@ function openTripModal(id) {
   const me = profileName();
   const myInConf = !!findMemberName(conf, me), myInWait = !!findMemberName(wait, me);
   const lock = cancelLockOf(t);
+  const cancelPolicyHtml = compact => `<div class="cancel-policy${compact ? ' compact' : ''}" role="note" aria-label="출조 취소·환불 규정">
+      <div class="cancel-policy-head">⚠️ 출조 취소·환불 규정</div>
+      <ol class="cancel-policy-list">
+        <li><span class="num">1</span><span>선비 입금 시부터 취소 시 <b>5,000원 차감 후 환불</b></span></li>
+        <li><span class="num">2</span><span><b>일주일(7일) 전부터 취소 불가</b> (본인이 양도자 구할 것)</span></li>
+        <li><span class="num">3</span><span>정말 부득이한 사정은 <b>장만근 회장 승인</b> 하에 참작</span></li>
+      </ol>
+    </div>`;
   const myCancelHtml = (myInConf || myInWait)
     ? (lock.locked
-        ? `<div class="cancel-lock-note">🔒 ${escapeHtml(CANCEL_LOCK_MSG)}</div>`
-        : `<button class="btn-danger btn-block" style="margin-top:10px;" onclick="cancelTrip('${escapeJs(t.id)}')">${myInConf ? '신청 취소' : '대기 취소'}</button>
+        ? `${cancelPolicyHtml(true)}<div class="cancel-lock-note">🔒 ${escapeHtml(CANCEL_LOCK_MSG)}</div>`
+        : `${cancelPolicyHtml(true)}<button class="btn-danger btn-block" style="margin-top:10px;" onclick="cancelTrip('${escapeJs(t.id)}')">${myInConf ? '신청 취소' : '대기 취소'}</button>
            <div class="cancel-hint">출조 ${CANCEL_LOCK_DAYS}일 전인 ${escapeHtml(lock.lockDate)}부터는 취소할 수 없어요.</div>`)
     : '';
   // 입금 현황 — 확정·대기 명단 전체를 기준으로 센다
@@ -5385,7 +5425,7 @@ function openTripFromUrl() {
   return true;
 }
 ensureMemberId();
-const APP_BUILD_VERSION = '20261219_1758';
+const APP_BUILD_VERSION = '20261225_1757';
 function checkAppVersionNeedsReload() {
   try {
     const cur = localStorage.getItem('hc_app_build');
