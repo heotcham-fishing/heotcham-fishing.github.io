@@ -70,6 +70,10 @@ function doGet(e) {
     if (action === 'getGoods') {
       return jsonOut(readGoodsAll(action));
     }
+    // 회원별 낚시도감 (code_gs_dex_patch.js)
+    if (action === 'getDex') {
+      return jsonOut(handleGetDex_());
+    }
     var payload = readAll();
     return jsonOut(payload);
   } catch (err) {
@@ -136,6 +140,17 @@ function handleAction(body) {
   }
   if (action === 'getGoods') {
     return readGoodsAll(action);
+  }
+
+  // 회원별 낚시도감 (code_gs_dex_patch.js)
+  if (action === 'getDex') {
+    return handleGetDex_();
+  }
+  if (action === 'saveDexEntry') {
+    return handleSaveDexEntry_(body);
+  }
+  if (action === 'deleteDexEntry') {
+    return handleDeleteDexEntry_(body);
   }
 
   var ctx = openContext();
@@ -1543,4 +1558,361 @@ function normalizeInitial(v) {
 
 function newGoodsId() {
   return 'g_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmmss') + '_' + Math.floor(Math.random() * 9000 + 1000);
+}
+
+/**
+ * 헛챔질러 통합 출조 일정표 — 회원별 낚시도감 API 추가분 (v1 · 2026-12-26)
+ * 시트: 1cO4Si_g42tIHqTEuzKM4om4AUdfNvqGC9SMyLzl0jl4  ·  탭: '낚시도감' (A1:L1 머리말)
+ *
+ * ─────────────────────────────────────────────────────────────────────
+ * ① 이 파일은 앱스 스크립트 프로젝트(joungyoen1@gmail.com)의 Code.gs 맨 아래에
+ *    "그대로 붙여넣기"만 하면 되는 추가 코드다. (Code.gs 기존 코드는 고치지 않는다)
+ *
+ * ② 단, 아래 두 곳에 라우팅 3줄(과 getDex 1줄)을 넣어 주어야 동작한다.
+ *    (정확한 위치는 README_카리나_병합가이드.md 의 'Code.gs 병합' 참고)
+ *
+ *    [doGet]  if (action === 'getGoods') { ... }  바로 아래에:
+ *        if (action === 'getDex') {
+ *          return jsonOut(handleGetDex_());
+ *        }
+ *
+ *    [handleAction]  if (action === 'getGoods') { ... }  바로 아래, var ctx = openContext(); 위에:
+ *        if (action === 'getDex') return handleGetDex_();
+ *        if (action === 'saveDexEntry') return handleSaveDexEntry_(body);
+ *        if (action === 'deleteDexEntry') return handleDeleteDexEntry_(body);
+ *
+ * ③ GET  ?action=getDex   -> { ok:true, entries:[...], updatedAt }
+ *    POST { action:'saveDexEntry',   name, pin, entry:{ id?, speciesId, speciesName, maxSizeCm, caughtDate, port, boat, count, memo, photoUrl } }
+ *         -> { ok:true, action:'saveDexEntry',   entry, entries:[...], updatedAt }
+ *    POST { action:'deleteDexEntry', name, pin, id?, speciesId? }
+ *         -> { ok:true, action:'deleteDexEntry', entries:[...], updatedAt }
+ *
+ * ④ PIN 검증은 기존 loginWithPin 과 똑같은 방식이다.
+ *    (기존 Code.gs 의 findMemberRecord → pinLockLeftMs → pinMatches → pinFailAdd/pinFailClear)
+ *    · '전체 회원 명부' F열(PIN)에 'h1:sha256hex' 로 저장된 해시를 pinMatches() 로 비교
+ *    · 5회 연속 틀리면 10분 잠금 (PIN_MAX_FAILS / PIN_LOCK_MS, loginWithPin 과 잠금 카운터 공유)
+ *    · 응답에는 PIN 값·해시를 절대 내려보내지 않는다
+ *    ※ 안내문에 있던 verifyMemberPin_ 이라는 함수는 현재 배포본(v13)에 없다.
+ *       배포본은 위 pinMatches 조합을 쓰므로 그 흐름 그대로 맞췄다.
+ *
+ * ⑤ '낚시도감' 탭에 데이터가 없어도 이 코드들이 알아서 머리말을 확인한다.
+ *    (ensureDexSheet_ : 탭이 없으면 만들고, 1행 머리말이 비면 DEX_HEADERS 로 채운다)
+ * ─────────────────────────────────────────────────────────────────────
+ */
+
+/* ------------------------------------------------------------------ */
+/* 낚시도감 — 상수                                                     */
+/* ------------------------------------------------------------------ */
+
+const SHEET_DEX = '낚시도감';
+
+/* 시트 1행 머리말과 같은 순서 (A:L 12열) */
+const DEX_HEADERS = ['id', 'memberName', 'speciesId', 'speciesName', 'maxSizeCm', 'caughtDate',
+  'port', 'boat', 'count', 'memo', 'photoUrl', 'updatedAt'];
+
+/* 열 위치(0부터) — DEX_HEADERS 와 같은 순서 */
+const C_DEX = {
+  id: 0, memberName: 1, speciesId: 2, speciesName: 3, maxSizeCm: 4, caughtDate: 5,
+  port: 6, boat: 7, count: 8, memo: 9, photoUrl: 10, updatedAt: 11
+};
+
+/* 저장 한도 (사이트의 입력 제한과 같은 값) */
+const DEX_LIMITS = {
+  speciesName: 40, port: 30, boat: 30, memo: 300, photoUrl: 600,
+  maxCount: 9999, maxSize: 1000
+};
+
+/* ------------------------------------------------------------------ */
+/* 낚시도감 — 작은 도우미                                              */
+/* ------------------------------------------------------------------ */
+
+function dexStamp_() {
+  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');
+}
+
+function newDexId_() {
+  return 'd_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmmss') + '_' + Math.floor(Math.random() * 9000 + 1000);
+}
+
+/* 한 줄 문자열로 정리하고 길이를 자른다 (줄바꿈은 공백으로) */
+function dexClean_(v, maxLen) {
+  var s = str(v).replace(/\s+/g, ' ').trim();
+  if (maxLen && s.length > maxLen) s = s.slice(0, maxLen);
+  return s;
+}
+
+/* ------------------------------------------------------------------ */
+/* 시트 열기 / 읽기                                                    */
+/* ------------------------------------------------------------------ */
+
+/* '낚시도감' 탭을 돌려준다. 없으면 새로 만들고 머리말(1행)을 채운다.
+   · 기존 탭·다른 탭은 건드리지 않는다 (이 탭의 1행 빈 칸만 채움)
+   · doGet(잠금 없이)에서도 불릴 수 있어 insertSheet 경합은 한 번 더 찾아본다 */
+function ensureDexSheet_(ss) {
+  var sheet = ss.getSheetByName(SHEET_DEX);
+  if (!sheet) {
+    try {
+      sheet = ss.insertSheet(SHEET_DEX);
+    } catch (e) {
+      sheet = ss.getSheetByName(SHEET_DEX);
+    }
+    if (!sheet) throw new Error('낚시도감 시트를 열 수 없습니다.');
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, DEX_HEADERS.length).setValues([DEX_HEADERS]).setFontWeight('bold');
+    try { sheet.setFrozenRows(1); } catch (ignore) {}
+  } else {
+    // 1행 머리말 중 비어 있는 칸만 채운다 (기존 값은 그대로 둔다)
+    ensureSheetHeaders(sheet, DEX_HEADERS);
+  }
+  return sheet;
+}
+
+/* 시트의 2행~끝을 { row, values } 목록으로 (한 번에 읽는다) */
+function dexRowList_(sheet) {
+  var last = sheet.getLastRow();
+  if (last < 2) return [];
+  var values = sheet.getRange(2, 1, last - 1, DEX_HEADERS.length).getValues();
+  var out = [];
+  for (var i = 0; i < values.length; i++) {
+    out.push({ row: i + 2, values: values[i] });
+  }
+  return out;
+}
+
+/* 시트 한 행(values) → 응답용 객체 */
+function dexEntryFromRow_(v) {
+  var sizeText = str(v[C_DEX.maxSizeCm]);
+  var count = Math.round(num(v[C_DEX.count]));
+  return {
+    id: str(v[C_DEX.id]),
+    memberName: str(v[C_DEX.memberName]),
+    speciesId: str(v[C_DEX.speciesId]),
+    speciesName: str(v[C_DEX.speciesName]),
+    maxSizeCm: sizeText === '' ? '' : num(v[C_DEX.maxSizeCm]),
+    caughtDate: toDateStr(v[C_DEX.caughtDate]),
+    port: str(v[C_DEX.port]),
+    boat: str(v[C_DEX.boat]),
+    count: count > 0 ? count : 1,
+    memo: str(v[C_DEX.memo]),
+    photoUrl: str(v[C_DEX.photoUrl]),
+    updatedAt: str(v[C_DEX.updatedAt])
+  };
+}
+
+/* 시트 전체 도감 기록 → [{ id, memberName, ... }] (빈 행은 건너뜀) */
+function readDexEntries_(sheet) {
+  var rows = dexRowList_(sheet);
+  var out = [];
+  for (var i = 0; i < rows.length; i++) {
+    var v = rows[i].values;
+    if (!str(v[C_DEX.id]) && !str(v[C_DEX.memberName]) && !str(v[C_DEX.speciesId]) && !str(v[C_DEX.speciesName])) continue;
+    out.push(dexEntryFromRow_(v));
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* GET ?action=getDex                                                  */
+/* ------------------------------------------------------------------ */
+
+function handleGetDex_() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ensureDexSheet_(ss);
+  var entries = readDexEntries_(sheet);
+  return {
+    ok: true,
+    action: 'getDex',
+    entries: entries,
+    updatedAt: dexStamp_()
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* PIN 본인 확인 (loginWithPin 과 같은 방식·같은 잠금 카운터)           */
+/* ------------------------------------------------------------------ */
+
+/* 명부에서 회원을 찾고 PIN 해시를 검증한다. 실패는 throw → doPost 가 { ok:false, error } 로 돌려준다. */
+function verifyDexPin_(ctx, rawName, rawPin) {
+  var name = str(rawName);
+  var pin = normalizePin(rawPin);
+  if (!name) throw new Error('로그인이 필요합니다. 4자리 PIN으로 다시 로그인해 주세요.');
+  if (!pin) throw new Error('본인 확인을 위해 4자리 PIN을 입력해 주세요.');
+
+  var rec = findMemberRecord(ctx.members, name);
+  if (!rec) throw new Error('회원 명부에서 닉네임을 찾을 수 없습니다: ' + name);
+  if (!rec.hasPin) throw new Error('아직 PIN이 설정되지 않았습니다. 먼저 4자리 PIN으로 로그인해 주세요.');
+
+  var left = pinLockLeftMs(rec.name);
+  if (left > 0) {
+    throw new Error('PIN을 여러 번 잘못 입력해 잠시 잠겼습니다. ' + Math.max(1, Math.ceil(left / 60000)) + '분 뒤 다시 시도해 주세요.');
+  }
+  if (!pinMatches(rec.pinRaw, rec.name, pin)) {
+    pinFailAdd(rec.name);
+    throw new Error('PIN 번호가 일치하지 않습니다.');
+  }
+  pinFailClear(rec.name);
+  return rec;   // { row, name, role, status, pinRaw, hasPin } — name 은 명부의 정식 표기
+}
+
+/* ------------------------------------------------------------------ */
+/* POST action=saveDexEntry  (신규 추가 또는 같은 회원·같은 어종 기록 수정) */
+/* ------------------------------------------------------------------ */
+
+function handleSaveDexEntry_(body) {
+  body = body || {};
+  var ctx = openContext();   // 전체 회원 명부(ctx.members) 등 기존 컨텍스트 그대로 사용
+  var rec = verifyDexPin_(ctx, body.name || body.memberName, body.pin);
+  var memberName = rec.name;          // 명부의 정식 닉네임으로 저장 (마침표·띄어쓰기 차이 방지)
+  var memKey = memberKey(memberName);
+
+  var e = body.entry || body;
+
+  /* --- 어종 --- */
+  var speciesId = str(e.speciesId);
+  var speciesName = dexClean_(e.speciesName, DEX_LIMITS.speciesName);
+  if (speciesId.indexOf('custom:') === 0) {
+    if (!speciesName) speciesName = dexClean_(speciesId.slice(7), DEX_LIMITS.speciesName);
+    // 기타 어종은 speciesId 를 'custom:어종명' 으로 맞춰 같은 어종이 두 줄로 생기지 않게 한다
+    speciesId = 'custom:' + speciesName;
+  }
+  if (!speciesId && speciesName) speciesId = 'custom:' + speciesName;
+  if (!speciesId) throw new Error('어종을 선택해 주세요.');
+  if (!speciesName) throw new Error('어종 이름이 필요합니다.');
+  if (speciesId.length > 60) throw new Error('어종 이름이 너무 깁니다.');
+
+  /* --- 최대 크기(cm, 돌문어는 kg) --- */
+  var sizeRaw = str(e.maxSizeCm);
+  var size = '';
+  if (sizeRaw !== '') {
+    var sn = Number(String(sizeRaw).replace(/[^0-9.\-]/g, ''));
+    if (!isFinite(sn) || sn <= 0) throw new Error('최대 크기는 0보다 큰 숫자로 적어 주세요.');
+    if (sn > DEX_LIMITS.maxSize) throw new Error('최대 크기가 너무 큽니다.');
+    size = Math.round(sn * 100) / 100;
+  }
+
+  /* --- 마릿수 · 포획일 · 항구 · 선명 · 메모 · 사진 --- */
+  var count = Math.round(num(e.count));
+  if (count < 1) count = 1;
+  if (count > DEX_LIMITS.maxCount) count = DEX_LIMITS.maxCount;
+
+  var caughtDate = toDateStr(e.caughtDate);
+  if (caughtDate && !/^\d{4}-\d{2}-\d{2}$/.test(caughtDate)) throw new Error('포획일 형식이 올바르지 않습니다 (YYYY-MM-DD).');
+
+  var port = dexClean_(e.port, DEX_LIMITS.port);
+  var boat = dexClean_(e.boat, DEX_LIMITS.boat);
+
+  var memo = str(e.memo);
+  if (memo.length > DEX_LIMITS.memo) memo = memo.slice(0, DEX_LIMITS.memo);
+
+  var photoUrl = str(e.photoUrl);
+  if (photoUrl && !/^https?:\/\/\S+$/i.test(photoUrl)) throw new Error('사진 링크는 http:// 또는 https:// 주소만 저장할 수 있습니다.');
+  if (photoUrl.length > DEX_LIMITS.photoUrl) throw new Error('사진 링크가 너무 깁니다.');
+
+  /* --- 기존 행 찾기: ① 같은 회원 + 같은 id  → ② 같은 회원 + 같은 speciesId --- */
+  var sheet = ensureDexSheet_(ctx.ss);
+  var rows = dexRowList_(sheet);
+  var wantId = str(e.id);
+  var idRow = -1;
+  var idRowId = '';
+  var speciesRow = -1;
+  var speciesRowId = '';
+  for (var i = 0; i < rows.length; i++) {
+    var v = rows[i].values;
+    if (memberKey(str(v[C_DEX.memberName])) !== memKey) continue;
+    var rid = str(v[C_DEX.id]);
+    if (wantId && rid === wantId && idRow < 0) { idRow = rows[i].row; idRowId = rid; }
+    if (str(v[C_DEX.speciesId]) === speciesId && speciesRow < 0) { speciesRow = rows[i].row; speciesRowId = rid; }
+  }
+  // id 로 찾은 행과 같은 어종의 다른 행이 같이 있으면(= 기타 어종 이름을 마스터 어종으로 바꾸려는 경우 등) 덮어쓰지 않는다
+  if (wantId && idRow > 0 && speciesRow > 0 && speciesRow !== idRow) {
+    throw new Error('이미 같은 어종의 도감 기록이 있습니다. 기존 기록을 수정해 주세요.');
+  }
+
+  var hitRow = idRow > 0 ? idRow : speciesRow;
+  // 새로 넣을 때는 클라이언트가 보낸 id 를 쓰지 않고 새 id 를 만든다 (다른 회원 행 id 와 겹치지 않게)
+  var id = hitRow > 0 ? ((idRow > 0 ? idRowId : speciesRowId) || wantId || newDexId_()) : newDexId_();
+  var stamp = dexStamp_();
+
+  var values = [
+    id,            // id
+    memberName,    // memberName
+    speciesId,     // speciesId
+    speciesName,   // speciesName
+    size,          // maxSizeCm  ('' 또는 숫자)
+    caughtDate,    // caughtDate
+    port,          // port
+    boat,          // boat
+    count,         // count
+    memo,          // memo
+    photoUrl,      // photoUrl
+    stamp          // updatedAt
+  ];
+
+  if (hitRow > 0) {
+    sheet.getRange(hitRow, 1, 1, DEX_HEADERS.length).setValues([values]);
+  } else {
+    sheet.appendRow(values);
+  }
+
+  var entries = readDexEntries_(sheet);
+  var saved = null;
+  for (var j = 0; j < entries.length; j++) {
+    if (entries[j].id === id) { saved = entries[j]; break; }
+  }
+
+  return {
+    ok: true,
+    action: 'saveDexEntry',
+    mode: hitRow > 0 ? 'update' : 'insert',
+    entry: saved,
+    entries: entries,
+    updatedAt: stamp
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* POST action=deleteDexEntry (본인 PIN 확인 후 그 행만 삭제)             */
+/* ------------------------------------------------------------------ */
+
+function handleDeleteDexEntry_(body) {
+  body = body || {};
+  var ctx = openContext();
+  var rec = verifyDexPin_(ctx, body.name || body.memberName, body.pin);
+  var memKey = memberKey(rec.name);
+
+  var wantId = str(body.id);
+  var speciesId = str(body.speciesId);
+  if (!wantId && !speciesId) throw new Error('삭제할 기록을 지정해 주세요.');
+
+  var sheet = ensureDexSheet_(ctx.ss);
+  var rows = dexRowList_(sheet);
+
+  var hitRow = -1;
+  // ① 같은 회원의 같은 id
+  if (wantId) {
+    for (var i = 0; i < rows.length; i++) {
+      var v = rows[i].values;
+      if (memberKey(str(v[C_DEX.memberName])) !== memKey) continue;
+      if (str(v[C_DEX.id]) === wantId) { hitRow = rows[i].row; break; }
+    }
+  }
+  // ② id 가 없거나 못 찾으면 같은 회원의 같은 speciesId
+  if (hitRow < 0 && speciesId) {
+    for (var k = 0; k < rows.length; k++) {
+      var v2 = rows[k].values;
+      if (memberKey(str(v2[C_DEX.memberName])) !== memKey) continue;
+      if (str(v2[C_DEX.speciesId]) === speciesId) { hitRow = rows[k].row; break; }
+    }
+  }
+  if (hitRow < 0) throw new Error('삭제할 도감 기록을 찾을 수 없습니다.');
+
+  sheet.deleteRow(hitRow);
+
+  return {
+    ok: true,
+    action: 'deleteDexEntry',
+    entries: readDexEntries_(sheet),
+    updatedAt: dexStamp_()
+  };
 }
