@@ -990,6 +990,137 @@
     color: #bae6fd; border-radius: 8px; padding: 5px 13px;
     font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
   }
+
+  /* ===== 🐟 낚시도감 (회원별 어종 수집 노트) ===== */
+  .nav-grid.compact .nav-tab.dex-tab { padding-left: 2px; padding-right: 2px; letter-spacing: -0.6px; }
+  .dex-sub { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+  .dex-notice {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--beige); border: 1px solid var(--beige-line); border-radius: 10px;
+    padding: 8px 10px; font-size: 11.5px; font-weight: 700; color: var(--beige-text);
+    line-height: 1.5; word-break: keep-all; margin-bottom: 10px;
+  }
+  .dex-notice .btn-soft { flex: 0 0 auto; white-space: nowrap; }
+  .dex-switch { margin-bottom: 10px; }
+  .dex-mode-btns {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    background: var(--card-soft); border: 1px solid var(--border); border-radius: 10px; padding: 3px;
+  }
+  .dex-mode-btn {
+    border: none; background: transparent; color: var(--pill-text); border-radius: 8px;
+    padding: 8px 4px; font-size: 12.5px; font-weight: 800; font-family: inherit; cursor: pointer; letter-spacing: -0.3px;
+  }
+  .dex-mode-btn.on { background: var(--teal); color: #fff; }
+  .dex-other-box { margin-top: 7px; display: grid; grid-template-columns: 1fr; gap: 5px; }
+  .dex-prof {
+    border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px;
+    background: linear-gradient(135deg, #f3fbfa 0%, #ffffff 70%);
+  }
+  .dex-prof-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .dex-prof-name { font-size: 14.5px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.3; }
+  .dex-prof-name span { font-weight: 700; color: var(--muted); font-size: 12px; }
+  .dex-prof-title {
+    display: inline-block; margin-top: 5px; font-size: 11.5px; font-weight: 800;
+    color: #0a6b60; background: var(--badge-open-bg); border-radius: 6px; padding: 2px 7px;
+  }
+  .dex-prof-rate { flex: 0 0 auto; text-align: right; line-height: 1.1; padding-top: 1px; }
+  .dex-prof-rate b { font-size: 24px; font-weight: 900; letter-spacing: -1px; color: var(--teal); }
+  .dex-prof-rate span { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-left: 2px; }
+  .dex-prof-rate em { display: block; font-style: normal; font-size: 11px; font-weight: 800; color: #0a6b60; margin-top: 3px; }
+  .dex-gauge { height: 9px; border-radius: 999px; background: #e6ecec; overflow: hidden; margin-top: 9px; }
+  .dex-gauge-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0f766e 0%, #2aa198 100%); transition: width .35s ease; }
+  .dex-prof-next { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: 5px; }
+  .dex-prof-next b { color: #0a6b60; font-weight: 800; }
+  .dex-prof-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 9px; }
+  .dex-prof-stats > div { background: var(--card-soft); border: 1px solid var(--border); border-radius: 9px; padding: 6px 4px; text-align: center; }
+  .dex-prof-stats b { display: block; font-size: 15.5px; font-weight: 800; letter-spacing: -0.4px; }
+  .dex-prof-stats span { font-size: 9.5px; color: var(--muted); font-weight: 700; }
+  .dex-prof-last { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: 7px; }
+  .dex-prof-last b { color: var(--pill-text); }
+  .dex-empty { text-align: center; background: var(--card-soft); border: 1px dashed var(--border); border-radius: 14px; padding: 20px 14px; }
+  .dex-empty-ico { font-size: 30px; line-height: 1; margin-bottom: 6px; }
+  .dex-empty strong { display: block; font-size: 14px; font-weight: 800; letter-spacing: -0.3px; }
+  .dex-empty p { margin: 5px 0 0; font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.5; word-break: keep-all; }
+  .dex-empty-btns { display: flex; gap: 6px; margin-top: 11px; }
+  .dex-empty-btns > button { flex: 1; padding: 9px 6px; font-size: 12px; }
+  .dex-empty-sm { font-size: 12px; color: var(--muted); font-weight: 700; text-align: center; background: var(--card-soft); border-radius: 10px; padding: 14px 10px; }
+  /* 수집왕 랭킹 */
+  .dex-rank { margin-top: 10px; border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; background: var(--card); }
+  .dex-rank-title { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -0.4px; }
+  .dex-rank-sub { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+  .dex-rank-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .dex-rank-row { display: flex; align-items: center; gap: 7px; background: var(--card-soft); border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 700; }
+  .dex-rank-row.me { background: #e7f5f3; border: 1px solid #c9e8e3; }
+  .dex-rank-no { flex: 0 0 24px; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--muted); }
+  .dex-rank-row.top .dex-rank-no { font-size: 15px; }
+  .dex-rank-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; letter-spacing: -0.3px; }
+  .dex-rank-val { flex: 0 0 auto; font-size: 11px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .dex-rank-val b { color: var(--teal-dark); font-weight: 800; }
+  .dex-rank-more { width: 100%; margin-top: 6px; }
+  .dex-rank-me { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 11.5px; font-weight: 700; color: var(--pill-text); display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .dex-rank-me b { color: var(--teal-dark); }
+  /* 필터 · 그리드 */
+  .dex-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 12px 0 2px; flex-wrap: wrap; }
+  .dex-filters { display: flex; gap: 4px; }
+  .dex-filter { border: 1px solid var(--border); background: #fff; color: var(--pill-text); border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 800; font-family: inherit; cursor: pointer; }
+  .dex-filter.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .dex-add-btn { border: 1px dashed #9fd3cc; background: #f2faf9; color: #0a6b60; border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; }
+  .dex-group { margin-top: 12px; }
+  .dex-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 0 2px 5px; }
+  .dex-group-name { font-size: 12.5px; font-weight: 800; letter-spacing: -0.3px; }
+  .dex-group-count { font-size: 10.5px; font-weight: 800; color: var(--muted); }
+  .dex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  @media (min-width: 560px) { .dex-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 720px) { .dex-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (max-width: 339px) { .dex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .dex-card {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    min-width: 0; width: 100%; padding: 9px 4px 8px; border-radius: 12px; border: 1px solid var(--border);
+    background: #fff; font-family: inherit; color: var(--text); cursor: pointer; text-align: center;
+    appearance: none; -webkit-appearance: none;
+  }
+  .dex-card:active { transform: translateY(1px); }
+  .dex-card.locked { background: #f8f9fb; border-style: dashed; }
+  .dex-ico { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--dc-soft, #f1f3f5); flex: 0 0 auto; }
+  .dex-ico .em { font-size: 22px; line-height: 1; display: block; }
+  .dex-ico-lg { width: 46px; height: 46px; }
+  .dex-ico-lg .em { font-size: 25px; }
+  .dex-card.locked .dex-ico { background: #eef1f4; }
+  .dex-card.locked .dex-ico .em { filter: grayscale(1) brightness(0); opacity: .2; }
+  .dex-big { position: absolute; top: 5px; right: 5px; font-size: 8.5px; font-weight: 900; color: #92400e; background: #fef3c7; border: 1px solid #fde68a; border-radius: 5px; padding: 1px 4px; line-height: 1.3; }
+  .dex-lock { position: absolute; top: 5px; right: 5px; font-size: 10px; opacity: .6; }
+  .dex-name { font-size: 11.5px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.25; max-width: 100%; overflow-wrap: anywhere; word-break: keep-all; }
+  .dex-card.locked .dex-name { color: #8a94a0; }
+  .dex-cat { font-size: 8.5px; font-weight: 800; border-radius: 4px; padding: 1px 5px; line-height: 1.35; white-space: nowrap; }
+  .dex-meta { font-size: 10px; font-weight: 800; color: var(--pill-text); line-height: 1.3; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .dex-card.locked .dex-meta { color: #b0b8c2; font-weight: 700; }
+  .dex-subline { font-size: 9px; font-weight: 700; color: var(--muted); line-height: 1.3; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  /* 상세 · 기록 모달 */
+  .dex-mhead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .dex-mhead-txt { min-width: 0; flex: 1; }
+  .dex-mname { font-size: 17px; font-weight: 800; letter-spacing: -0.4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .dex-mhint { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 3px; line-height: 1.45; }
+  .dex-tip { font-size: 11.5px; color: var(--pill-text); background: var(--card-soft); border-radius: 9px; padding: 7px 9px; margin-top: 8px; font-weight: 700; line-height: 1.45; }
+  .dex-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .dex-detail > div { background: var(--card-soft); border-radius: 10px; padding: 8px 9px; min-width: 0; }
+  .dex-detail span { display: block; font-size: 10px; font-weight: 800; color: var(--muted); }
+  .dex-detail b { display: block; font-size: 13.5px; font-weight: 800; margin-top: 2px; overflow-wrap: anywhere; }
+  .dex-detail em { font-style: normal; font-size: 10px; font-weight: 900; color: #92400e; background: #fef3c7; border-radius: 4px; padding: 1px 4px; margin-left: 3px; vertical-align: 1px; }
+  .dex-memo { font-size: 12.5px; font-weight: 600; color: var(--text); background: var(--card-soft); border-radius: 10px; padding: 8px 10px; margin-top: 6px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .dex-photo { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; margin-top: 8px; border: 1px solid var(--border); display: block; }
+  .dex-count-row { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; align-items: stretch; }
+  .dex-count-row input { text-align: center; font-weight: 800; font-size: 15px; }
+  .dex-step { border: 1px solid var(--border); background: var(--card-soft); color: var(--teal-dark); border-radius: 9px; font-size: 18px; font-weight: 800; font-family: inherit; cursor: pointer; line-height: 1; }
+  .dex-trip-box { margin-top: 12px; background: #f2faf9; border: 1px solid #d5ebe7; border-radius: 11px; padding: 8px 9px; }
+  .dex-trip-head { font-size: 10.5px; font-weight: 800; color: #0a6b60; margin-bottom: 6px; }
+  .dex-trip-chips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .dex-trip-chip { flex: 0 0 auto; border: 1px solid #bfe3de; background: #fff; color: var(--teal-dark); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+  .dex-trip-chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .dex-trip-empty { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .dex-mfoot { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+  .dex-mfoot .btn-primary { width: 100%; padding: 11px; font-size: 13.5px; }
+  .dex-mfoot .btn-danger { width: 100%; padding: 9px; }
+  .dex-mnote { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 8px; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -1062,6 +1193,7 @@
     <button class="nav-tab" data-tab="register" data-staff="1" onclick="switchTab('register')">출조 등록</button>
     <button class="nav-tab" data-tab="my" onclick="switchTab('my')">내 신청</button>
     <button class="nav-tab" data-tab="goods" onclick="switchTab('goods')">팀복·굿즈</button>
+    <button class="nav-tab dex-tab" data-tab="dex" onclick="switchTab('dex')">🐟 낚시도감</button>
     <button class="nav-tab" data-tab="kings" data-staff="1" onclick="switchTab('kings')">출조왕</button>
     <button class="nav-tab" data-tab="rules" data-staff="1" onclick="switchTab('rules')">회칙</button>
     <button class="nav-tab" data-tab="account" data-staff="1" onclick="switchTab('account')">계정</button>
@@ -1393,6 +1525,46 @@
     <div style="font-size:13px; color:var(--muted); margin-bottom:12px;" id="memberCountText">전체 0명 · 표시 0명</div>
     <div id="memberList" style="display:flex; flex-direction:column; gap:10px;"></div>
   </section>
+
+  <section id="tab-dex" class="card hidden">
+    <div class="section-row">
+      <div>
+        <h2 class="section-title" style="margin:0;">🐟 낚시도감</h2>
+        <div class="dex-sub">헛챔질러 회원별 어종 수집 노트 · 어종 마스터 24종</div>
+      </div>
+      <button type="button" class="btn-soft" onclick="dexRefresh()">↻ 새로고침</button>
+    </div>
+    <div id="dexNotice" class="dex-notice hidden"></div>
+
+    <!-- ① 내 도감 / 회원 도감 보기 전환 -->
+    <div class="dex-switch">
+      <div class="dex-mode-btns" role="tablist" aria-label="도감 주인 선택">
+        <button type="button" class="dex-mode-btn on" id="dexModeMine" onclick="dexSetMode('mine')">내 도감</button>
+        <button type="button" class="dex-mode-btn" id="dexModeOther" onclick="dexSetMode('other')">회원 도감 보기</button>
+      </div>
+      <div id="dexOtherBox" class="dex-other-box hidden">
+        <input id="dexMemberSearch" type="text" placeholder="회원 이름 검색 (예: 이정연)" oninput="renderDexMemberOptions()" autocomplete="off">
+        <select id="dexMemberSelect" onchange="dexPickMember(this.value)" aria-label="도감을 볼 회원"></select>
+      </div>
+    </div>
+
+    <!-- ② 도감 주인 요약 (게이지 · 칭호) -->
+    <div id="dexProfile"></div>
+
+    <!-- ③ 도감 수집왕 랭킹 -->
+    <div id="dexRank"></div>
+
+    <!-- ④ 필터 · 어종 그리드 -->
+    <div class="dex-toolbar hidden" id="dexToolbar">
+      <div class="dex-filters" role="group" aria-label="수집 상태 필터">
+        <button type="button" class="dex-filter on" data-f="all" onclick="dexSetFilter('all')">전체</button>
+        <button type="button" class="dex-filter" data-f="caught" onclick="dexSetFilter('caught')">수집</button>
+        <button type="button" class="dex-filter" data-f="locked" onclick="dexSetFilter('locked')">미수집</button>
+      </div>
+      <button type="button" class="dex-add-btn hidden" id="dexAddCustomBtn" onclick="openDexCustomAdd()">＋ 기타 어종</button>
+    </div>
+    <div id="dexGrid"></div>
+  </section>
 </main>
 
 <div class="modal-backdrop" id="tripModal" onclick="if(event.target===this) closeModal('tripModal')">
@@ -1450,6 +1622,16 @@
     <div class="acc-pick-list" id="nickPickList" style="max-height:44vh;"></div>
     <div class="field-hint" id="nickPickCount"></div>
     <button type="button" class="btn-soft" style="margin-top:14px; width:100%;" onclick="nickPickGoManual()">명단에 없으면 직접 입력</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="dexModal" onclick="if(event.target===this) closeDexModal()">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="낚시도감 기록">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:17px; letter-spacing:-0.4px;" id="dexModalTitle">어종 기록</h3>
+      <button type="button" class="btn-soft" onclick="closeDexModal()">닫기</button>
+    </div>
+    <div id="dexModalBody"></div>
   </div>
 </div>
 
@@ -1820,7 +2002,8 @@ const API_RETRY_DELAYS = [1500, 2500, 3500];   // 동시 접속이 몰릴 때 �
 const API_IDEMPOTENT_ACTIONS = {
   getAll: 1, getGoods: 1, applyTrip: 1, cancelTrip: 1, editParticipant: 1, updateAttendance: 1,
   editTrip: 1, deleteTrip: 1, addTrip: 1, deleteParticipant: 1, refreshAll: 1,
-  upsertMember: 1, deleteMember: 1, editGoodsOrder: 1, deleteGoodsOrder: 1, updateGoodsPaid: 1
+  upsertMember: 1, deleteMember: 1, editGoodsOrder: 1, deleteGoodsOrder: 1, updateGoodsPaid: 1,
+  getDex: 1, saveDexEntry: 1, deleteDexEntry: 1
 };
 // 시트(Apps Script)로 쓰기 요청. text/plain 이어야 CORS preflight 없이 전송된다.
 // Lock timeout 이거나 잠깐 끊긴 네트워크 오류면 잠시 쉬었다가 최대 3번 다시 보낸다.
@@ -1878,6 +2061,7 @@ async function syncFromSheet() {
 async function refreshData() {
   const ok = await syncFromSheet();
   syncGoods(true);
+  syncDexFromSheet();
   renderAll();
   showToast(ok ? '새로고침 완료' : '시트 연동에 실패했습니다 (저장된 데이터 표시 중)');
 }
@@ -2149,6 +2333,7 @@ async function submitPinModal() {
     closePinModal();
     renderAll();
     updateGuestBar();
+    if (typeof dexOnPinLogin === 'function') { try { dexOnPinLogin(loggedName, pin); } catch (e) { console.warn('dexOnPinLogin', e); } }
     if (tripId) {
       const t = loadStore().trips.find(x => x.id === tripId);
       if (t) {
@@ -2237,12 +2422,13 @@ function switchTab(tab) {
   // 일반 회원에게는 없는 화면(출조 등록·출조왕·회칙·전체 명부)으로는 들어가지 않는다
   if (!isStaff() && MEMBER_HIDDEN_TABS.indexOf(tab) >= 0) tab = 'trips';
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ['trips','register','my','kings','rules','account','members','goods'].forEach(t => {
+  ['trips','register','my','kings','rules','account','members','goods','dex'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
   });
   if (tab === 'account') renderAccount();
   if (tab === 'register') renderRegisterHeader();
   if (tab === 'goods') { renderGoodsSizeOptions(); updateGoodsPreview(); renderGoods(); syncGoods(true); }
+  if (tab === 'dex') { renderDex(); dexSyncThrottled(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -5467,6 +5653,7 @@ function renderAll() {
   renderAccount();
   renderGoods();
   updateGuestBar();
+  renderDex();
 }
 /* ?trip=출조ID — 공유 받은 바로가기 링크로 들어오면 그 출조 상세를 한 번만 자동으로 연다 */
 const _urlTripId = (function () {
@@ -5482,8 +5669,942 @@ function openTripFromUrl() {
   openTripModal(_urlTripId);
   return true;
 }
+/* ================================================================== */
+/* 🐟 낚시도감 — 회원별 어종 수집 노트                                   */
+/*   · 시트 '낚시도감' 탭 / Apps Script action: getDex, saveDexEntry,    */
+/*     deleteDexEntry (code_gs_dex_patch.js 와 한 쌍)                  */
+/*   · getDex 가 아직 배포되지 않았거나 실패해도 다른 탭은 그대로 동작한다  */
+/* ================================================================== */
+const DEX_CACHE_KEY = 'hc_dex_cache_v1';
+
+/* 카테고리 4종 + 기타(직접 입력 어종) */
+const DEX_CATS = {
+  ceph:    { id: 'ceph',    name: '두족류',      short: '두족류',  color: '#6d4fd0', soft: '#f1ecff' },
+  dome:    { id: 'dome',    name: '돔·어초류',    short: '돔·어초', color: '#d1495b', soft: '#fdeff1' },
+  bottom:  { id: 'bottom',  name: '바닥·우럭류',  short: '바닥·우럭', color: '#0f766e', soft: '#e7f5f3' },
+  pelagic: { id: 'pelagic', name: '회유·빅게임',  short: '회유·빅', color: '#2f6fb0', soft: '#eaf3fc' },
+  etc:     { id: 'etc',     name: '기타 어종',    short: '기타',    color: '#8a6d3b', soft: '#fdf8ee' }
+};
+const DEX_CAT_ORDER = ['ceph', 'dome', 'bottom', 'pelagic', 'etc'];
+
+/* 어종 마스터 24종 (서해·남해·동해 선상낚시 맞춤)
+   unit: 기본 cm, 돌문어만 kg (시트 maxSizeCm 칸에 kg 값을 저장)
+   big : 대물 배지 기준 (unit 기준) */
+const DEX_SPECIES = [
+  /* 두족류 (5) */
+  { id: 'jukkumi',   name: '쭈꾸미',        cat: 'ceph',    ico: '🐙', unit: 'cm', big: 20, tip: '가을철 연안·갯벌 · 에기', alias: ['주꾸미'] },
+  { id: 'cuttlefish', name: '갑오징어',      cat: 'ceph',    ico: '🦑', unit: 'cm', big: 35, tip: '봄·가을 연안 · 에기, 야간', alias: ['갑오'] },
+  { id: 'dolmuno',   name: '돌문어',        cat: 'ceph',    ico: '🐙', unit: 'kg', big: 2,  tip: '연안 암초·여 · 타코텐야, 문어단지', alias: ['문어'] },
+  { id: 'hanchi',    name: '한치',          cat: 'ceph',    ico: '🦑', unit: 'cm', big: 30, tip: '여름밤·가을 남해·제주 · 야간 에기' },
+  { id: 'aori',      name: '무늬오징어',     cat: 'ceph',    ico: '🦑', unit: 'cm', big: 40, tip: '가을~초겨울 연안 · 에기, 야간', alias: ['아오리'] },
+  /* 돔·어초류 (4) */
+  { id: 'madai',     name: '참돔',          cat: 'dome',    ico: '🐠', unit: 'cm', big: 60, tip: '봄·초겨울 어초·여 · 타이라바, 지깅' },
+  { id: 'gamseong',  name: '감성돔',        cat: 'dome',    ico: '🐟', unit: 'cm', big: 45, tip: '연중 갯바위·방파제 · 카레, 수중찌' },
+  { id: 'doldom',    name: '돌돔',          cat: 'dome',    ico: '🐠', unit: 'cm', big: 50, tip: '여름~가을 갯바위 · 감성돔과 같은 채비' },
+  { id: 'benge',     name: '벵에돔',        cat: 'dome',    ico: '🐟', unit: 'cm', big: 40, tip: '가을~겨울 갯바위·어초 · 카레' },
+  /* 바닥·우럭류 (8) */
+  { id: 'urook',     name: '우럭(조피볼락)', cat: 'bottom',  ico: '🐟', unit: 'cm', big: 40, tip: '연중 어초·방파제 · 지그헤드, 타이라바', alias: ['우럭', '조피볼락'] },
+  { id: 'gwangueo',  name: '광어(넙치)',    cat: 'bottom',  ico: '🐟', unit: 'cm', big: 70, tip: '연중 바닥 · 지그헤드, 다운샷', alias: ['광어', '넙치'] },
+  { id: 'yeolgi',    name: '열기(볼락류)',   cat: 'bottom',  ico: '🐟', unit: 'cm', big: 25, tip: '겨울~봄 야간 불빛 · 지그헤드', alias: ['열기', '볼락'] },
+  { id: 'noraemi',   name: '노래미',        cat: 'bottom',  ico: '🐟', unit: 'cm', big: 35, tip: '연중 갯바위·방파제 · 지그헤드, 카레' },
+  { id: 'dodari',    name: '도다리·가자미',  cat: 'bottom',  ico: '🐟', unit: 'cm', big: 35, tip: '겨울~봄 연안 바닥 · 카레, 다운샷', alias: ['도다리', '가자미'] },
+  { id: 'baekjo',    name: '백조기',        cat: 'bottom',  ico: '🐟', unit: 'cm', big: 30, tip: '가을~초봄 연안 · 지그헤드', alias: ['조기', '백조기'] },
+  { id: 'ganjaemi',  name: '간재미·홍어',    cat: 'bottom',  ico: '🐟', unit: 'cm', big: 50, tip: '연중 바닥 · 지그헤드, 생미끼', alias: ['간재미', '홍어', '가오리'] },
+  { id: 'daegu',     name: '대구',          cat: 'bottom',  ico: '🐟', unit: 'cm', big: 70, tip: '겨울~초봄 깊은 바다 · 타이라바, 생미끼' },
+  /* 회유·선상 빅게임 (7) */
+  { id: 'samchi',    name: '삼치',          cat: 'pelagic', ico: '🐟', unit: 'cm', big: 80, tip: '가을~초겨울 회유 · 메탈지그, 트롤링' },
+  { id: 'bangeo',    name: '방어',          cat: 'pelagic', ico: '🐠', unit: 'cm', big: 80, tip: '가을~초겨울 · 메탈지그, 지깅' },
+  { id: 'busiri',    name: '부시리',        cat: 'pelagic', ico: '🐠', unit: 'cm', big: 100, tip: '가을~겨울 외해 · 지깅, 포핑' },
+  { id: 'nongeo',    name: '농어',          cat: 'pelagic', ico: '🐟', unit: 'cm', big: 70, tip: '봄·가을 연안·하구 · 미노우, 워밍' },
+  { id: 'galchi',    name: '갈치',          cat: 'pelagic', ico: '🐟', unit: 'cm', big: 100, tip: '여름~가을 야간 · 갈치채비, 지그' },
+  { id: 'godeungeo', name: '고등어',        cat: 'pelagic', ico: '🐟', unit: 'cm', big: 40, tip: '봄~가을 회유 · 지그, 카레' },
+  { id: 'mineo',     name: '민어',          cat: 'pelagic', ico: '🐟', unit: 'cm', big: 60, tip: '여름·가을 서해·남해 · 지그, 생미끼' }
+];
+
+/* 수집 칭호 (24종 마스터 수집 기준) */
+const DEX_TITLES = [
+  { min: 22, name: '전설의 조사님',  ico: '👑' },
+  { min: 15, name: '바다의 사냥꾼',  ico: '🔥' },
+  { min: 8,  name: '헛챔질러 낚시꾼', ico: '🎣' },
+  { min: 3,  name: '선상 입문자',    ico: '🚤' },
+  { min: 0,  name: '갯바위 새내기',  ico: '🌱' }
+];
+
+/* 도감 상태 */
+let dexEntries = [];              // [{ id, memberName, speciesId, speciesName, maxSizeCm, caughtDate, port, boat, count, memo, photoUrl, updatedAt }]
+let dexReady = false;             // getDex 백엔드 사용 가능 여부
+let dexNotReady = '';             // '' | 'unreleased' | 'error'
+let dexUpdatedAt = '';
+let dexLastTry = 0;
+let dexLoadState = 'idle';        // idle | loading
+let dexMode = 'mine';             // mine | other
+let dexOtherName = '';            // 회원 도감 보기에서 고른 회원
+let dexFilter = 'all';            // all | caught | locked
+let dexRankOpen = false;
+let dexModal = null;              // 지금 열린 어종 모달 { speciesId, name, cat, ico, unit, big, custom, isNewCustom }
+let dexSubmitting = false;
+let dexPinCache = { name: '', pin: '' };   // 이 페이지 세션에서만 쓰는 PIN (로그인 직후 기억)
+let dexPinWaiter = null;          // PIN 확인을 기다리는 { ok, fail }
+let dexPendingSpecies = '';       // 로그인 후 바로 열 어종
+
+/* ---------------- 작은 도우미 ---------------- */
+function dexCatOf(catId) {
+  return DEX_CATS[catId] || DEX_CATS.etc;
+}
+function dexSpeciesById(sid) {
+  for (var i = 0; i < DEX_SPECIES.length; i++) if (DEX_SPECIES[i].id === sid) return DEX_SPECIES[i];
+  return null;
+}
+function dexSpeciesByName(raw) {
+  var k = nameKey(String(raw || '')).replace(/\s+/g, '').toLowerCase();
+  if (!k) return null;
+  for (var i = 0; i < DEX_SPECIES.length; i++) {
+    var s = DEX_SPECIES[i];
+    var full = nameKey(s.name).replace(/\s+/g, '').toLowerCase();
+    var bases = full.split('(')[0].split('·');
+    var names = [full].concat(bases, s.alias || []);
+    for (var j = 0; j < names.length; j++) {
+      if (k === nameKey(names[j]).replace(/\s+/g, '').toLowerCase()) return s;
+    }
+  }
+  return null;
+}
+function dexNumText(n) {
+  return String(Math.round(Number(n) * 100) / 100);
+}
+function dexSizeText(v, unit) {
+  if (v === '' || v === null || v === undefined) return '';
+  var n = Number(v);
+  if (!isFinite(n) || n <= 0) return '';
+  return dexNumText(n) + (unit === 'kg' ? 'kg' : 'cm');
+}
+function dexBigText(sp) {
+  if (!sp || !(Number(sp.big) > 0)) return '';
+  return '대물 기준 ' + dexNumText(sp.big) + (sp.unit === 'kg' ? 'kg' : 'cm') + ' 이상';
+}
+function dexDateShort(s) {
+  var t = String(s || '').trim();
+  var m = t.match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
+  if (m) return ('0' + m[2]).slice(-2) + '.' + ('0' + m[3]).slice(-2);
+  return t;
+}
+function dexSafePhotoUrl(u) {
+  var s = String(u || '').trim();
+  return /^https?:\/\/\S+$/i.test(s) ? s : '';
+}
+function dexNormEntry(e) {
+  if (!e) return null;
+  var member = String(e.memberName || '').trim();
+  var sid = String(e.speciesId || '').trim();
+  var sname = String(e.speciesName || '').trim();
+  if (!member || !sid) return null;
+  if (!sname) sname = sid.indexOf('custom:') === 0 ? sid.slice(7) : sid;
+  var size = e.maxSizeCm;
+  if (size === '' || size === null || size === undefined) size = '';
+  else { size = Number(size); if (!isFinite(size) || size <= 0) size = ''; }
+  var cnt = Math.max(1, Math.round(Number(e.count) || 0)) || 1;
+  return {
+    id: String(e.id || '').trim(),
+    memberName: member,
+    speciesId: sid,
+    speciesName: sname,
+    maxSizeCm: size,
+    caughtDate: String(e.caughtDate || '').trim().slice(0, 10),
+    port: String(e.port || '').trim(),
+    boat: String(e.boat || '').trim(),
+    count: cnt,
+    memo: String(e.memo || '').trim(),
+    photoUrl: String(e.photoUrl || '').trim(),
+    updatedAt: String(e.updatedAt || '').trim()
+  };
+}
+function dexIsBigEntry(sp, entry) {
+  if (!sp || !entry) return false;
+  var big = Number(sp.big) || 0;
+  if (big <= 0) return false;
+  var v = Number(entry.maxSizeCm);
+  return isFinite(v) && v >= big;
+}
+function dexTitleOf(n) {
+  n = Number(n) || 0;
+  for (var i = 0; i < DEX_TITLES.length; i++) if (n >= DEX_TITLES[i].min) return DEX_TITLES[i];
+  return DEX_TITLES[DEX_TITLES.length - 1];
+}
+function dexNextTitle(n) {
+  n = Number(n) || 0;
+  var best = null;
+  for (var i = 0; i < DEX_TITLES.length; i++) {
+    var t = DEX_TITLES[i];
+    if (t.min > n && (!best || t.min < best.min)) best = t;
+  }
+  return best ? { name: best.name, need: best.min - n } : null;
+}
+
+/* ---------------- 캐시 · 동기화 ---------------- */
+function dexLoadCache() {
+  try {
+    var raw = lsGet(DEX_CACHE_KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (o && Array.isArray(o.entries)) {
+      dexEntries = o.entries.map(dexNormEntry).filter(Boolean);
+      dexUpdatedAt = o.updatedAt || '';
+    }
+  } catch (e) {}
+}
+function dexSaveCache() {
+  try {
+    lsSet(DEX_CACHE_KEY, JSON.stringify({ entries: dexEntries.slice(0, 800), updatedAt: dexUpdatedAt, at: Date.now() }));
+  } catch (e) {}
+}
+function dexApplyServerEntries(res) {
+  if (res && Array.isArray(res.entries)) {
+    dexEntries = res.entries.map(dexNormEntry).filter(Boolean);
+  } else if (res && res.entry) {
+    var ne = dexNormEntry(res.entry);
+    if (ne) {
+      dexEntries = dexEntries.filter(function (e) {
+        if (ne.id && e.id === ne.id) return false;
+        return !(sameMember(e.memberName, ne.memberName) && e.speciesId === ne.speciesId);
+      });
+      dexEntries.push(ne);
+    }
+  }
+  if (res && res.updatedAt) dexUpdatedAt = res.updatedAt;
+  dexSaveCache();
+}
+/* getDex 조회. 구버전 서버(getDex 미배포)는 getAll 응답(trips/members)이 그대로 오므로
+   entries 배열이 없으면 '아직 준비 안 됨'으로 보고 안내 배너만 띄운다. */
+async function syncDexFromSheet() {
+  var url = getApiUrl();
+  dexLastTry = Date.now();
+  if (!url) { dexReady = false; dexNotReady = 'error'; renderDex(); return false; }
+  try {
+    var res = await fetch(url + '?action=getDex', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var json = await res.json();
+    if (json && json.ok !== false && Array.isArray(json.entries)) {
+      dexEntries = json.entries.map(dexNormEntry).filter(Boolean);
+      dexUpdatedAt = json.updatedAt || '';
+      dexReady = true; dexNotReady = '';
+      dexSaveCache();
+      renderDex();
+      return true;
+    }
+    dexReady = false;
+    dexNotReady = (json && Array.isArray(json.trips)) ? 'unreleased' : 'error';
+  } catch (e) {
+    console.warn('낚시도감 불러오기 실패:', e);
+    dexReady = false;
+    dexNotReady = 'error';
+  }
+  renderDex();
+  return false;
+}
+function dexSyncThrottled() {
+  if (dexLoadState === 'loading') return;
+  if (dexLastTry && Date.now() - dexLastTry < 15000) return;
+  dexLoadState = 'loading';
+  syncDexFromSheet().then(function () { dexLoadState = 'idle'; }, function () { dexLoadState = 'idle'; });
+}
+function dexRefresh() {
+  if (dexLoadState === 'loading') { showToast('낚시도감을 불러오는 중이에요…'); return; }
+  dexLoadState = 'loading';
+  syncDexFromSheet().then(function (ok) {
+    dexLoadState = 'idle';
+    showToast(ok ? '낚시도감을 새로 불러왔어요' : '도감을 불러오지 못했어요');
+  }, function () { dexLoadState = 'idle'; });
+}
+function dexBoot() {
+  dexLoadCache();
+  renderDex();
+  dexSyncThrottled();
+}
+
+/* ---------------- 보기 상태 (도감 주인) ---------------- */
+function dexViewName() {
+  if (dexMode === 'mine') return profileName();
+  return dexOtherName || '';
+}
+function dexMemberNames() {
+  var names = [];
+  var seen = {};
+  pickerPeople().forEach(function (p) {
+    if (!p || !p.name) return;
+    var k = nameKey(p.name);
+    if (!k || seen[k]) return;
+    seen[k] = 1; names.push(String(p.name).trim());
+  });
+  dexEntries.forEach(function (e) {
+    if (!e || !e.memberName) return;
+    var k = nameKey(e.memberName);
+    if (!k || seen[k]) return;
+    seen[k] = 1; names.push(e.memberName);
+  });
+  names.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+  return names;
+}
+function renderDexMemberOptions() {
+  var sel = document.getElementById('dexMemberSelect');
+  if (!sel) return;
+  var q = '';
+  var f = document.getElementById('dexMemberSearch');
+  if (f) q = String(f.value || '').trim().toLowerCase();
+  var all = dexMemberNames();
+  var list = q ? all.filter(function (n) { return n.toLowerCase().indexOf(q) >= 0; }) : all;
+  var html = '<option value="">회원을 선택하세요 (' + (q ? list.length + ' / ' + all.length : all.length) + '명)</option>';
+  list.forEach(function (n) {
+    html += '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>';
+  });
+  sel.innerHTML = html;
+  if (dexOtherName && list.some(function (n) { return sameMember(n, dexOtherName); })) {
+    sel.value = dexOtherName;
+  }
+}
+function dexPickMember(name) {
+  dexOtherName = String(name || '').trim();
+  renderDex();
+}
+function dexSetMode(mode) {
+  var prev = dexMode;
+  dexMode = (mode === 'other') ? 'other' : 'mine';
+  renderDex();
+  if (dexMode === 'other' && prev !== 'other') {
+    var sel = document.getElementById('dexMemberSelect');
+    if (sel) { try { sel.focus(); } catch (e) {} }
+  }
+}
+function dexSetFilter(f) {
+  dexFilter = (f === 'caught' || f === 'locked') ? f : 'all';
+  renderDex();
+}
+function dexToggleRank() {
+  dexRankOpen = !dexRankOpen;
+  renderDex();
+}
+
+/* ---------------- 도감 데이터 계산 ---------------- */
+/* 한 회원의 도감: 마스터 24종 + 그 회원이 기록한 기타 어종(직접 입력) */
+function dexSpeciesFor(viewer) {
+  var map = {};
+  dexEntries.forEach(function (e) {
+    if (!e || !viewer || !sameMember(e.memberName, viewer)) return;
+    var prev = map[e.speciesId];
+    if (!prev || String(e.updatedAt || '') >= String(prev.updatedAt || '')) map[e.speciesId] = e;
+  });
+  var out = DEX_SPECIES.map(function (s) { return Object.assign({}, s, { custom: false, entry: map[s.id] || null }); });
+  var extras = [];
+  Object.keys(map).forEach(function (sid) {
+    if (dexSpeciesById(sid)) return;
+    var e = map[sid];
+    var nm = e.speciesName || (sid.indexOf('custom:') === 0 ? sid.slice(7) : sid);
+    extras.push({ id: sid, name: nm, cat: 'etc', ico: '🐟', unit: 'cm', big: 0, custom: true, entry: e });
+  });
+  extras.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+  return out.concat(extras);
+}
+function dexEntryOf(viewer, speciesId) {
+  if (!viewer) return null;
+  var hit = null;
+  dexEntries.forEach(function (e) {
+    if (!e || !sameMember(e.memberName, viewer) || e.speciesId !== speciesId) return;
+    if (!hit || String(e.updatedAt || '') >= String(hit.updatedAt || '')) hit = e;
+  });
+  return hit;
+}
+function dexStatsFor(viewer) {
+  var out = { master: 0, custom: 0, total: 0, big: 0, latest: null };
+  if (!viewer) return out;
+  dexSpeciesFor(viewer).forEach(function (sp) {
+    var e = sp.entry;
+    if (!e) return;
+    out.total += Math.max(1, Number(e.count) || 1);
+    if (sp.custom) out.custom++; else out.master++;
+    if (dexIsBigEntry(sp, e)) out.big++;
+    if (!out.latest || String(e.caughtDate || '') > String(out.latest.entry.caughtDate || '')) out.latest = sp;
+  });
+  return out;
+}
+/* 수집왕 랭킹: 마스터 수집 어종 수 → 총 포획 마릿수 순 */
+function dexRanking() {
+  var byKey = {};
+  dexEntries.forEach(function (e) {
+    if (!e || !e.memberName) return;
+    var k = nameKey(e.memberName);
+    if (!byKey[k]) byKey[k] = { name: e.memberName, masterMap: {}, master: 0, total: 0 };
+    var m = byKey[k];
+    if (dexSpeciesById(e.speciesId)) {
+      if (!m.masterMap[e.speciesId]) { m.masterMap[e.speciesId] = 1; m.master++; }
+    }
+    m.total += Math.max(1, Number(e.count) || 1);
+  });
+  var rows = Object.keys(byKey).map(function (k) {
+    var m = byKey[k];
+    var canon = canonicalName(m.name);
+    return { name: canon || m.name, master: m.master, total: m.total };
+  });
+  rows.sort(function (a, b) {
+    if (b.master !== a.master) return b.master - a.master;
+    if (b.total !== a.total) return b.total - a.total;
+    return a.name.localeCompare(b.name, 'ko');
+  });
+  return rows;
+}
+
+/* ---------------- 그리기 ---------------- */
+function renderDexNotice() {
+  var el = document.getElementById('dexNotice');
+  if (!el) return;
+  if (dexReady) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  var msg = '';
+  if (dexNotReady === 'unreleased') {
+    msg = '🐟 낚시도감 저장소가 아직 열리지 않았어요. 운영진이 서버를 업데이트하면 자동으로 연결됩니다.';
+  } else if (dexLoadState === 'loading' || dexNotReady === '') {
+    msg = '낚시도감을 불러오는 중이에요…';
+  } else {
+    msg = '낚시도감을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
+  el.innerHTML = '<span>' + msg + '</span><button type="button" class="btn-soft" onclick="dexRefresh()">다시 시도</button>';
+  el.classList.remove('hidden');
+}
+function renderDexCard(sp) {
+  var cat = dexCatOf(sp.cat);
+  var e = sp.entry;
+  var caught = !!e;
+  var big = caught && dexIsBigEntry(sp, e);
+  var sizeText = caught ? dexSizeText(e.maxSizeCm, sp.unit) : '';
+  var count = caught ? Math.max(1, Number(e.count) || 1) : 0;
+  var meta = caught
+    ? ((sizeText ? '<b>' + escapeHtml(sizeText) + '</b>' : '크기 미기록') + ' · ' + count + '마리')
+    : '미수집';
+  var bits = [];
+  if (caught) {
+    if (e.caughtDate) bits.push(dexDateShort(e.caughtDate));
+    if (e.port) bits.push(e.port);
+    else if (e.boat) bits.push(e.boat);
+  }
+  var html = '<button type="button" class="dex-card ' + (caught ? 'caught' : 'locked') + '" data-sid="' + escapeHtml(sp.id)
+    + '" onclick="openDexDetail(this.getAttribute(\'data-sid\'))" aria-label="' + escapeHtml(sp.name) + ' 상세 보기">';
+  if (big) html += '<span class="dex-big">대물</span>';
+  else if (!caught) html += '<span class="dex-lock">🔒</span>';
+  html += '<span class="dex-ico" style="--dc-soft:' + cat.soft + ';"><span class="em">' + sp.ico + '</span></span>';
+  html += '<span class="dex-name">' + escapeHtml(sp.name) + '</span>';
+  html += '<span class="dex-cat" style="color:' + cat.color + ';background:' + cat.soft + ';">' + escapeHtml(cat.short) + '</span>';
+  html += '<span class="dex-meta">' + meta + '</span>';
+  if (bits.length) html += '<span class="dex-subline">' + escapeHtml(bits.join(' · ')) + '</span>';
+  html += '</button>';
+  return html;
+}
+function renderDexProfile(viewer, me) {
+  var box = document.getElementById('dexProfile');
+  if (!box) return;
+  if (!viewer) {
+    if (dexMode === 'mine') {
+      box.innerHTML = '<div class="dex-empty"><div class="dex-empty-ico">🎣</div>'
+        + '<strong>PIN으로 로그인하면 내 낚시도감이 열려요</strong>'
+        + '<p>잡은 어종을 기록하면 수집률과 칭호가 쌓이고, 도감 수집왕 랭킹에도 올라가요.</p>'
+        + '<div class="dex-empty-btns"><button type="button" class="btn-primary" onclick="dexBeginLogin()">내 PIN으로 로그인</button>'
+        + '<button type="button" class="btn-soft" onclick="dexSetMode(\'other\')">회원 도감 구경하기</button></div></div>';
+    } else {
+      box.innerHTML = '<div class="dex-empty"><div class="dex-empty-ico">🔎</div><strong>회원 도감 보기</strong>'
+        + '<p>위에서 보고 싶은 회원을 고르면 그 회원의 낚시도감을 구경할 수 있어요.</p></div>';
+    }
+    return;
+  }
+  var st = dexStatsFor(viewer);
+  var total = DEX_SPECIES.length;
+  var pct = Math.max(0, Math.min(100, Math.round(st.master / total * 100)));
+  var title = dexTitleOf(st.master);
+  var next = dexNextTitle(st.master);
+  var mine = !!me && sameMember(me, viewer);
+  var nameLabel = escapeHtml(canonicalName(viewer) || viewer);
+  var html = '<div class="dex-prof">'
+    + '<div class="dex-prof-top"><div>'
+    + '<div class="dex-prof-name">' + nameLabel + ' <span>님의 도감</span></div>'
+    + '<div class="dex-prof-title">' + title.ico + ' ' + escapeHtml(title.name) + '</div>'
+    + '</div><div class="dex-prof-rate"><b>' + st.master + '</b><span>/ ' + total + '종</span><em>' + pct + '%</em></div></div>'
+    + '<div class="dex-gauge"><div class="dex-gauge-fill" style="width:' + pct + '%;"></div></div>'
+    + '<div class="dex-prof-next">'
+    + (next ? '다음 칭호 <b>' + escapeHtml(next.name) + '</b>까지 ' + next.need + '종 남았어요'
+            : '최고 칭호 <b>전설의 조사님</b> 달성! 24종 마스터 🎉')
+    + '</div>'
+    + '<div class="dex-prof-stats">'
+    + '<div><b>' + st.master + '</b><span>수집 어종</span></div>'
+    + '<div><b>' + st.total + '</b><span>총 마릿수</span></div>'
+    + '<div><b>' + st.big + '</b><span>대물</span></div>'
+    + '</div>';
+  if (st.custom > 0) html += '<div class="dex-prof-last">기타 어종 <b>' + st.custom + '종</b> 수집 (총 마릿수에 포함)</div>';
+  if (st.latest) {
+    var le = st.latest.entry;
+    var sz = dexSizeText(le.maxSizeCm, st.latest.unit);
+    html += '<div class="dex-prof-last">최근 포획 · <b>' + escapeHtml(st.latest.name) + (sz ? ' ' + escapeHtml(sz) : '') + '</b>'
+      + (le.caughtDate ? ' (' + escapeHtml(dexDateShort(le.caughtDate) + (le.port ? ' ' + le.port : '')) + ')' : '') + '</div>';
+  } else {
+    html += '<div class="dex-prof-last">' + (mine ? '아직 기록이 없어요. 어종 카드를 눌러 첫 수집을 남겨 보세요!' : '아직 도감 기록이 없어요.') + '</div>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+}
+function renderDexRank(me) {
+  var box = document.getElementById('dexRank');
+  if (!box) return;
+  var rows = dexRanking();
+  var html = '<div class="dex-rank"><h3 class="dex-rank-title">🏆 도감 수집왕 TOP</h3>'
+    + '<div class="dex-rank-sub">수집 어종 수(마스터 24종) → 총 포획 마릿수 순</div>';
+  if (!rows.length) {
+    html += '<div class="dex-empty-sm" style="margin-top:8px;">' + (dexReady ? '아직 도감 기록이 없어요. 첫 번째 도감왕이 되어 보세요!' : '랭킹은 도감 저장소가 열리면 집계돼요.') + '</div>';
+  } else {
+    var showN = dexRankOpen ? rows.length : Math.min(rows.length, 5);
+    html += '<div class="dex-rank-list">';
+    for (var i = 0; i < showN; i++) {
+      var r = rows[i];
+      var medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
+      var isMe = !!me && sameMember(me, r.name);
+      html += '<div class="dex-rank-row' + (isMe ? ' me' : '') + (i < 3 ? ' top' : '') + '">'
+        + '<span class="dex-rank-no">' + medal + '</span>'
+        + '<span class="dex-rank-name">' + escapeHtml(r.name) + (isMe ? ' (나)' : '') + '</span>'
+        + '<span class="dex-rank-val"><b>' + r.master + '종</b> · ' + r.total + '마리</span></div>';
+    }
+    html += '</div>';
+    if (rows.length > 5) {
+      html += '<button type="button" class="btn-soft dex-rank-more" onclick="dexToggleRank()">'
+        + (dexRankOpen ? '접기 ▲' : '전체 ' + rows.length + '명 보기 ▼') + '</button>';
+    }
+    var myIdx = -1;
+    if (me) for (var j = 0; j < rows.length; j++) if (sameMember(rows[j].name, me)) { myIdx = j; break; }
+    html += '<div class="dex-rank-me">';
+    if (me && myIdx >= 0) {
+      html += '<span>내 순위 <b>' + (myIdx + 1) + '위</b></span><span><b>' + rows[myIdx].master + '종</b> · ' + rows[myIdx].total + '마리</span>';
+    } else if (me) {
+      html += '<span>내 순위 · 아직 도감 기록이 없어요</span>';
+    } else {
+      html += '<span>PIN으로 로그인하면 내 순위도 보여요</span>';
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+}
+function renderDexGrid(viewer, me) {
+  var grid = document.getElementById('dexGrid');
+  var bar = document.getElementById('dexToolbar');
+  if (!grid) return;
+  var show = !!viewer;
+  if (bar) bar.classList.toggle('hidden', !show);
+  var addBtn = document.getElementById('dexAddCustomBtn');
+  if (addBtn) addBtn.classList.toggle('hidden', !(show && me && sameMember(me, viewer)));
+  if (!show) { grid.innerHTML = ''; return; }
+  var fs = document.querySelectorAll('#dexToolbar .dex-filter');
+  for (var i = 0; i < fs.length; i++) fs[i].classList.toggle('on', fs[i].getAttribute('data-f') === dexFilter);
+  var list = dexSpeciesFor(viewer);
+  var groups = {};
+  list.forEach(function (sp) {
+    if (dexFilter === 'caught' && !sp.entry) return;
+    if (dexFilter === 'locked' && sp.entry) return;
+    if (!groups[sp.cat]) groups[sp.cat] = [];
+    groups[sp.cat].push(sp);
+  });
+  var html = '';
+  DEX_CAT_ORDER.forEach(function (catId) {
+    var items = groups[catId];
+    if (!items || !items.length) return;
+    var cat = dexCatOf(catId);
+    var allInCat = list.filter(function (sp) { return sp.cat === catId; });
+    var got = allInCat.filter(function (sp) { return !!sp.entry; }).length;
+    html += '<div class="dex-group"><div class="dex-group-head">'
+      + '<span class="dex-group-name" style="color:' + cat.color + ';">' + escapeHtml(cat.name) + '</span>'
+      + '<span class="dex-group-count">' + (catId === 'etc' ? got + '종' : got + ' / ' + allInCat.length + '종') + '</span></div>'
+      + '<div class="dex-grid">' + items.map(renderDexCard).join('') + '</div></div>';
+  });
+  if (!html) {
+    html = '<div class="dex-empty-sm" style="margin-top:10px;">'
+      + (dexFilter === 'caught' ? '아직 수집한 어종이 없어요. 어종 카드를 눌러 기록을 남겨 보세요!' : '표시할 어종이 없어요.')
+      + '</div>';
+  }
+  grid.innerHTML = html;
+}
+function renderDex() {
+  var sec = document.getElementById('tab-dex');
+  if (!sec) return;
+  var me = profileName();
+  var mineB = document.getElementById('dexModeMine');
+  var otherB = document.getElementById('dexModeOther');
+  if (mineB) mineB.classList.toggle('on', dexMode === 'mine');
+  if (otherB) otherB.classList.toggle('on', dexMode === 'other');
+  var otherBox = document.getElementById('dexOtherBox');
+  if (otherBox) otherBox.classList.toggle('hidden', dexMode !== 'other');
+  if (dexMode === 'other') renderDexMemberOptions();
+  renderDexNotice();
+  var viewer = dexViewName();
+  renderDexProfile(viewer, me);
+  renderDexRank(me);
+  renderDexGrid(viewer, me);
+}
+
+/* ---------------- 어종 상세 · 기록 모달 ---------------- */
+function dexModalSpecies() {
+  if (!dexModal) return null;
+  if (dexModal.custom) {
+    return { id: dexModal.speciesId, name: dexModal.name || (dexModal.speciesId.indexOf('custom:') === 0 ? dexModal.speciesId.slice(7) : ''), cat: 'etc', ico: '🐟', unit: 'cm', big: 0, custom: true, tip: '' };
+  }
+  var sp = dexSpeciesById(dexModal.speciesId);
+  return sp ? Object.assign({ custom: false }, sp) : dexModal;
+}
+function openDexDetail(speciesId) {
+  var sid = String(speciesId || '');
+  if (!sid) return;
+  var sp = dexSpeciesById(sid);
+  if (sp) dexModal = { speciesId: sid, name: sp.name, cat: sp.cat, ico: sp.ico, unit: sp.unit, big: sp.big, custom: false, isNewCustom: false };
+  else dexModal = { speciesId: sid, name: sid.indexOf('custom:') === 0 ? sid.slice(7) : sid, cat: 'etc', ico: '🐟', unit: 'cm', big: 0, custom: true, isNewCustom: false };
+  renderDexModal();
+  var el = document.getElementById('dexModal');
+  if (el) el.classList.add('open');
+}
+function openDexCustomAdd() {
+  var me = profileName();
+  if (!me) { showToast('먼저 4자리 PIN으로 로그인해 주세요'); return; }
+  if (!dexReady) { showToast('도감 저장소가 아직 준비 중이에요'); return; }
+  dexModal = { speciesId: 'custom:', name: '', cat: 'etc', ico: '🐟', unit: 'cm', big: 0, custom: true, isNewCustom: true };
+  renderDexModal();
+  var el = document.getElementById('dexModal');
+  if (el) el.classList.add('open');
+  setTimeout(function () { try { var f = document.getElementById('dexFCustomName'); if (f) f.focus(); } catch (e) {} }, 250);
+}
+function closeDexModal() {
+  var el = document.getElementById('dexModal');
+  if (el) el.classList.remove('open');
+  dexModal = null;
+}
+function dexMyTrips() {
+  var me = profileName();
+  if (!me) return [];
+  var k = nameKey(me);
+  var out = [];
+  (loadStore().trips || []).forEach(function (t) {
+    if (!t) return;
+    var att = (t.attended || []).some(function (n) { return nameKey(n) === k; });
+    var conf = (t.confirmed || []).some(function (n) { return nameKey(n) === k; });
+    if (att || conf) out.push({ t: t, attended: att });
+  });
+  out.sort(function (a, b) { return String(b.t.date || '').localeCompare(String(a.t.date || '')); });
+  return out;
+}
+function dexTripChipsHtml() {
+  var trips = dexMyTrips();
+  var html = '<div class="dex-trip-box"><div class="dex-trip-head">🚤 내가 참가한 출조로 날짜·항구·선명 자동 입력</div>';
+  if (!trips.length) {
+    return html + '<div class="dex-trip-empty">참가했던 출조 기록이 없어요. 아래에 직접 입력해 주세요.</div></div>';
+  }
+  html += '<div class="dex-trip-chips">';
+  trips.slice(0, 12).forEach(function (it) {
+    var t = it.t;
+    var bits = [dexDateShort(t.date)];
+    if (t.port) bits.push(t.port);
+    else if (t.title) bits.push(t.title);
+    if (t.boat) bits.push(t.boat);
+    html += '<button type="button" class="dex-trip-chip" data-tid="' + escapeHtml(t.id || '')
+      + '" onclick="dexFillFromTrip(this.getAttribute(\'data-tid\'))">' + (it.attended ? '✓ ' : '') + escapeHtml(bits.join(' · ')) + '</button>';
+  });
+  html += '</div>';
+  if (trips.length > 12) html += '<div class="dex-trip-empty" style="margin-top:5px;">최근 12건만 보여요 (전체 ' + trips.length + '건)</div>';
+  return html + '</div>';
+}
+function dexFillFromTrip(tid) {
+  var t = (loadStore().trips || []).find(function (x) { return x && x.id === tid; });
+  if (!t) return;
+  var d = document.getElementById('dexFDate'); if (d && t.date) d.value = String(t.date).slice(0, 10);
+  var p = document.getElementById('dexFPort'); if (p) p.value = t.port || '';
+  var b = document.getElementById('dexFBoat'); if (b) b.value = t.boat || '';
+  var cs = document.querySelectorAll('#dexModal .dex-trip-chip');
+  for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('on', cs[i].getAttribute('data-tid') === tid);
+  showToast('출조 정보를 채웠어요 · ' + (t.port || t.title || t.date || ''));
+}
+function dexStepCount(delta) {
+  var el = document.getElementById('dexFCount');
+  if (!el) return;
+  var v = parseInt(String(el.value || '1'), 10);
+  if (!isFinite(v)) v = 1;
+  v = Math.max(1, Math.min(9999, v + delta));
+  el.value = String(v);
+}
+function dexEditorHtml(sp, entry) {
+  var v = entry || {};
+  var sizeVal = (v.maxSizeCm === '' || v.maxSizeCm === null || v.maxSizeCm === undefined) ? '' : String(v.maxSizeCm);
+  var countVal = entry ? Math.max(1, Number(v.count) || 1) : 1;
+  var dateVal = v.caughtDate || (entry ? '' : kstTodayStr());
+  var port = v.port || '';
+  var boat = v.boat || '';
+  var memo = v.memo || '';
+  var photo = v.photoUrl || '';
+  var unit = sp.unit === 'kg' ? 'kg' : 'cm';
+  var html = '';
+  if (sp.custom) {
+    html += '<label class="field-label" for="dexFCustomName">어종 이름 *</label>'
+      + '<input id="dexFCustomName" type="text" maxlength="30" value="' + escapeHtml(sp.name || '') + '" placeholder="예: 보리멸, 쥐노래미, 학꽁치" autocomplete="off">';
+  }
+  var bigTxt = dexBigText(sp);
+  html += '<label class="field-label" for="dexFSize">최대 크기 (' + unit + ')</label>'
+    + '<input id="dexFSize" type="number" inputmode="decimal" step="0.1" min="0" value="' + escapeHtml(sizeVal) + '" placeholder="' + (unit === 'kg' ? '예: 2.5' : '예: 58') + '">'
+    + '<div class="field-hint">' + (bigTxt ? escapeHtml(bigTxt) + ' · ' : '') + '모르면 비워 둬도 돼요.</div>';
+  html += '<label class="field-label" for="dexFCount">마릿수</label>'
+    + '<div class="dex-count-row"><button type="button" class="dex-step" onclick="dexStepCount(-1)" aria-label="한 마리 줄이기">−</button>'
+    + '<input id="dexFCount" type="number" inputmode="numeric" min="1" max="9999" value="' + countVal + '">'
+    + '<button type="button" class="dex-step" onclick="dexStepCount(1)" aria-label="한 마리 늘리기">＋</button></div>';
+  html += '<label class="field-label" for="dexFDate">최근 포획일</label>'
+    + '<input id="dexFDate" type="date" value="' + escapeHtml(dateVal) + '">';
+  html += dexTripChipsHtml();
+  html += '<div class="form-grid-2"><div><label class="field-label" for="dexFPort">항구</label>'
+    + '<input id="dexFPort" type="text" maxlength="30" value="' + escapeHtml(port) + '" placeholder="예: 국동항" autocomplete="off"></div>'
+    + '<div><label class="field-label" for="dexFBoat">선명</label>'
+    + '<input id="dexFBoat" type="text" maxlength="30" value="' + escapeHtml(boat) + '" placeholder="예: 진프로호" autocomplete="off"></div></div>';
+  html += '<label class="field-label" for="dexFMemo">메모</label>'
+    + '<textarea id="dexFMemo" rows="2" maxlength="200" placeholder="예: 야간 조황, 지그 120g, 3마리 중 최대">' + escapeHtml(memo) + '</textarea>';
+  html += '<label class="field-label" for="dexFPhoto">사진 링크 (선택)</label>'
+    + '<input id="dexFPhoto" type="url" inputmode="url" maxlength="600" value="' + escapeHtml(photo) + '" placeholder="https://... (주소가 있으면 상세 화면에 보여요)">';
+  html += '<div class="dex-mfoot">'
+    + '<button type="button" class="btn-primary" id="dexSaveBtn" onclick="submitDexEntry()">' + (entry ? '도감 기록 저장' : '도감에 첫 기록 남기기') + '</button>';
+  if (entry) html += '<button type="button" class="btn-danger" id="dexDeleteBtn" onclick="askDeleteDexEntry()">이 기록 삭제</button>';
+  html += '</div>';
+  if (entry && entry.updatedAt) html += '<div class="dex-mnote">마지막 저장 ' + escapeHtml(entry.updatedAt) + '</div>';
+  return html;
+}
+function renderDexModal() {
+  var body = document.getElementById('dexModalBody');
+  var titleEl = document.getElementById('dexModalTitle');
+  if (!body || !dexModal) return;
+  var viewer = dexViewName();
+  var me = profileName();
+  var mine = !!me && !!viewer && sameMember(me, viewer);
+  var sp = dexModalSpecies();
+  var cat = dexCatOf(sp.cat);
+  var entry = dexModal.isNewCustom ? null : dexEntryOf(viewer, sp.id);
+  var nameText = sp.name || '기타 어종';
+  if (titleEl) titleEl.textContent = dexModal.isNewCustom ? '기타 어종 추가' : nameText + ' 기록';
+  var head = '<div class="dex-mhead"><span class="dex-ico dex-ico-lg" style="--dc-soft:' + cat.soft + ';"><span class="em">' + sp.ico + '</span></span>'
+    + '<div class="dex-mhead-txt"><div class="dex-mname">' + escapeHtml(nameText)
+    + ' <span class="dex-cat" style="color:' + cat.color + ';background:' + cat.soft + ';">' + escapeHtml(cat.name) + '</span></div>'
+    + '<div class="dex-mhint">' + escapeHtml(dexBigText(sp) || '헛챔질러 낚시도감 · 기타 어종') + '</div></div></div>';
+  if (mine && dexReady) {
+    body.innerHTML = head + dexEditorHtml(sp, entry) + (sp.tip ? '<div class="dex-tip">💡 ' + escapeHtml(sp.tip) + '</div>' : '');
+    return;
+  }
+  var html = head + (sp.tip ? '<div class="dex-tip">💡 ' + escapeHtml(sp.tip) + '</div>' : '');
+  if (entry) {
+    var sizeText = dexSizeText(entry.maxSizeCm, sp.unit);
+    var big = dexIsBigEntry(sp, entry);
+    html += '<div class="dex-detail">'
+      + '<div><span>최대 크기</span><b>' + (sizeText ? escapeHtml(sizeText) + (big ? '<em>대물</em>' : '') : '미기록') + '</b></div>'
+      + '<div><span>마릿수</span><b>' + Math.max(1, Number(entry.count) || 1) + '마리</b></div>'
+      + '<div><span>최근 포획</span><b>' + (entry.caughtDate ? escapeHtml(entry.caughtDate) : '미기록') + '</b></div>'
+      + '<div><span>출항지</span><b>' + (escapeHtml([entry.port, entry.boat].filter(Boolean).join(' · ')) || '미기록') + '</b></div>'
+      + '</div>';
+    if (entry.memo) html += '<div class="dex-memo">' + escapeHtml(entry.memo) + '</div>';
+    var src = dexSafePhotoUrl(entry.photoUrl);
+    if (src) html += '<img class="dex-photo" src="' + escapeHtml(src) + '" alt="' + escapeHtml(nameText) + '" loading="lazy" onerror="this.style.display=\'none\'">';
+    html += '<div class="dex-mnote">' + (mine ? '내 도감 기록이에요.' : escapeHtml(canonicalName(viewer) || viewer) + ' 님의 기록이에요.') + '</div>';
+  } else {
+    html += '<div class="dex-empty-sm" style="margin-top:10px;">'
+      + (viewer ? escapeHtml(canonicalName(viewer) || viewer) + ' 님은 아직 이 어종을 수집하지 않았어요.' : '아직 기록이 없어요.')
+      + '</div>';
+  }
+  html += '<div class="dex-mfoot">';
+  if (!dexReady) {
+    html += '<div class="dex-mnote" style="margin-top:0;">🐟 도감 저장소가 아직 준비 중이에요. 운영진이 서버를 업데이트하면 기록을 저장할 수 있어요.</div>';
+  } else if (!me) {
+    html += '<button type="button" class="btn-primary" data-sid="' + escapeHtml(sp.id) + '" onclick="dexStartRecord(this.getAttribute(\'data-sid\'))">PIN으로 로그인하고 내 도감에 기록하기</button>';
+  } else if (!mine) {
+    html += '<button type="button" class="btn-primary" data-sid="' + escapeHtml(sp.id) + '" onclick="dexStartRecord(this.getAttribute(\'data-sid\'))">내 도감에 이 어종 기록하기</button>';
+  }
+  html += '</div>';
+  body.innerHTML = html;
+}
+
+/* ---------------- 인증 흐름 (기존 PIN 모달 재사용) ---------------- */
+function dexHandleApiError(err) {
+  var msg = String((err && err.message) || err || '도감 저장에 실패했습니다');
+  if (/PIN/i.test(msg)) dexPinCache = { name: '', pin: '' };
+  if (/알 수 없는 action|HTTP 404|도감 조회를 지원/.test(msg)) { dexReady = false; dexNotReady = 'error'; }
+  showToast(msg);
+  console.warn('낚시도감 API 오류:', err);
+}
+/* PIN 확인: 이번 페이지에서 로그인 때 입력한 PIN 이 있으면 바로 쓰고,
+   없으면 기존 PIN 모달(openPinModal)로 본인 확인을 받는다. */
+function dexEnsurePin() {
+  return new Promise(function (resolve, reject) {
+    var me = profileName();
+    if (!me) { reject(new Error('먼저 4자리 PIN으로 로그인해 주세요')); return; }
+    if (dexPinCache.name && sameMember(dexPinCache.name, me) && /^\d{4}$/.test(dexPinCache.pin)) {
+      resolve(dexPinCache.pin); return;
+    }
+    var done = false;
+    function finish(isOk, val) {
+      if (done) return;
+      done = true;
+      if (dexPinWaiter) dexPinWaiter = null;
+      if (isOk) resolve(val); else reject(new Error(val));
+    }
+    dexPinWaiter = { ok: function (pin) { finish(true, pin); }, fail: function (msg) { finish(false, msg || 'PIN 확인이 취소되었습니다'); } };
+    openPinModal(me);
+    var opened = false;
+    var iv = setInterval(function () {
+      if (done) { clearInterval(iv); return; }
+      var el = document.getElementById('pinModal');
+      var isOpen = !!(el && el.classList.contains('open'));
+      if (isOpen) { opened = true; return; }
+      if (opened) { clearInterval(iv); finish(false, 'PIN 확인이 취소되었습니다'); }
+    }, 350);
+  });
+}
+/* submitPinModal 이 PIN 인증에 성공하면 호출하는 연결고리 (build_dex.py 가 심는 1줄 훅이 부른다) */
+function dexOnPinLogin(name, pin) {
+  var nm = String(name || '').trim();
+  var pn = String(pin || '');
+  if (!nm || !/^\d{4}$/.test(pn)) return;
+  dexPinCache = { name: nm, pin: pn };
+  if (dexPinWaiter) {
+    var w = dexPinWaiter; dexPinWaiter = null; w.ok(pn);
+    return;
+  }
+  if (dexPendingSpecies) {
+    var sp = dexPendingSpecies; dexPendingSpecies = '';
+    dexMode = 'mine'; dexOtherName = '';
+    renderDex();
+    setTimeout(function () { openDexDetail(sp); }, 250);
+  } else {
+    renderDex();
+  }
+}
+function dexBeginLogin() {
+  if (profileName()) { renderDex(); return; }
+  openNickPick(null);   // 기존 회원 로그인 창 → 이름 선택 → PIN 모달 → 성공 시 dexOnPinLogin
+}
+function dexStartRecord(speciesId) {
+  var sid = String(speciesId || '');
+  var me = profileName();
+  if (!me) {
+    dexPendingSpecies = sid;
+    closeDexModal();
+    dexMode = 'mine'; dexOtherName = '';
+    dexBeginLogin();
+    return;
+  }
+  dexMode = 'mine'; dexOtherName = '';
+  renderDex();
+  openDexDetail(sid);
+}
+
+/* ---------------- 저장 · 삭제 ---------------- */
+async function submitDexEntry() {
+  if (dexSubmitting) return;
+  var me = profileName();
+  if (!me) { showToast('먼저 4자리 PIN으로 로그인해 주세요'); return; }
+  if (!dexReady) { showToast('도감 저장소가 아직 준비 중이에요'); return; }
+  if (!dexModal) return;
+  var sp = dexModalSpecies();
+  var isCustom = dexModal.speciesId.indexOf('custom:') === 0;
+  var speciesId = sp.id;
+  var speciesName = sp.name;
+  if (isCustom) {
+    var cnEl = document.getElementById('dexFCustomName');
+    var cn = cnEl ? String(cnEl.value || '').replace(/\s+/g, ' ').trim() : '';
+    if (!cn) { showToast('어종 이름을 입력해 주세요'); try { if (cnEl) cnEl.focus(); } catch (e) {} return; }
+    if (cn.length > 30) { showToast('어종 이름은 30자 이하로 적어 주세요'); return; }
+    var master = dexSpeciesByName(cn);
+    if (master) { speciesId = master.id; speciesName = master.name; }
+    else { speciesId = 'custom:' + cn; speciesName = cn; }
+  }
+  var sizeEl = document.getElementById('dexFSize');
+  var sizeRaw = sizeEl ? String(sizeEl.value || '').trim() : '';
+  var size = '';
+  if (sizeRaw !== '') {
+    size = Number(sizeRaw);
+    if (!isFinite(size) || size <= 0) { showToast('최대 크기는 0보다 큰 숫자로 적어 주세요'); try { sizeEl.focus(); } catch (e) {} return; }
+    if (size > 500) { showToast('최대 크기가 너무 커요 (500 이하)'); return; }
+    size = Math.round(size * 100) / 100;
+  }
+  var cntEl = document.getElementById('dexFCount');
+  var count = parseInt(cntEl ? String(cntEl.value || '1') : '1', 10);
+  if (!isFinite(count) || count < 1) count = 1;
+  if (count > 9999) count = 9999;
+  var dateEl = document.getElementById('dexFDate');
+  var dateVal = dateEl ? String(dateEl.value || '').trim() : '';
+  if (dateVal && !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) { showToast('포획일 형식을 확인해 주세요'); return; }
+  if (dateVal && dateVal > kstTodayStr()) { showToast('포획일은 오늘까지만 적을 수 있어요'); return; }
+  var port = String((document.getElementById('dexFPort') || {}).value || '').replace(/\s+/g, ' ').trim();
+  var boat = String((document.getElementById('dexFBoat') || {}).value || '').replace(/\s+/g, ' ').trim();
+  var memo = String((document.getElementById('dexFMemo') || {}).value || '').trim();
+  var photo = String((document.getElementById('dexFPhoto') || {}).value || '').trim();
+  if (photo && !/^https?:\/\/\S+$/i.test(photo)) { showToast('사진 링크는 http:// 또는 https:// 주소로 적어 주세요'); return; }
+  if (port.length > 30) port = port.slice(0, 30);
+  if (boat.length > 30) boat = boat.slice(0, 30);
+  if (memo.length > 200) memo = memo.slice(0, 200);
+  var origEntry = dexEntryOf(me, dexModal.speciesId);   // 지금 열어 둔 어종의 내 기록(있으면)
+  var existing = dexEntryOf(me, speciesId);             // 저장할 어종의 내 기록(있으면)
+  // 기타 어종 이름을 바꿔 저장하는 경우: 원래 행의 id 를 그대로 쓴다(새 행으로 중복되지 않게)
+  if (!existing && origEntry && dexModal.speciesId.indexOf('custom:') === 0) existing = origEntry;
+  if (origEntry && existing && origEntry.id && existing.id && origEntry.id !== existing.id) {
+    showToast(speciesName + ' 기록이 이미 있어요. 그 카드를 눌러 수정해 주세요');
+    return;
+  }
+  var entry = {
+    id: existing ? existing.id : '',
+    speciesId: speciesId,
+    speciesName: speciesName,
+    maxSizeCm: size,
+    caughtDate: dateVal,
+    port: port,
+    boat: boat,
+    count: count,
+    memo: memo,
+    photoUrl: photo
+  };
+  dexSubmitting = true;
+  var btn = document.getElementById('dexSaveBtn');
+  var oldLabel = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+  try {
+    var pin = await dexEnsurePin();
+    var res = await apiPost('saveDexEntry', { name: me, pin: pin, entry: entry });
+    dexReady = true; dexNotReady = '';
+    dexApplyServerEntries(res);
+    closeDexModal();
+    renderDex();
+    showToast(speciesName + (existing ? ' 기록을 저장했어요' : ' 첫 수집을 기록했어요!'));
+  } catch (err) {
+    dexHandleApiError(err);
+    if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
+  } finally {
+    dexSubmitting = false;
+  }
+}
+async function askDeleteDexEntry() {
+  if (!dexModal) return;
+  var me = profileName();
+  if (!me) return;
+  var sp = dexModalSpecies();
+  var entry = dexEntryOf(me, sp.id);
+  if (!entry && !dexModal.speciesId) return;
+  var nm = sp.name || '이 어종';
+  if (!confirm(nm + ' 기록을 도감에서 삭제할까요?')) return;
+  var btn = document.getElementById('dexDeleteBtn');
+  var oldLabel = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '삭제 중…'; }
+  try {
+    var pin = await dexEnsurePin();
+    var payload = { name: me, pin: pin, id: entry && entry.id ? entry.id : '', speciesId: sp.id };
+    var res = await apiPost('deleteDexEntry', payload);
+    dexApplyServerEntries(res);
+    closeDexModal();
+    renderDex();
+    showToast(nm + ' 기록을 삭제했어요');
+  } catch (err) {
+    dexHandleApiError(err);
+    if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
+  }
+}
+
 ensureMemberId();
-const APP_BUILD_VERSION = '20261225_2110';
+const APP_BUILD_VERSION = '20261226_1130';
 function checkAppVersionNeedsReload() {
   try {
     const cur = localStorage.getItem('hc_app_build');
@@ -5514,6 +6635,7 @@ if (!checkAppVersionNeedsReload()) {
   // 첫 접속이면 즉시 불러오고, 이미 캐시가 있어도 백그라운드에서 최신 시트 데이터로 갱신한다
   syncFromSheet().then(function () { openTripFromUrl(); });
   syncGoods(true);
+  dexBoot();
 }
 </script>
 
