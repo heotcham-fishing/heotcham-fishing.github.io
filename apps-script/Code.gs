@@ -74,6 +74,10 @@ function doGet(e) {
     if (action === 'getDex') {
       return jsonOut(handleGetDex_());
     }
+    // 선상낚시 게임 서버 세이브 (게임세이브 시트)
+    if (action === 'loadGame') {
+      return jsonOut(handleLoadGame_(e && e.parameter ? e.parameter.nickKey : ''));
+    }
     var payload = readAll();
     return jsonOut(payload);
   } catch (err) {
@@ -151,6 +155,14 @@ function handleAction(body) {
   }
   if (action === 'deleteDexEntry') {
     return handleDeleteDexEntry_(body);
+  }
+
+  // 선상낚시 게임 서버 세이브 (게임세이브 시트)
+  if (action === 'loadGame') {
+    return handleLoadGame_(body.nickKey);
+  }
+  if (action === 'saveGame') {
+    return handleSaveGame_(body);
   }
 
   var ctx = openContext();
@@ -1915,4 +1927,155 @@ function handleDeleteDexEntry_(body) {
     entries: readDexEntries_(sheet),
     updatedAt: dexStamp_()
   };
+}
+
+
+/**
+ * 헛챔질러 선상낚시 게임 — 서버 세이브(저장 코드·클라우드 저장) API (2026-12-26)
+ * 시트: 1cO4Si_g42tIHqTEuzKM4om4AUdfNvqGC9SMyLzl0jl4  ·  탭: '게임세이브' (A1:F1 머리말)
+ *
+ *  GET  ?action=loadGame&nickKey=...   -> { ok, action:'loadGame', found, nick, salt, hash, saveJson, updatedAt }
+ *  POST { action:'saveGame', nickKey, nick, salt, hash, saveJson }
+ *       -> { ok, action:'saveGame', created, nick, updatedAt }
+ *  POST { action:'saveGame', nickKey, nick, hash:<기존 해시>, saveJson, newSalt, newHash }
+ *       -> 비밀번호 변경 직후 해시 교체(기존 해시가 일치할 때만)
+ *
+ *  · 게임 클라이언트(heotcham-fishing.github.io/game/)가 닉네임키(nickKey = 닉네임 소문자)로
+ *    한 줄씩 저장한다. hash 는 클라이언트의 비밀번호 해시('sha256$…' 또는 'fb$…')를 그대로 쓴다.
+ *  · 이미 다른 hash 로 저장된 행은 덮어쓰지 않는다(다른 사람의 진행 데이터 보호).
+ *  · 응답에는 요청한 한 명의 행만 내려준다 (전체 목록·다른 회원 데이터는 내려보내지 않음).
+ */
+
+const SHEET_GAME = '게임세이브';
+const GAME_HEADERS = ['nickKey', 'nick', 'salt', 'hash', 'saveJson', 'updatedAt'];
+const C_GAME = { nickKey: 0, nick: 1, salt: 2, hash: 3, saveJson: 4, updatedAt: 5 };
+const GAME_LIMITS = { nickKey: 80, nick: 40, salt: 160, hash: 200, saveJson: 49000 };
+
+function gameStamp_() {
+  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');
+}
+
+function normGameKey_(v) {
+  return String(v == null ? '' : v).trim().toLowerCase().slice(0, GAME_LIMITS.nickKey);
+}
+
+function gameClean_(v, maxLen) {
+  var s = String(v == null ? '' : v).trim();
+  if (maxLen && s.length > maxLen) s = s.slice(0, maxLen);
+  return s;
+}
+
+/* '게임세이브' 탭을 돌려준다. 없으면 새로 만들고 머리말(1행)을 채운다. */
+function ensureGameSheet_(ss) {
+  var sheet = ss.getSheetByName(SHEET_GAME);
+  if (!sheet) {
+    try {
+      sheet = ss.insertSheet(SHEET_GAME);
+    } catch (e) {
+      sheet = ss.getSheetByName(SHEET_GAME);
+    }
+    if (!sheet) throw new Error('게임세이브 시트를 열 수 없습니다.');
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, GAME_HEADERS.length).setValues([GAME_HEADERS]).setFontWeight('bold');
+    try { sheet.setFrozenRows(1); } catch (ignore) {}
+  } else {
+    ensureSheetHeaders(sheet, GAME_HEADERS);
+  }
+  return sheet;
+}
+
+/* nickKey 로 행 번호 찾기 (2행부터). 없으면 0 */
+function findGameRow_(sheet, nickKey) {
+  var last = sheet.getLastRow();
+  if (last < 2) return 0;
+  var keys = sheet.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < keys.length; i++) {
+    if (normGameKey_(keys[i][0]) === nickKey) return i + 2;
+  }
+  return 0;
+}
+
+/* GET/POST ?action=loadGame */
+function handleLoadGame_(rawKey) {
+  var key = normGameKey_(rawKey);
+  if (!key) return { ok: false, error: '닉네임 키가 없습니다.' };
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ensureGameSheet_(ss);
+  var row = findGameRow_(sheet, key);
+  if (!row) {
+    return { ok: true, action: 'loadGame', found: false };
+  }
+  var v = sheet.getRange(row, 1, 1, GAME_HEADERS.length).getValues()[0];
+  return {
+    ok: true,
+    action: 'loadGame',
+    found: true,
+    nick: str(v[C_GAME.nick]),
+    salt: str(v[C_GAME.salt]),
+    hash: str(v[C_GAME.hash]),
+    saveJson: String(v[C_GAME.saveJson] == null ? '' : v[C_GAME.saveJson]),
+    updatedAt: str(v[C_GAME.updatedAt])
+  };
+}
+
+/* POST ?action=saveGame */
+function handleSaveGame_(body) {
+  var b = body || {};
+  var key = normGameKey_(b.nickKey);
+  var nick = gameClean_(b.nick, GAME_LIMITS.nick);
+  var salt = gameClean_(b.salt, GAME_LIMITS.salt);
+  var hash = gameClean_(b.hash, GAME_LIMITS.hash);
+  var saveJson = String(b.saveJson == null ? '' : b.saveJson);
+
+  if (!key) throw new Error('닉네임 키가 없습니다.');
+  if (!nick) throw new Error('닉네임이 없습니다.');
+  if (!hash) throw new Error('비밀번호 해시가 없습니다.');
+  if (!saveJson) throw new Error('저장할 데이터가 비어 있습니다.');
+  if (saveJson.length > GAME_LIMITS.saveJson) {
+    throw new Error('저장 데이터가 너무 큽니다 (' + saveJson.length + '자 / 최대 ' + GAME_LIMITS.saveJson + '자)');
+  }
+  var parsed;
+  try {
+    parsed = JSON.parse(saveJson);
+  } catch (e) {
+    throw new Error('저장 데이터가 JSON 형식이 아닙니다.');
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('저장 데이터 형식이 올바르지 않습니다.');
+  }
+
+  /* 비밀번호를 바꾼 직후면 새 salt·hash 가 함께 온다 (기존 해시가 일치할 때만 교체) */
+  var newSalt = gameClean_(b.newSalt, GAME_LIMITS.salt);
+  var newHash = gameClean_(b.newHash, GAME_LIMITS.hash);
+  if (newHash) {
+    if (!/^(sha256|fb)\$[0-9a-fA-F]+$/.test(newHash)) throw new Error('새 비밀번호 해시 형식이 올바르지 않습니다.');
+    if (!newSalt) throw new Error('새 salt가 없습니다.');
+  }
+
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sheet = ensureGameSheet_(ss);
+  var row = findGameRow_(sheet, key);
+  var stamp = gameStamp_();
+
+  if (!row) {
+    /* 아직 서버 행이 없으면 처음 저장하는 것 — 비밀번호 변경 직후라면 새 해시로 만든다 */
+    var insSalt = newHash ? newSalt : salt;
+    var insHash = newHash ? newHash : hash;
+    if (!insSalt) throw new Error('salt가 없습니다.');
+    sheet.appendRow([key, nick, insSalt, insHash, saveJson, stamp]);
+    return { ok: true, action: 'saveGame', created: true, nick: nick, updatedAt: stamp };
+  }
+
+  var cur = sheet.getRange(row, 1, 1, GAME_HEADERS.length).getValues()[0];
+  var curHash = str(cur[C_GAME.hash]);
+  if (!curHash || curHash !== hash) {
+    return { ok: false, error: '비밀번호가 맞지 않아 이 세이브는 덮어쓸 수 없습니다.' };
+  }
+
+  var nextSalt = newHash ? newSalt : str(cur[C_GAME.salt]);
+  var nextHash = newHash ? newHash : curHash;
+
+  sheet.getRange(row, 1, 1, GAME_HEADERS.length).setValues([[key, nick, nextSalt, nextHash, saveJson, stamp]]);
+  return { ok: true, action: 'saveGame', created: false, nick: nick, updatedAt: stamp };
 }
