@@ -523,6 +523,71 @@ body.auth .app,body.auth .tabbar,body.auth .fab,body.auth .chat{display:none}
 .acctbtns button{flex:1;padding:9px 6px;border-radius:11px;font-size:11.5px;font-weight:700;background:#0a2233;border:1px solid var(--line2);color:#bcd8e3}
 .acctbtns button.pw{background:#07231f;border-color:#1f5b57;color:#a9f2e6}
 .acctbtns button:active{transform:scale(.98)}
+
+/* ---------- 난이도 · 파이팅 · 네임드 보스 · 확장 해역 ---------- */
+.diffpill{font-size:10px;font-weight:700;color:#dff6ff;background:rgba(6,30,42,.82);border:1px solid #2a7c72;padding:3px 8px;border-radius:9px;white-space:nowrap;backdrop-filter:blur(4px)}
+.diffpill.d-hard{color:#ffd98a;border-color:#6b5320;background:rgba(36,28,9,.82)}
+.diffpill.d-extreme{color:#ffb0a4;border-color:#7a2f2a;background:rgba(40,10,10,.85)}
+.diffrow{display:flex;gap:6px;overflow-x:auto;padding:9px 12px 2px;scrollbar-width:none;min-width:0}
+.diffrow::-webkit-scrollbar{display:none}
+.dchip{flex:0 0 auto;padding:6px 10px;border-radius:11px;border:1px solid var(--line2);background:#0a2233;display:flex;flex-direction:column;gap:1px;text-align:left;min-width:0}
+.dchip b{font-family:'Jua',sans-serif;font-size:12px;font-weight:400;white-space:nowrap;color:#cfeaf2}
+.dchip span{font-size:8.5px;color:var(--dim);white-space:nowrap}
+.dchip.on{background:linear-gradient(180deg,#2a2209,#191406);border-color:#6b5320}
+.dchip[data-diff="hard"].on{background:linear-gradient(180deg,#3a2410,#1f1106);border-color:#a05a1f}
+.dchip[data-diff="extreme"].on{background:linear-gradient(180deg,#3d0f10,#1c0607);border-color:#8f2f2f}
+.dchip.on b{color:var(--gold)}
+.diffnow{padding:10px 11px;border-radius:12px;border:1px solid #2b7c86;background:linear-gradient(155deg,#11485a,#0a2b3c 72%);margin-bottom:8px}
+.diffnow b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:14px;margin-bottom:3px}
+.diffnow span{font-size:10.5px;color:#9fc7d4;line-height:1.55}
+.diffnow.hard{border-color:#a05a1f;background:linear-gradient(155deg,#3a2410,#1f1106 72%)}
+.diffnow.extreme{border-color:#8f2f2f;background:linear-gradient(155deg,#3d0f10,#1c0607 72%)}
+.dopt{display:block;width:100%;text-align:left;padding:10px 11px;border-radius:12px;margin-bottom:6px;border:1px solid var(--line);background:linear-gradient(180deg,#0b2534,#081d29)}
+.dopt b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:13.5px}
+.dopt span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.dopt.on{border-color:#6b5320;background:linear-gradient(180deg,#2a2209,#191406)}
+.dopt:active{transform:scale(.995)}
+.gauge.hp{height:5px;margin-top:4px;display:none}
+.gauge.hp.on{display:block}
+.gauge.hp i{background:linear-gradient(90deg,#1b8f83,#9dffd6)}
+.gauge.danger i{background:linear-gradient(90deg,#ff9b5a,#ff6b57)}
+.gauge.bossg{border-color:#8f2f2f}
+.gauge.danger{animation:tpulse .5s ease-in-out infinite alternate}
+@keyframes tpulse{from{box-shadow:0 0 0 0 rgba(255,107,87,0)}to{box-shadow:0 0 10px 1px rgba(255,107,87,.65)}}
+.hook.reel{background:linear-gradient(180deg,#ffe08a,#f2a52e);border-color:#ffe6b0;color:#241503;animation:pulse 1s infinite}
+.hook.reel b{font-size:15px}
+.hook.reel span{color:#5c3a06}
+.hook.boss{background:linear-gradient(180deg,#ff9b7a,#d63b2c);border-color:#ffc2b2;color:#210603;animation:pulse .55s infinite}
+.hook.boss b{font-size:16px}
+.hook.boss span{color:#4d120b}
+.bossban{position:absolute;left:10px;right:10px;top:60px;z-index:6;display:none;padding:8px 10px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(58,12,12,.96),rgba(22,6,10,.95));border:1px solid #ff6b57;
+  box-shadow:0 0 0 1px rgba(255,107,87,.25) inset,0 10px 30px rgba(0,0,0,.55);animation:bossin .28s ease-out}
+.bossban.on{display:block}
+@keyframes bossin{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.bb-top{display:flex;align-items:center;gap:6px;min-width:0}
+.bb-warn{flex:0 0 auto;font-size:8.5px;font-weight:800;letter-spacing:.06em;color:#2a0806;background:linear-gradient(180deg,#ffb199,#ff6b57);padding:2px 6px;border-radius:6px}
+.bb-top b{flex:1;min-width:0;font-family:'Jua',sans-serif;font-weight:400;font-size:12.5px;color:#ffe6df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-bars{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.bb-row{display:flex;align-items:center;gap:6px}
+.bb-row em{flex:0 0 32px;font-style:normal;font-size:8.5px;color:#ffb7a8;font-weight:700}
+.bb-bar{flex:1;height:7px;border-radius:4px;background:#2a0c0c;border:1px solid #6e2620;overflow:hidden}
+.bb-bar i{display:block;height:100%;width:100%;transition:width .12s linear}
+.bb-bar.hp i{background:linear-gradient(90deg,#ff8b6a,#ff6b57)}
+.bb-bar.ten i{background:linear-gradient(90deg,#f6c35c,#ff9b5a);width:0}
+.catchcard.boss{border-color:#ff6b57;box-shadow:0 0 0 1px rgba(255,107,87,.3) inset,0 12px 34px rgba(0,0,0,.6)}
+.cc-tag.boss{color:#2a0806;background:linear-gradient(180deg,#ffd980,#f0a93c);border-color:#ffe6b0}
+.sea-card.break{animation:brk .5s ease-out}
+@keyframes brk{0%{box-shadow:0 0 0 3px rgba(255,107,87,.9) inset}100%{box-shadow:0 0 0 0 rgba(255,107,87,0) inset}}
+.ptcard .ptmeta{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:7px;font-size:9.5px;color:#9fc7d4}
+.ptcard .ptmeta .bossm{color:#ffb0a4;font-weight:700}
+.ptcard .ptmeta.gear b.ok{color:#9dffe0}
+.ptcard .ptmeta.gear b.no{color:#ffb0a4}
+.ptcard .fishchips span.bch{color:#ffd0c6;border-color:#8f2f2f;background:rgba(60,16,14,.6)}
+.fchip em{font-style:normal;font-size:9px;color:var(--dim);margin-left:2px}
+.fchip.on em{color:#d9c27a}
+.dcard.boss{border-color:#ff6b57;background:linear-gradient(180deg,#2a1216,#170a0d)}
+.dcard.boss .rt{color:#ffb0a4}
 </style>
 </head>
 <body class="auth">
@@ -551,11 +616,12 @@ body.auth .app,body.auth .tabbar,body.auth .fab,body.auth .chat{display:none}
         <div class="scene-hud">
           <div class="hud-l">
             <div class="hud-pt" id="hudPoint">영흥도 근해 선상</div>
-            <div class="hud-meta"><i class="dot"></i><span id="hudTime">밤 21:50</span><span class="sep">·</span><span id="hudBoat">1.5톤 보트</span></div>
+            <div class="hud-meta"><i class="dot"></i><span id="hudTime">밤 21:50</span><span class="sep">·</span><span id="hudBoat">1.5톤 보트</span><span class="sep">·</span><span id="hudDepth">수심 45m</span></div>
           </div>
           <div class="hud-r">
             <div class="tidepill" id="hudTide">13물 · 강함</div>
             <div class="bonuspill off" id="hudBonus">물때 보너스</div>
+            <div class="diffpill d-normal" id="hudDiff">🌤️ 일반</div>
           </div>
         </div>
         <div class="catchcard" id="catchCard">
@@ -565,6 +631,13 @@ body.auth .app,body.auth .tabbar,body.auth .fab,body.auth .chat{display:none}
             <div class="cc-sub" id="ccSub">38.0cm · 1,710G</div>
           </div>
           <div class="cc-tag" id="ccTag">쿨러</div>
+        </div>
+        <div class="bossban" id="bossBan">
+          <div class="bb-top"><span class="bb-warn">⚠️ NAMED BOSS</span><b id="bbName">[네임드]</b></div>
+          <div class="bb-bars">
+            <div class="bb-row"><em>HP</em><div class="bb-bar hp"><i id="bbHp"></i></div></div>
+            <div class="bb-row"><em>텐션</em><div class="bb-bar ten"><i id="bbTen"></i></div></div>
+          </div>
         </div>
       </div>
 
@@ -579,6 +652,7 @@ body.auth .app,body.auth .tabbar,body.auth .fab,body.auth .chat{display:none}
         <div class="gaugewrap">
           <div class="gauge-top"><div class="glabel" id="gLabel">채비 투척…</div><div class="gnote" id="gNote">자동 낚시 중</div></div>
           <div class="gauge"><i id="gFill"></i></div>
+          <div class="gauge hp" id="hGauge"><i id="hFill"></i></div>
         </div>
         <button class="hook" id="hookBtn"><b>⚡ 챔질</b><span>보너스</span></button>
       </div>
@@ -590,6 +664,7 @@ body.auth .app,body.auth .tabbar,body.auth .fab,body.auth .chat{display:none}
       </div>
 
       <div class="ptrow" id="ptRow"></div>
+      <div class="diffrow" id="diffRow"></div>
 
       <div class="sec">
         <div class="sechead"><h2>📣 대물 소식 <em>LIVE</em></h2><button class="autotg" id="feedMore">동출 14명</button></div>
@@ -600,12 +675,14 @@ body.auth .app,body.auth .tabbar,body.auth .fab,body.auth .chat{display:none}
     <!-- ================= 지도 ================= -->
     <section id="tab-map" class="tab">
       <div class="sec">
-        <div class="sechead"><h2>🗺️ 출조 지도</h2><em>마커를 눌러 출조지 선택</em></div>
+        <div class="sechead"><h2>🗺️ 출조 지도</h2><em>지역을 골라 출조지 선택</em></div>
+        <div class="filters" id="mapRegions"></div>
         <div class="mapwrap"><svg id="mapSvg" viewBox="0 0 240 340" aria-hidden="true"></svg></div>
         <div class="maplegend">
           <span><i style="background:#f6c35c"></i>출조 가능</span>
           <span><i style="background:#5d7c8c"></i>잠김</span>
           <span><i style="background:#2fd3c0"></i>지금 타는 배</span>
+          <span><i style="background:#ff6b57"></i>네임드 보스</span>
         </div>
       </div>
       <div class="sec" id="ptCardWrap"></div>
@@ -680,6 +757,10 @@ body.auth .app,body.auth .tabbar,body.auth .fab,body.auth .chat{display:none}
         <div class="slots" id="meSlots"></div>
       </div>
       <div class="sec">
+        <div class="sechead"><h2>🎚️ 난이도 설정</h2><em>높을수록 보상 UP · 위험 UP</em></div>
+        <div id="diffWrap"></div>
+      </div>
+      <div class="sec">
         <div class="sechead"><h2>🏆 헛챔질러 대물 보드</h2></div>
         <div id="rankWrap"></div>
         <div class="foot">회원 기록은 게임용 가상 수치예요 · 내 기록은 이 기기에 저장됩니다</div>
@@ -738,7 +819,9 @@ var RARITY={
   uncommon:{label:'드묾',color:'#45d3a5',w:45,exp:18},
   rare:{label:'희귀',color:'#57a8f0',w:18,exp:30},
   epic:{label:'대물',color:'#b779f0',w:6,exp:48},
-  legend:{label:'전설',color:'#f6c35c',w:1.5,exp:82}
+  legend:{label:'전설',color:'#f6c35c',w:1.5,exp:82},
+  named:{label:'네임드',color:'#ff6b57',w:0.5,exp:260,boss:true},
+  dino:{label:'공룡',color:'#c07bff',w:0.085,exp:520}
 };
 
 var POINTS=[
@@ -761,7 +844,30 @@ var POINTS=[
   {id:'yeoseodo',name:'완도 여서도 타이라바·지깅',short:'여서도',req:14,cost:22000,sub:'참돔·부시리·다금바리',boat:'에이스호',
    fish:['chamdom','gingkori','ssombang','yeolgi','dageumbari','busiri','bangeo','ureok','gwangyeo'],mx:80,mx2:44},
   {id:'daemado',name:'대마도 원정 선상',short:'대마도',req:16,cost:30000,sub:'돌돔·긴꼬리뱅에돔·한치',boat:'쓰시마리조트호',
-   fish:['doldom','gingkori','hanchi','chamdom','busiri','bangeo','dageumbari','munuiojingeo','bengeom'],mx:88,mx2:48}
+   fish:['doldom','gingkori','hanchi','chamdom','busiri','bangeo','dageumbari','munuiojingeo','bengeom'],mx:88,mx2:48},
+  /* ================= 일본 열도 ================= */
+  {id:'kanmon',name:'현해탄·대마도 해협 원정',short:'현해탄',region:'jp',req:17,cost:36000,sub:'대부시리·참다랑어·히라메',boat:'대마도 원정 7호',depth:110,fx:'hue-rotate(-12deg) saturate(1.15) brightness(1.03)',gearReq:{vessel:2,line:4},boss:'daebusiri',bossRate:0.030,
+   fish:['tachiuo','hirame','kurodai','bangeo','chamdarang','daesamchi','busiri'],mx:96,mx2:52},
+  {id:'okinawa',name:'오키나와 츄라우미 외해',short:'오키나와',region:'jp',req:19,cost:52000,sub:'나폴레옹 피시·바라쿠다·GT',boat:'츄라우미 크루저',depth:160,fx:'hue-rotate(-42deg) saturate(1.38) brightness(1.12)',gearReq:{vessel:2,line:5},boss:'giantgroper',bossRate:0.026,
+   fish:['napoleon','barracuda','gt','shimaaji','chamdom','tachiuo'],mx:104,mx2:56},
+  {id:'suruga',name:'스루가만 심해',short:'스루가만',region:'jp',req:21,cost:73000,sub:'대왕오징어·심해 산갈치',boat:'스루가 심해조사선',depth:420,fx:'hue-rotate(305deg) saturate(1.28) brightness(.86)',gearReq:{vessel:3,line:5,reel:5},boss:'redkraken',bossRate:0.024,
+   fish:['daiouika','sangalchi','goldeneye','taraba','hirame','daegu'],mx:112,mx2:60},
+  {id:'ogasawara',name:'오가사와라 제도',short:'오가사와라',region:'jp',req:23,cost:96000,sub:'돛새치·블루핀 참다랑어',boat:'오가사와라호',depth:240,fx:'hue-rotate(12deg) saturate(1.22) brightness(1.08)',gearReq:{vessel:3,line:6,reel:6},boss:'sailking',bossRate:0.022,
+   fish:['sailfish','bluefin','yellowfin','gaebokchi','chamdarang','barracuda'],mx:120,mx2:64},
+  /* ================= 전세계 ================= */
+  {id:'bering',name:'알래스카 베링해',short:'베링해',region:'world',req:25,cost:125000,sub:'킹크랩·할리버트·킹서몬',boat:'베링 원양호',depth:180,fx:'saturate(.52) brightness(1.16) contrast(.96)',gearReq:{vessel:4,line:6},boss:'kingcrabking',bossRate:0.022,
+   fish:['kingcrab','halibut','kingsalmon','snowcrab','pollock','daegu'],mx:128,mx2:68},
+  {id:'caribbean',name:'카리브해·바하마 블루홀',short:'카리브해',region:'world',req:27,cost:160000,sub:'타폰·골리앗 그루퍼·와후',boat:'나소 탐사호',depth:380,fx:'hue-rotate(-58deg) saturate(1.48) brightness(1.16)',gearReq:{vessel:4,line:7,rod:6},boss:'ghosttarpon',bossRate:0.020,
+   fish:['tarpon','grouper','wahoo','barracuda','napoleon','gt'],mx:136,mx2:72},
+  {id:'amazon',name:'아마존 강 하구 심층',short:'아마존',region:'world',req:29,cost:195000,sub:'피라루쿠·엘리게이터 가아',boat:'아마존 탐사정',depth:90,fx:'hue-rotate(38deg) saturate(1.08) brightness(.8) sepia(.18)',gearReq:{vessel:4,line:7,reel:6},boss:'garking',bossRate:0.020,
+   fish:['pirarucu','gatorgar','electriceel','payara','piranha'],mx:144,mx2:76},
+  {id:'mariana',name:'마리아나 해구',short:'마리아나',region:'world',req:31,cost:250000,sub:'실러캔스·심해 아귀·바이퍼피시',boat:'심해 탐사 크루저',depth:1020,fx:'hue-rotate(250deg) saturate(1.12) brightness(.62)',gearReq:{vessel:5,line:8,reel:7},boss:'coelaking',bossRate:0.020,
+   fish:['coelacanth','angler','viperfish','dumbo','blobfish','daiouika'],mx:152,mx2:80},
+  /* ================= 잃어버린 고대 해역 ================= */
+  {id:'jurassic',name:'쥐라기 잃어버린 해역',short:'쥐라기',region:'ancient',req:34,cost:330000,sub:'모사사우루스·플레시오사우루스',boat:'고대 탐사 잠수함',depth:1800,fx:'hue-rotate(282deg) saturate(1.32) brightness(.74)',gearReq:{vessel:6,line:8,braidline:3,titanrod:3},boss:'mosaking',bossRate:0.018,
+   fish:['plesio','mosa','dunkle','xiphactinus','ammonite','sangalchi'],mx:160,mx2:84},
+  {id:'primordial',name:'시생의 심연',short:'시생의 심연',region:'ancient',req:37,cost:455000,sub:'메갈로돈·스피노사우루스·리비오플레우로돈',boat:'시생 탐사 잠수함',depth:3600,fx:'hue-rotate(40deg) saturate(1.5) brightness(.68) contrast(1.18)',gearReq:{vessel:7,line:8,braidline:5,titanrod:5},boss:'megaloking',bossRate:0.016,
+   fish:['megalodon','spino','livyatan','anomalocaris','plesio','mosa'],mx:168,mx2:88}
 ];
 var PMAP={}; POINTS.forEach(function(p){ PMAP[p.id]=p; });
 
@@ -809,6 +915,67 @@ var SPECIES=[
   /* --- 대마도 --- */
   {id:'doldom',name:'돌돔',pt:'daemado',r:'epic',mn:28,mx:62,ppc:350,shape:'fish',c1:'#c9643f',c2:'#f7d1a8',fin:'#7a3b22',pat:'bands'},
   {id:'hanchi',name:'한치',pt:'daemado',r:'uncommon',mn:16,mx:38,ppc:140,shape:'squid',c1:'#d9b8c4',c2:'#fff0f4',fin:'#9a7a88',pat:'none'},
+  /* ================= 일본 · 현해탄·대마도 해협 ================= */
+  {id:'tachiuo',name:'갈치',pt:'kanmon',r:'rare',mn:55,mx:115,ppc:430,shape:'long',c1:'#cfdbe6',c2:'#ffffff',fin:'#8fa5b8',pat:'goldline'},
+  {id:'hirame',name:'히라메(넙치)',pt:'kanmon',r:'rare',mn:45,mx:100,ppc:400,shape:'flat',c1:'#a89a7c',c2:'#f0e8d3',fin:'#6a5c42',pat:'speckle'},
+  {id:'kurodai',name:'검정도미',pt:'kanmon',r:'uncommon',mn:24,mx:48,ppc:270,shape:'fish',c1:'#3d5261',c2:'#cbd9e3',fin:'#22323d',pat:'bands'},
+  {id:'daebusiri',name:'[네임드] 현해탄의 은빛 폭군 대부시리',pt:'kanmon',r:'named',mn:90,mx:170,ppc:1800,shape:'long',c1:'#9cc0dc',c2:'#f4fbff',fin:'#3f6a8c',pat:'goldline',bigeye:true,hpMul:1.0,powMul:1.0},
+  /* ================= 일본 · 오키나와 츄라우미 외해 ================= */
+  {id:'napoleon',name:'나폴레옹 피시',pt:'okinawa',r:'legend',mn:100,mx:210,ppc:980,shape:'fish',c1:'#2f8f7a',c2:'#cbf3da',fin:'#1b5c4e',pat:'spots',bigeye:true},
+  {id:'barracuda',name:'왕바라쿠다',pt:'okinawa',r:'epic',mn:80,mx:170,ppc:640,shape:'long',c1:'#93a9b8',c2:'#f2f8fb',fin:'#4a6274',pat:'bands'},
+  {id:'gt',name:'자이언트 트레발리(GT)',pt:'okinawa',r:'legend',mn:70,mx:155,ppc:860,shape:'fish',c1:'#4f7f92',c2:'#eef7fb',fin:'#28495a',pat:'none',bigeye:true},
+  {id:'shimaaji',name:'시마아지(줄돔)',pt:'okinawa',r:'uncommon',mn:25,mx:45,ppc:300,shape:'fish',c1:'#c9b25c',c2:'#fbf1c8',fin:'#8a7a33',pat:'goldline'},
+  {id:'giantgroper',name:'[네임드] 츄라우미의 산호 거인 자이언트 그루퍼',pt:'okinawa',r:'named',mn:120,mx:230,ppc:2100,shape:'fish',c1:'#3a7d6e',c2:'#c9f0df',fin:'#1f4d42',pat:'spots',bigeye:true,hpMul:1.05,powMul:1.05},
+  /* ================= 일본 · 스루가만 심해 ================= */
+  {id:'daiouika',name:'대왕오징어',pt:'suruga',r:'legend',mn:200,mx:480,ppc:950,shape:'squid',c1:'#b4655a',c2:'#f6d6cc',fin:'#7a3d36',pat:'speckle'},
+  {id:'sangalchi',name:'심해 산갈치',pt:'suruga',r:'epic',mn:200,mx:500,ppc:780,shape:'long',c1:'#c8d2e0',c2:'#ffffff',fin:'#c0504a',pat:'goldline'},
+  {id:'goldeneye',name:'금눈돔',pt:'suruga',r:'rare',mn:22,mx:50,ppc:450,shape:'fish',c1:'#d46a52',c2:'#f9d6c4',fin:'#8a3b2c',pat:'none',bigeye:true},
+  {id:'taraba',name:'붉은 대게',pt:'suruga',r:'rare',mn:40,mx:90,ppc:500,shape:'crab',c1:'#c8473c',c2:'#f4b9a6',fin:'#7f2a22',pat:'speckle'},
+  {id:'redkraken',name:'[네임드] 스루가만의 붉은 심연 대왕오징어',pt:'suruga',r:'named',mn:260,mx:520,ppc:2300,shape:'squid',c1:'#c2413a',c2:'#ffd0c2',fin:'#6e1f1a',pat:'speckle',hpMul:1.15,powMul:1.1},
+  /* ================= 일본 · 오가사와라 제도 ================= */
+  {id:'sailfish',name:'돛새치',pt:'ogasawara',r:'legend',mn:180,mx:360,ppc:1150,shape:'long',c1:'#2f6fa8',c2:'#d8ecf8',fin:'#1b4470',pat:'bands',bigeye:true},
+  {id:'bluefin',name:'블루핀 참다랑어',pt:'ogasawara',r:'legend',mn:150,mx:320,ppc:1200,shape:'fish',c1:'#1f4468',c2:'#dbe8f2',fin:'#102a44',pat:'goldline',bigeye:true},
+  {id:'yellowfin',name:'황다랑어',pt:'ogasawara',r:'epic',mn:80,mx:180,ppc:720,shape:'fish',c1:'#d9b23c',c2:'#fbf0c2',fin:'#8a6d1f',pat:'goldline'},
+  {id:'sailking',name:'[네임드] 오가사와라의 창공의 지배자 돛새치',pt:'ogasawara',r:'named',mn:260,mx:460,ppc:2500,shape:'long',c1:'#2a5f9e',c2:'#f4fbff',fin:'#12325c',pat:'bands',bigeye:true,hpMul:1.25,powMul:1.15},
+  /* ================= 전세계 · 알래스카 베링해 ================= */
+  {id:'kingcrab',name:'킹크랩',pt:'bering',r:'epic',mn:60,mx:180,ppc:820,shape:'crab',c1:'#c0503f',c2:'#f6c2b0',fin:'#7a2b22',pat:'speckle'},
+  {id:'halibut',name:'할리버트(대광어)',pt:'bering',r:'epic',mn:100,mx:260,ppc:760,shape:'flat',c1:'#8a8f7a',c2:'#e8ead6',fin:'#565a48',pat:'speckle'},
+  {id:'kingsalmon',name:'킹서몬',pt:'bering',r:'rare',mn:70,mx:150,ppc:560,shape:'fish',c1:'#b55f52',c2:'#f7d3c6',fin:'#70342b',pat:'spots'},
+  {id:'snowcrab',name:'대게',pt:'bering',r:'rare',mn:40,mx:100,ppc:520,shape:'crab',c1:'#d08a5a',c2:'#fbe1c6',fin:'#8a5230',pat:'speckle'},
+  {id:'pollock',name:'명태',pt:'bering',r:'uncommon',mn:40,mx:90,ppc:310,shape:'cod',c1:'#9a8f6e',c2:'#eae3c9',fin:'#6a6148',pat:'spots'},
+  {id:'kingcrabking',name:'[네임드] 베링해의 얼음 갑옷 킹크랩',pt:'bering',r:'named',mn:180,mx:320,ppc:2500,shape:'crab',c1:'#d8573f',c2:'#ffe0d0',fin:'#7f2a1c',pat:'speckle',hpMul:1.3,powMul:1.2},
+  /* ================= 전세계 · 카리브해·바하마 블루홀 ================= */
+  {id:'tarpon',name:'타폰',pt:'caribbean',r:'legend',mn:120,mx:250,ppc:1050,shape:'fish',c1:'#9fb6c6',c2:'#f4fbff',fin:'#5a7284',pat:'none',bigeye:true},
+  {id:'grouper',name:'골리앗 그루퍼',pt:'caribbean',r:'legend',mn:150,mx:300,ppc:1250,shape:'fish',c1:'#7a5a48',c2:'#e8cbb6',fin:'#4a3328',pat:'spots'},
+  {id:'wahoo',name:'와후',pt:'caribbean',r:'epic',mn:100,mx:220,ppc:760,shape:'long',c1:'#4f86a8',c2:'#e6f4fb',fin:'#2a4f6a',pat:'stripes'},
+  {id:'ghosttarpon',name:'[네임드] 블루홀의 은빛 유령 타폰',pt:'caribbean',r:'named',mn:180,mx:330,ppc:2700,shape:'fish',c1:'#b9cfdd',c2:'#ffffff',fin:'#5d7a8e',pat:'none',bigeye:true,hpMul:1.35,powMul:1.25},
+  /* ================= 전세계 · 아마존 강 하구 심층 ================= */
+  {id:'pirarucu',name:'피라루쿠',pt:'amazon',r:'legend',mn:150,mx:330,ppc:980,shape:'long',c1:'#8a4b3c',c2:'#e8b9a8',fin:'#c0503f',pat:'speckle'},
+  {id:'gatorgar',name:'엘리게이터 가아',pt:'amazon',r:'legend',mn:140,mx:300,ppc:1020,shape:'long',c1:'#5f7a4a',c2:'#d8e8c2',fin:'#36492a',pat:'spots'},
+  {id:'electriceel',name:'전기뱀장어',pt:'amazon',r:'epic',mn:120,mx:250,ppc:700,shape:'long',c1:'#6a6a4a',c2:'#e8e4b8',fin:'#3d3d28',pat:'bands'},
+  {id:'payara',name:'페이아라(뱀파이어 피시)',pt:'amazon',r:'rare',mn:60,mx:120,ppc:540,shape:'fish',c1:'#8a94a8',c2:'#eef2fa',fin:'#4a5568',pat:'spots'},
+  {id:'piranha',name:'레드벨리 피라냐',pt:'amazon',r:'uncommon',mn:20,mx:45,ppc:330,shape:'fish',c1:'#c24a3c',c2:'#f6c8b8',fin:'#7a2a20',pat:'spots'},
+  {id:'garking',name:'[네임드] 아마존의 초록 악어왕 엘리게이터 가아',pt:'amazon',r:'named',mn:220,mx:380,ppc:2800,shape:'long',c1:'#4f6e3a',c2:'#d2ebba',fin:'#2a3f1c',pat:'spots',hpMul:1.4,powMul:1.3},
+  /* ================= 전세계 · 마리아나 해구 ================= */
+  {id:'coelacanth',name:'실러캔스',pt:'mariana',r:'legend',mn:100,mx:200,ppc:1300,shape:'fish',c1:'#3a5f8a',c2:'#b9d6ea',fin:'#1f3854',pat:'speckle',bigeye:true},
+  {id:'angler',name:'심해 아귀',pt:'mariana',r:'epic',mn:30,mx:80,ppc:820,shape:'round',c1:'#3a3348',c2:'#8a7fa8',fin:'#1f1a2a',pat:'none'},
+  {id:'viperfish',name:'바이퍼피시',pt:'mariana',r:'rare',mn:25,mx:60,ppc:600,shape:'fish',c1:'#2f4458',c2:'#9fc0d8',fin:'#182634',pat:'spots'},
+  {id:'dumbo',name:'덤보 문어',pt:'mariana',r:'rare',mn:30,mx:70,ppc:580,shape:'octo',c1:'#a86a7a',c2:'#f0c8d0',fin:'#6a3f4c',pat:'none'},
+  {id:'blobfish',name:'블롭피시',pt:'mariana',r:'epic',mn:30,mx:70,ppc:740,shape:'round',c1:'#d6a2a8',c2:'#f6e0e2',fin:'#96707a',pat:'speckle'},
+  {id:'coelaking',name:'[네임드] 마리아나의 살아있는 화석 실러캔스',pt:'mariana',r:'named',mn:200,mx:320,ppc:3200,shape:'fish',c1:'#2f5580',c2:'#d8ecf8',fin:'#17304a',pat:'speckle',bigeye:true,hpMul:1.5,powMul:1.35},
+  /* ================= 고대 · 쥐라기 잃어버린 해역 ================= */
+  {id:'plesio',name:'플레시오사우루스',pt:'jurassic',r:'dino',mn:300,mx:700,ppc:1900,shape:'plesio',c1:'#3f7f8a',c2:'#cfeee8',fin:'#22484f',pat:'spots'},
+  {id:'mosa',name:'모사사우루스',pt:'jurassic',r:'dino',mn:400,mx:900,ppc:2100,shape:'mosa',c1:'#4a6f5a',c2:'#d0e6cf',fin:'#26443a',pat:'bands'},
+  {id:'dunkle',name:'둔클레오스테우스',pt:'jurassic',r:'dino',mn:250,mx:600,ppc:1700,shape:'fish',c1:'#5a5f6a',c2:'#c8ccd6',fin:'#33363f',pat:'bands'},
+  {id:'xiphactinus',name:'크시팍티누스',pt:'jurassic',r:'dino',mn:200,mx:500,ppc:1600,shape:'fish',c1:'#b0a47a',c2:'#f0ebd0',fin:'#6f6544',pat:'stripes',bigeye:true},
+  {id:'ammonite',name:'거대 암모나이트',pt:'jurassic',r:'legend',mn:80,mx:200,ppc:1400,shape:'ammonite',c1:'#c9a05a',c2:'#f8e7c0',fin:'#8a6a32',pat:'stripes'},
+  {id:'mosaking',name:'[네임드] 쥐라기 심해의 폭군 모사사우루스 렉스',pt:'jurassic',r:'named',mn:600,mx:1200,ppc:3400,shape:'mosa',c1:'#3d5f4c',c2:'#e2f2d8',fin:'#1f3528',pat:'bands',hpMul:1.7,powMul:1.5},
+  /* ================= 고대 · 시생의 심연 ================= */
+  {id:'megalodon',name:'메갈로돈',pt:'primordial',r:'dino',mn:500,mx:1100,ppc:2400,shape:'shark',c1:'#5a6f82',c2:'#e2edf4',fin:'#2f4252',pat:'none'},
+  {id:'spino',name:'스피노사우루스 (수중 습격)',pt:'primordial',r:'dino',mn:400,mx:900,ppc:2200,shape:'spino',c1:'#7a6a4a',c2:'#e8dcc0',fin:'#4a3f2a',pat:'stripes'},
+  {id:'livyatan',name:'리비오플레우로돈',pt:'primordial',r:'dino',mn:500,mx:1000,ppc:2300,shape:'whale',c1:'#4a5568',c2:'#cdd8e4',fin:'#26303e',pat:'bands'},
+  {id:'anomalocaris',name:'아노말로카리스',pt:'primordial',r:'dino',mn:60,mx:150,ppc:1800,shape:'anomalo',c1:'#b06a4a',c2:'#f6d2b8',fin:'#6e3d28',pat:'none'},
+  {id:'megaloking',name:'[네임드] 시생의 심연을 지배하는 메갈로돈 임페리얼',pt:'primordial',r:'named',mn:900,mx:1600,ppc:3600,shape:'shark',c1:'#4a5f76',c2:'#f4fbff',fin:'#1f2f42',pat:'none',hpMul:2.0,powMul:1.7},
   /* --- 지난 방파제 시절 (기존 저장 호환용) --- */
   {id:'mangdungeo',name:'망둥어',pt:'legacy',r:'common',mn:10,mx:26,ppc:40,shape:'fish',c1:'#9c8a63',c2:'#e0d3ae',fin:'#6a5c42',pat:'spots'},
   {id:'jeongae',name:'전갱이',pt:'legacy',r:'common',mn:18,mx:40,ppc:42,shape:'fish',c1:'#6f96b4',c2:'#e6f1f7',fin:'#3a5d78',pat:'none'},
@@ -827,10 +994,13 @@ var GEAR=[
   {id:'cooler',g:'boat',name:'쿨러',icon:'🧊',desc:'보관 칸수 (최대 40)',max:9,cost:1600},
   {id:'sonar',g:'boat',name:'어군탐지기',icon:'📡',desc:'방치 효율·희귀',max:8,cost:1900},
   {id:'auto',g:'boat',name:'자동 급처',icon:'🤖',desc:'쿨러 차면 자동 판매',max:3,cost:0},
-  {id:'vessel',g:'boat',name:'탑승 선박',icon:'⛴️',desc:'전체 어획·희귀',max:5,cost:9000},
+  {id:'vessel',g:'boat',name:'탑승 선박',icon:'⛴️',desc:'전체 어획·희귀',max:8,cost:9000},
   {id:'castrod',g:'tackle',name:'캐스팅 로드',icon:'🎯',desc:'대삼치·부시리·삼치 확률',max:8,cost:3200},
   {id:'jigrod',g:'tackle',name:'지깅 로드',icon:'🪝',desc:'부시리·방어·다금바리 확률',max:8,cost:3600},
-  {id:'egingrod',g:'tackle',name:'에깅·팁런 로드',icon:'🦑',desc:'무늬오징어·한치 확률',max:8,cost:2800}
+  {id:'egingrod',g:'tackle',name:'에깅·팁런 로드',icon:'🦑',desc:'무늬오징어·한치 확률',max:8,cost:2800},
+  {id:'titanrod',g:'tackle',name:'티타늄 로드',icon:'🛡️',desc:'대물·보스 확률 · 챔질 데미지',max:10,cost:4200},
+  {id:'braidline',g:'tackle',name:'브레이드 PE라인',icon:'🧶',desc:'텐션 저항 · 라인 브레이크 방지',max:10,cost:3800},
+  {id:'deepreel',g:'tackle',name:'심해 전동릴',icon:'⚙️',desc:'릴링 속도 · 심해 확률',max:10,cost:5000}
 ];
 var GMAT={}; GEAR.forEach(function(g){ GMAT[g.id]=g; });
 var GEAR_BOOST={
@@ -838,7 +1008,7 @@ var GEAR_BOOST={
   jigrod:{busiri:1,bangeo:1,dageumbari:1,chamdarang:0.5,gingkori:0.3},
   egingrod:{munuiojingeo:1,hanchi:0.8}
 };
-var VESSELS=['1.5톤 보트','3톤 어선','5톤 낚싯배','9톤 신형 낚싯배','진프로급 15톤'];
+var VESSELS=['1.5톤 보트','3톤 어선','5톤 낚싯배','9톤 신형 낚싯배','진프로급 15톤','원양 탐사선 25톤','심해 탐사 크루저','고대 탐사 잠수함'];
 function gearCost(id,lv){
   if(id==='auto') return lv===0?6000:lv===1?40000:250000;
   var g=GMAT[id]||{cost:1500};
@@ -861,7 +1031,16 @@ var RIGS=[
   {id:'tiprun',name:'팁런 세트 (에기 3.0~3.5호)',icon:'🎣',price:6500,desc:'무늬오징어 선상 팁런 · 수심 공략',rare:1.05,sp:{munuiojingeo:2.8,hanchi:1.5}},
   {id:'ikametal',name:'이카메탈·오모리 세트',icon:'💡',price:7000,desc:'이카메탈 60~100g · 한치 집중',rare:1.05,sp:{hanchi:3.0,munuiojingeo:1.2}},
   {id:'bigjig',name:'빅게임 지깅 세트',icon:'🏋️',price:12000,desc:'메탈지그 130~300g · 부시리·방어·참다랑어',rare:1.08,sp:{busiri:2.2,bangeo:2.2,chamdarang:2.0,dageumbari:1.5,gingkori:1.2,daesamchi:1.2}},
-  {id:'popping',name:'빅게임 파핑 세트',icon:'🌊',price:12000,desc:'포퍼·스틱베이트 · 부시리·방어 표층',rare:1.08,sp:{busiri:2.3,bangeo:2.0,chamdarang:1.6,daesamchi:1.5,samsi:1.3}}
+  {id:'popping',name:'빅게임 파핑 세트',icon:'🌊',price:12000,desc:'포퍼·스틱베이트 · 부시리·방어 표층',rare:1.08,sp:{busiri:2.3,bangeo:2.0,chamdarang:1.6,daesamchi:1.5,samsi:1.3}},
+  {id:'jpsabiki',name:'일본 사비키·타이라바 세트',icon:'🎏',price:16000,desc:'갈치·히라메·검정도미·부리 집중',rare:1.06,sp:{tachiuo:2.6,hirame:2.4,kurodai:2.2,bangeo:1.5},boss:1.05},
+  {id:'tropicset',name:'열대 빅게임 세트',icon:'🏝️',price:24000,desc:'나폴레옹 피시·GT·바라쿠다',rare:1.08,sp:{napoleon:2.2,gt:2.2,barracuda:2.0,shimaaji:1.5},boss:1.1},
+  {id:'deepjig',name:'심해 지깅 세트',icon:'🌑',price:28000,desc:'대왕오징어·심해 산갈치·실러캔스',rare:1.09,sp:{daiouika:2.4,sangalchi:2.4,coelacanth:2.0,angler:1.6,viperfish:1.6,dumbo:1.4,blobfish:1.5},boss:1.15},
+  {id:'tunapopping',name:'빅튜나 포핑 세트',icon:'🐟',price:34000,desc:'블루핀·황다랑어·돛새치·대부시리',rare:1.1,sp:{bluefin:2.4,sailfish:2.2,yellowfin:2.0,chamdarang:1.8,barracuda:1.4},boss:1.2},
+  {id:'kingtrap',name:'킹크랩 통발 세트',icon:'🪤',price:30000,desc:'킹크랩·대게·할리버트·명태',rare:1.08,sp:{kingcrab:2.5,snowcrab:2.4,halibut:2.2,pollock:1.8,kingsalmon:2.0},boss:1.1},
+  {id:'tarponrig',name:'타폰·그루퍼 빅게임 세트',icon:'💪',price:38000,desc:'타폰·골리앗 그루퍼·와후',rare:1.1,sp:{tarpon:2.4,grouper:2.4,wahoo:2.2,barracuda:1.5,napoleon:1.4},boss:1.2},
+  {id:'rivermonster',name:'민물 괴물 세트',icon:'🐊',price:36000,desc:'피라루쿠·엘리게이터 가아·전기뱀장어',rare:1.09,sp:{pirarucu:2.4,gatorgar:2.4,electriceel:2.0,payara:1.8,piranha:1.5},boss:1.2},
+  {id:'fossilbait',name:'고대 화석 미끼',icon:'🦴',price:70000,desc:'공룡·고대 거수 출현율 대폭 상승',rare:1.12,boss:1.4,sp:{plesio:3.2,mosa:3.2,dunkle:3.0,xiphactinus:2.6,ammonite:2.0,megalodon:3.2,spino:3.2,livyatan:3.0,anomalocaris:2.6}},
+  {id:'rexbait',name:'폭군의 살점 미끼',icon:'🦖',price:150000,desc:'공룡·네임드 보스 출현율 극대화',rare:1.16,boss:1.8,sp:{plesio:5.0,mosa:5.0,dunkle:4.5,xiphactinus:4.0,megalodon:5.0,spino:5.0,livyatan:4.5,anomalocaris:4.0}}
 ];
 var RMAP={}; RIGS.forEach(function(r){ RMAP[r.id]=r; });
 
@@ -892,7 +1071,18 @@ var MISSION_POOL=[
   {sp:'doldom',need:1,gold:3800,exp:150,title:'대마도 돌돔 한 마리',pt:'daemado'},
   {sp:'hanchi',need:4,gold:2200,exp:80,title:'대마도 한치 4마리',pt:'daemado'},
   {sp:'nongeo',need:1,gold:3000,exp:110,title:'포항 농어 한 마리',pt:'pohang'},
-  {sp:'chamdarang',need:1,gold:6000,exp:220,title:'경주 참다랑어 한 마리',pt:'gyeongju'}
+  {sp:'chamdarang',need:1,gold:6000,exp:220,title:'경주 참다랑어 한 마리',pt:'gyeongju'},
+  {sp:'tachiuo',need:3,gold:4200,exp:150,title:'현해탄 갈치 3마리',pt:'kanmon',lv:17},
+  {sp:'hirame',need:2,gold:4600,exp:160,title:'현해탄 히라메 2마리',pt:'kanmon',lv:17},
+  {sp:'napoleon',need:1,gold:7000,exp:240,title:'오키나와 나폴레옹 피시',pt:'okinawa',lv:19},
+  {sp:'daiouika',need:1,gold:7600,exp:260,title:'스루가만 대왕오징어',pt:'suruga',lv:21},
+  {sp:'bluefin',need:1,gold:8200,exp:280,title:'오가사와라 블루핀 참다랑어',pt:'ogasawara',lv:23},
+  {sp:'kingcrab',need:2,gold:8000,exp:270,title:'베링해 킹크랩 2마리',pt:'bering',lv:25},
+  {sp:'tarpon',need:1,gold:9000,exp:300,title:'카리브해 타폰',pt:'caribbean',lv:27},
+  {sp:'pirarucu',need:1,gold:9000,exp:300,title:'아마존 피라루쿠',pt:'amazon',lv:29},
+  {sp:'coelacanth',need:1,gold:11000,exp:360,title:'마리아나 실러캔스',pt:'mariana',lv:31},
+  {sp:'mosa',need:1,gold:22000,exp:700,title:'쥐라기 모사사우루스',pt:'jurassic',lv:34},
+  {sp:'megalodon',need:1,gold:26000,exp:820,title:'시생의 심연 메갈로돈',pt:'primordial',lv:37}
 ];
 
 /* =====================================================================
@@ -901,7 +1091,7 @@ var MISSION_POOL=[
 var LS='hcg1:';                 /* 예전 무인증 저장 키 접두어 — 원본 그대로 보존 */
 var ACCT_KEY='hcg1:accounts';   /* {닉네임키:{nick,salt,hash,created,updated}} */
 var SESS_KEY='hcg1:session';    /* {k,nick} 로그인 유지 */
-var FIELDS=['gold','level','exp','point','unlocked','gear','autoOn','cooler','seen','dex','stats','lastSeen','nick','rig','rigs','aqua','aquaTheme','mcount','miss'];
+var FIELDS=['gold','level','exp','point','unlocked','gear','autoOn','cooler','seen','dex','stats','lastSeen','nick','rig','rigs','aqua','aquaTheme','mcount','miss','diff','trophies'];
 var PRE=LS;                     /* 지금 불러온 계정의 저장 접두어 (로그인하면 hcg1:acct:<닉>: ) */
 var store={
   read:function(k,d){ try{ var v=localStorage.getItem(PRE+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
@@ -920,7 +1110,7 @@ function resetState(){
     cooler: store.read('cooler',[]),
     seen: store.read('seen',{}),
     dex: store.read('dex',{}),
-    stats: Object.assign({catch:0,best:0,bestSp:'',earned:0,sold:0}, store.read('stats',{})),
+    stats: Object.assign({catch:0,best:0,bestSp:'',earned:0,sold:0,lost:0,bossKills:0,bossFails:0}, store.read('stats',{})),
     lastSeen: store.read('lastSeen',0),
     nick: store.read('nick', (typeof curAcct!=='undefined' && curAcct.nick) ? curAcct.nick : '이정연 82 평택'),
     rig: store.read('rig','basic'),
@@ -928,7 +1118,9 @@ function resetState(){
     aqua: store.read('aqua',[]),
     aquaTheme: store.read('aquaTheme','basic'),
     mcount: store.read('mcount',{}),
-    miss: store.read('miss',null)
+    miss: store.read('miss',null),
+    diff: store.read('diff','normal'),
+    trophies: store.read('trophies',{})
   };
 
   /* --- 방어 코드: 예전 저장값을 새 구조로 옮김 --- */
@@ -954,6 +1146,9 @@ function resetState(){
   if(!S.dex||typeof S.dex!=='object') S.dex={};
   if(!S.seen||typeof S.seen!=='object') S.seen={};
   if(!S.stats||typeof S.stats!=='object') S.stats={catch:0,best:0,bestSp:'',earned:0,sold:0};
+  ['lost','bossKills','bossFails'].forEach(function(k){ if(typeof S.stats[k]!=='number'||!isFinite(S.stats[k])) S.stats[k]=0; });
+  if(!DIFFMAP[S.diff]) S.diff='normal';
+  if(!S.trophies||typeof S.trophies!=='object') S.trophies={};
   if(!S.gear||typeof S.gear!=='object') S.gear={};
   GEAR.forEach(function(g){ if(typeof S.gear[g.id]!=='number') S.gear[g.id]= g.id==='auto'?0:1; });
   if(!RMAP[S.rig]) S.rig='basic';
@@ -969,6 +1164,7 @@ function resetState(){
     S.miss.forEach(function(m){ m.base=S.mcount[MISSION_POOL[m.k].sp]||0; });
     store.write('miss',S.miss);
   }
+  mapSel=S.point; mapRegion=regionOf(curPoint());
 }
 
 function save(k){ store.write(k, S[k]); }
@@ -1357,6 +1553,73 @@ function fishArt(sp,cls){
       +'<circle cx="45" cy="27" r="1.3" fill="#eaf7ff"/><circle cx="57" cy="27" r="1.3" fill="#eaf7ff"/>'
       +'<circle cx="46" cy="16" r="1.6" fill="'+shade(sp.c1,-0.45)+'" opacity=".5"/>'
       +'<circle cx="55" cy="20" r="1.3" fill="'+shade(sp.c1,-0.45)+'" opacity=".5"/>';
+  }else if(sp.shape==='crab'){
+    out+='<g stroke="'+fin+'" stroke-width="3.4" stroke-linecap="round" fill="none">'
+      +'<path d="M34 30 L14 22 L8 28"/><path d="M34 36 L12 36"/><path d="M34 42 L14 50 L8 46"/>'
+      +'<path d="M66 30 L86 22 L92 28"/><path d="M66 36 L88 36"/><path d="M66 42 L86 50 L92 46"/>'
+    +'</g>'
+    +'<ellipse cx="50" cy="36" rx="22" ry="15" fill="url(#'+u+'g)"/>'
+    +'<path d="M28 30 q-10 -10 -4 -14 q5 -3 8 2" stroke="'+fin+'" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    +'<path d="M72 30 q10 -10 4 -14 q-5 -3 -8 2" stroke="'+fin+'" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    +'<circle cx="26" cy="18" r="5" fill="'+sp.c1+'"/><circle cx="74" cy="18" r="5" fill="'+sp.c1+'"/>'
+    +'<circle cx="42" cy="30" r="4" fill="#0b1a22"/><circle cx="58" cy="30" r="4" fill="#0b1a22"/>'
+    +'<circle cx="43" cy="29" r="1.4" fill="#eaf7ff"/><circle cx="59" cy="29" r="1.4" fill="#eaf7ff"/>'
+    +'<path d="M40 42 q10 6 20 0" stroke="'+fin+'" stroke-width="2" fill="none" opacity=".7"/>';
+  }else if(sp.shape==='shark'){
+    out+='<path d="M80 32 C86 22 92 14 97 10 C95 22 93 27 91 32 C93 37 95 42 97 54 C92 50 86 42 80 32 Z" fill="'+fin+'"/>'
+      +'<path d="M40 14 L54 4 L58 18 Z" fill="'+fin+'"/>'
+      +'<path d="M42 44 L30 58 L54 48 Z" fill="'+fin+'" opacity=".9"/>'
+      +'<path d="M8 32 C16 16 44 10 70 20 C78 24 82 28 84 32 C82 36 78 41 70 45 C44 54 16 48 8 32 Z" fill="url(#'+u+'g)"/>'
+      +'<path d="M10 34 q10 4 22 5" stroke="'+shade(sp.c1,-0.5)+'" stroke-width="1.4" fill="none" opacity=".7"/>'
+      +'<circle cx="24" cy="28" r="3.2" fill="#0b1a22"/><circle cx="25" cy="27" r="1.2" fill="#eaf7ff"/>'
+      +'<g stroke="#f4fbff" stroke-width="1.1" fill="none" opacity=".85"><path d="M11 35 l-2 4"/><path d="M16 36 l-2 4"/><path d="M21 37 l-2 4"/></g>';
+  }else if(sp.shape==='plesio'){
+    out+='<path d="M2 46 Q18 40 34 42 Q44 44 48 40" stroke="'+fin+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+      +'<ellipse cx="52" cy="36" rx="20" ry="12" fill="url(#'+u+'g)"/>'
+      +'<path d="M56 28 C58 14 68 6 78 10 C84 13 82 20 76 20 C70 20 68 26 68 32 Z" fill="url(#'+u+'g)"/>'
+      +'<path d="M42 44 q8 12 18 8 q-2 -8 -10 -12 Z" fill="'+fin+'" opacity=".9"/>'
+      +'<path d="M34 30 q8 -10 20 -8 Z" fill="'+fin+'" opacity=".8"/>'
+      +'<circle cx="74" cy="14" r="2.4" fill="#0b1a22"/><circle cx="74.6" cy="13.4" r="0.9" fill="#eaf7ff"/>'
+      +'<path d="M78 18 q4 2 5 4" stroke="'+fin+'" stroke-width="1.2" fill="none"/>';
+  }else if(sp.shape==='mosa'){
+    out+='<path d="M4 38 Q20 44 36 40 Q50 36 62 38" stroke="'+fin+'" stroke-width="7" fill="none" stroke-linecap="round" opacity=".95"/>'
+      +'<path d="M30 40 C42 24 64 18 84 22 C92 24 96 28 98 32 C94 40 86 46 70 48 C52 50 38 48 30 40 Z" fill="url(#'+u+'g)"/>'
+      +'<path d="M48 22 L60 8 L66 24 Z" fill="'+fin+'" opacity=".9"/>'
+      +'<path d="M44 44 q8 12 20 8 q-2 -8 -10 -12 Z" fill="'+fin+'" opacity=".85"/>'
+      +'<circle cx="80" cy="28" r="3" fill="#0b1a22"/><circle cx="80.8" cy="27.2" r="1.1" fill="#eaf7ff"/>'
+      +'<g stroke="#f4fbff" stroke-width="1.2" stroke-linecap="round"><path d="M86 35 l1 4"/><path d="M91 34 l1 4"/><path d="M95 32 l1 4"/></g>';
+  }else if(sp.shape==='spino'){
+    out+='<path d="M2 40 Q16 48 30 44" stroke="'+fin+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+      +'<path d="M28 40 C40 26 60 22 78 24 C88 26 94 30 96 34 C92 42 84 48 66 50 C50 52 36 48 28 40 Z" fill="url(#'+u+'g)"/>'
+      +'<path d="M44 26 Q56 2 74 14 Q80 20 72 24 Q60 18 52 30 Z" fill="'+fin+'" opacity=".95"/>'
+      +'<path d="M40 46 q8 10 18 6 v-8 Z" fill="'+fin+'" opacity=".8"/>'
+      +'<circle cx="80" cy="30" r="2.8" fill="#0b1a22"/><circle cx="80.8" cy="29.2" r="1" fill="#eaf7ff"/>'
+      +'<path d="M92 35 q4 1 5 3" stroke="'+fin+'" stroke-width="1.3" fill="none"/>';
+  }else if(sp.shape==='whale'){
+    out+='<path d="M84 30 C90 20 95 14 99 12 C96 24 95 28 96 34 C95 40 96 44 99 54 C95 50 90 44 84 34 Z" fill="'+fin+'"/>'
+      +'<path d="M6 34 C6 18 28 8 54 10 C76 12 90 22 90 33 C90 44 74 54 52 55 C28 56 6 48 6 34 Z" fill="url(#'+u+'g)"/>'
+      +'<path d="M10 38 Q34 50 62 46" stroke="'+sp.c2+'" stroke-width="3.2" fill="none" opacity=".55"/>'
+      +'<path d="M40 10 L48 2 L54 12 Z" fill="'+fin+'" opacity=".9"/>'
+      +'<path d="M30 46 q8 12 24 8 q-2 -8 -12 -11 Z" fill="'+fin+'" opacity=".85"/>'
+      +'<circle cx="24" cy="30" r="3" fill="#0b1a22"/><circle cx="24.8" cy="29.2" r="1.1" fill="#eaf7ff"/>'
+      +'<g stroke="#f4fbff" stroke-width="1.2" stroke-linecap="round"><path d="M8 40 l0 4"/><path d="M14 42 l0 4"/><path d="M20 43 l0 4"/></g>';
+  }else if(sp.shape==='anomalo'){
+    out+='<g stroke="'+fin+'" stroke-width="3" fill="none" stroke-linecap="round">'
+      +'<path d="M40 22 Q24 10 10 6"/><path d="M42 42 Q26 54 10 58"/></g>'
+      +'<path d="M34 32 C46 20 70 18 86 26 C96 30 96 36 86 40 C70 48 46 46 34 34 Z" fill="url(#'+u+'g)"/>'
+      +'<g fill="'+shade(sp.c1,-0.35)+'" opacity=".55">'
+      +'<path d="M52 22 q14 -2 22 4 q-10 6 -22 2 Z"/><path d="M52 42 q14 2 22 -4 q-10 -6 -22 -2 Z"/></g>'
+      +'<path d="M86 26 L98 16 L92 30 L98 46 L86 40 Z" fill="'+fin+'"/>'
+      +'<circle cx="74" cy="28" r="2.6" fill="#0b1a22"/><circle cx="74.7" cy="27.3" r="1" fill="#eaf7ff"/>';
+  }else if(sp.shape==='ammonite'){
+    out+='<circle cx="48" cy="32" r="24" fill="url(#'+u+'g)"/>'
+      +'<circle cx="48" cy="32" r="24" fill="none" stroke="'+fin+'" stroke-width="2.5"/>'
+      +'<circle cx="48" cy="32" r="18" fill="none" stroke="'+fin+'" stroke-width="2" opacity=".7"/>'
+      +'<circle cx="48" cy="32" r="12" fill="none" stroke="'+fin+'" stroke-width="2" opacity=".7"/>'
+      +'<circle cx="48" cy="32" r="6" fill="'+sp.c2+'" opacity=".8"/>'
+      +'<g stroke="'+shade(sp.c1,-0.45)+'" stroke-width="1.3" opacity=".6">'
+      +'<path d="M48 8 V32"/><path d="M48 56 V32"/><path d="M24 32 H48"/><path d="M72 32 H48"/><path d="M31 15 L45 29"/><path d="M65 49 L51 35"/><path d="M65 15 L51 29"/><path d="M31 49 L45 35"/></g>'
+      +'<path d="M70 40 q12 4 22 0" stroke="'+fin+'" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>';
   }else{
     var bp=BODY[sp.shape]||BODY.fish;
     if(sp.pat&&sp.pat!=='none') defs+='<clipPath id="'+u+'c"><path d="'+bp+'"/></clipPath>';
@@ -1404,6 +1667,7 @@ function wavePath(y,amp,period){
 function buildScene(){
   var svg=$('seaSvg'); if(!svg) return;
   var day = !!(COND&&COND.isDay);
+  var pt0=curPoint(); var dep=(pt0&&pt0.depth)||45;
   var P = day? {
     skyT:'#1b5677', skyM:'#3d86a6', skyB:'#9dcfdb', seaT:'#17667d', seaB:'#06222e',
     isl:'#2a5c6d', wA:'#2f9db4', wB:'#1a7188', wC:'#0d3f52', star:0, glow:.35, hullT:'#22333d'
@@ -1483,9 +1747,9 @@ function buildScene(){
   /* 수심 표시 */
   +'<g opacity=".5">'
     +'<path d="M196 206 L390 206" stroke="#8ce9dc" stroke-width=".7" stroke-dasharray="3 5" opacity=".35"/>'
-    +'<text x="330" y="220" fill="#9fe8dc" font-size="7" font-family="JetBrains Mono,monospace" opacity=".75">38m</text>'
+    +'<text x="330" y="220" fill="#9fe8dc" font-size="7" font-family="JetBrains Mono,monospace" opacity=".75">'+Math.round(dep*0.5)+'m</text>'
     +'<path d="M196 246 L390 246" stroke="#8ce9dc" stroke-width=".7" stroke-dasharray="3 5" opacity=".22"/>'
-    +'<text x="330" y="259" fill="#9fe8dc" font-size="7" font-family="JetBrains Mono,monospace" opacity=".55">72m</text>'
+    +'<text x="330" y="259" fill="#9fe8dc" font-size="7" font-family="JetBrains Mono,monospace" opacity=".55">'+Math.round(dep)+'m</text>'
   +'</g>'
   /* 물결 앞 */
   +'<g class="wv wvc"><path d="'+wavePath(232,4.6,90)+'" fill="'+P.wC+'" opacity=".55"/></g>'
@@ -1556,22 +1820,72 @@ function buildScene(){
     +'<ellipse cx="306" cy="252" rx="3.4" ry="4.2" fill="#ff8e72"/>'
   +'</g>';
   svg.innerHTML=html;
+  svg.style.filter=(pt0&&pt0.fx)||'';
 }
 
 /* =====================================================================
    7. 게임 규칙
    ===================================================================== */
 var CAST_MS=480, BITE_MS=1100, REEL_MS=620;
+var DIFFS=[
+  {id:'normal', name:'일반', icon:'🌤️', short:'표준 · 보상 ×1.0',
+   desc:'표준 난이도 · 희귀 이상 ×1.00 · 골드 ×1.00 · 경험치 ×1.00 · 네임드 출현 ×1.00',
+   detail:'어종 체력 ×1.00 · 텐션 상승 ×1.00 · 입질 반응 ×1.00',
+   hp:1.00, tension:1.00, bite:1.00, rare:1.00, gold:1.00, exp:1.00, boss:1.00, tap:1.00},
+  {id:'hard', name:'고수 (하드)', icon:'🔥', short:'하드 · 보상 ×1.45',
+   desc:'어종 체력 ×1.30 · 텐션 ×1.45 · 입질 반응 ×0.78 · 희귀 이상 ×1.45 · 골드 ×1.35 · 경험치 ×1.30 · 네임드 ×1.50',
+   detail:'한 마리 한 마리의 텐션이 빡빡해요. 전동릴·브레이드 라인과 수동 챔질이 필요해요.',
+   hp:1.30, tension:1.45, bite:0.78, rare:1.45, gold:1.35, exp:1.30, boss:1.50, tap:0.88},
+  {id:'extreme', name:'지옥 (익스트림)', icon:'💀', short:'익스트림 · 보상 ×2.10',
+   desc:'어종 체력 ×1.70 · 텐션 ×1.95 · 입질 반응 ×0.58 · 희귀 이상 ×2.10 · 골드 ×1.80 · 경험치 ×1.65 · 네임드 ×2.20',
+   detail:'방심하면 대물·네임드마다 라인이 끊어져요. 최고급 장비와 빠른 챔질이 필수예요.',
+   hp:1.70, tension:1.95, bite:0.58, rare:2.10, gold:1.80, exp:1.65, boss:2.20, tap:0.75}
+];
+var DIFFMAP={}; DIFFS.forEach(function(d){ DIFFMAP[d.id]=d; });
+function curDiff(){ return DIFFMAP[S.diff]||DIFFS[0]; }
+function biteMs(){ return Math.round(BITE_MS*curDiff().bite); }
+/* 어종 등급별 기본 파이팅 스탯: pow=텐션 상승 계수, hp=체력 */
+var RAR_FIGHT={
+  common:{pow:6,hp:55},
+  uncommon:{pow:9,hp:95},
+  rare:{pow:15,hp:150},
+  epic:{pow:23,hp:230},
+  legend:{pow:34,hp:360},
+  named:{pow:52,hp:700},
+  dino:{pow:66,hp:1050}
+};
+function tensionResist(){
+  return Math.min(0.66, 0.045*(gv('line')-1)+0.050*(gv('braidline')-1)+0.018*(gv('vessel')-1)+0.02*(gv('reel')-1));
+}
+function fightStats(sp, ratio, mode){
+  var d=curDiff();
+  var rf=RAR_FIGHT[sp.r]||RAR_FIGHT.rare;
+  var r=clamp(ratio==null?0.5:ratio,0,1.15);
+  var cmf=0.8+0.4*r;
+  var hpMax=Math.max(20, Math.round(rf.hp*cmf*d.hp*(sp.hpMul||1)));
+  var modeM=mode==='perfect'?1.45:mode==='man'?1.18:mode==='offline'?0.9:1;
+  var dps=16*(1+0.10*(gv('reel')-1))*(1+0.05*(gv('line')-1))*(1+0.14*(gv('deepreel')-1))*modeM;
+  var resist=tensionResist();
+  var rate=rf.pow*0.5*cmf*d.tension*(1-resist)*(sp.powMul||1)*(mode==='perfect'?0.88:mode==='man'?0.94:1)*(0.92+0.16*Math.random());
+  var tapDmg=20*(1+0.12*(gv('rod')-1))*(1+0.16*(gv('titanrod')-1))*(1+0.05*(gv('net')-1))*d.tap*(mode==='perfect'?1.2:1);
+  var tapT=2.4*(1-resist);
+  return {hpMax:hpMax, dps:dps, rate:rate, tapDmg:tapDmg, tapT:tapT, cmf:cmf, resist:resist};
+}
+function fightTensionTotal(st){ return st.rate*(st.hpMax/st.dps)*0.85; }
 function gv(id){ var v=S.gear[id]; return typeof v==='number'?v:(id==='auto'?0:1); }
 function cycleMs(){ return Math.round(4600*(1-0.055*(gv('reel')-1))); }
 function capacity(){ return Math.min(40, 8+4*(Math.min(9,gv('cooler'))-1)); }
 function sonarEff(){ return Math.min(0.9, 0.20+0.055*(gv('sonar')-1)+0.03*(gv('lamp')-1)); }
-function expNeed(lv){ return Math.round(40*Math.pow(lv,1.3)); }
+function expNeed(lv){ return Math.round(45*Math.pow(lv,1.42)); }
 function curPoint(){ return PMAP[S.point]||POINTS[0]; }
 function pointById(id){ return PMAP[id]; }
 function rigOf(id){ return RMAP[id]||RMAP.basic; }
-function vesselName(){ return VESSELS[clamp(gv('vessel')-1,0,4)]; }
+function vesselName(){ return VESSELS[clamp(gv('vessel')-1,0,VESSELS.length-1)]; }
 function titleOf(lv){
+  if(lv>=36) return '고대 해역의 지배자';
+  if(lv>=30) return '심연의 정복자';
+  if(lv>=24) return '세계의 대물 헌터';
+  if(lv>=18) return '원양 캡틴';
   if(lv>=14) return '헛챔질러 전설';
   if(lv>=10) return '대물 헌터';
   if(lv>=7) return '선상 에이스';
@@ -1580,25 +1894,33 @@ function titleOf(lv){
 }
 
 function pickFish(pt,mode){
+  var d=curDiff();
   var rod=1+0.085*(gv('rod')-1);
   var lineB=1+0.07*(gv('line')-1);
   var ves=1+0.07*(gv('vessel')-1);
   var net=1+0.03*(gv('net')-1);
+  var titan=1+0.05*(gv('titanrod')-1);
   var tb=tideBonus();
   var rig=rigOf(S.rig);
+  var deepR=(pt.region==='world'||pt.region==='ancient');
+  var deepB=deepR?(1+0.04*(gv('deepreel')-1)):1;
   var off = mode==='offline' ? (1+0.12*(gv('sonar')-1)+0.1*(gv('lamp')-1)) : 1;
   var mult = mode==='perfect'?4.4 : mode==='man'?2.4 : 1;
   var multL = mode==='perfect'?5.2 : mode==='man'?2.6 : 1;
+  var rareB=mult*rod*tb.rare*off*ves*net*(rig.rare||1)*d.rare*titan*deepB;
+  var legendB=multL*rod*lineB*tb.rare*off*ves*net*(rig.rare||1)*d.rare*titan*deepB;
+  var dinoB=(mode==='offline'?0.55:1)*multL*rod*lineB*tb.rare*off*ves*net*(rig.rare||1)*d.rare*titan*deepB;
   var boost={
     common: mode==='perfect'?0.30:(mode==='offline'?Math.max(0.40,1-0.05*(gv('sonar')-1)):1),
     uncommon: mode==='perfect'?0.55:1,
-    rare: mult*rod*tb.rare*off*ves*net*(rig.rare||1),
-    epic: mult*rod*tb.rare*off*ves*net*(rig.rare||1),
-    legend: multL*rod*lineB*tb.rare*off*ves*net*(rig.rare||1)
+    rare: rareB,
+    epic: rareB,
+    legend: legendB,
+    dino: dinoB
   };
   var list=[], total=0;
   pt.fish.forEach(function(id){
-    var s=SPMAP[id]; if(!s) return;
+    var s=SPMAP[id]; if(!s||s.r==='named') return;
     var w=RARITY[s.r].w*(boost[s.r]||1)*((rig.sp&&rig.sp[id])||1);
     Object.keys(GEAR_BOOST).forEach(function(gid){ var gb=GEAR_BOOST[gid][s.id]; if(gb) w*=1+0.06*(gv(gid)-1)*gb; });
     list.push({sp:s,w:w}); total+=w;
@@ -1615,8 +1937,8 @@ function pickFish(pt,mode){
   ratio=Math.max(0,Math.min(1, ratio+0.028*(gv('line')-1)+0.02*(gv('rod')-1)));
   var cm=Math.round((sp.mn+(sp.mx-sp.mn)*ratio)*10)/10;
   var knife=1+0.05*(gv('knife')-1);
-  var price=sp.ppc*cm*0.45*(0.94+0.12*Math.random())*tb.gold*knife*(mode==='perfect'?1.6:mode==='man'?1.22:1);
-  return {sp:sp,cm:cm,price:Math.max(10,Math.round(price/10)*10)};
+  var price=sp.ppc*cm*0.45*(0.94+0.12*Math.random())*tb.gold*knife*(mode==='perfect'?1.6:mode==='man'?1.22:1)*d.gold;
+  return {sp:sp,cm:cm,ratio:ratio,price:Math.max(10,Math.round(price/10)*10)};
 }
 
 /* =====================================================================
@@ -1705,6 +2027,8 @@ function renderHud(){
   $('hudPoint').textContent=pt.name;
   $('hudTime').textContent=COND.timeTxt;
   $('hudBoat').textContent=vesselName();
+  if($('hudDepth')) $('hudDepth').textContent='수심 '+depthTxt(pt.depth||45);
+  if($('hudDiff')){ var cd=curDiff(); $('hudDiff').textContent=cd.icon+' '+cd.name; $('hudDiff').className='diffpill d-'+cd.id; }
   if(TIDE){
     $('hudTide').textContent=TIDE.name+' · '+TIDE.label;
   }
@@ -1790,9 +2114,21 @@ function renderCooler(){
   Array.prototype.forEach.call(list.querySelectorAll('[data-lk]'),function(b){ b.addEventListener('click',function(){ onLock(b.getAttribute('data-lk')); }); });
 }
 
-/* ---------- 지도 ---------- */
-function buildMap(){
-  var svg=$('mapSvg'); if(!svg) return;
+/* ---------- 지도 (한국 · 일본 · 전세계 · 고대 해역) ---------- */
+var REGIONS=[
+  {id:'kr',name:'한국 근해',vb:'0 0 240 340',aspect:'240 / 340'},
+  {id:'jp',name:'일본 열도',vb:'0 0 240 340',aspect:'240 / 340'},
+  {id:'world',name:'전세계',vb:'0 0 340 240',aspect:'340 / 240'},
+  {id:'ancient',name:'고대 해역',vb:'0 0 240 340',aspect:'240 / 340'}
+];
+var REGIONMAP={}; REGIONS.forEach(function(r){ REGIONMAP[r.id]=r; });
+function regionOf(p){ return (p&&p.region)||'kr'; }
+function depthTxt(d){ d=Number(d)||45; return d>=1000 ? ((d/1000).toFixed(1).replace(/\.0$/,'')+'km') : (Math.round(d)+'m'); }
+function mapGrid(w,h,step){ var s='',x,y; for(y=step;y<h;y+=step) s+='<path d="M0 '+y+' H'+w+'"/>'; for(x=step;x<w;x+=step) s+='<path d="M'+x+' 0 V'+h+'"/>'; return s; }
+
+var MAP_BASE={};
+/* --- 한국 근해 (기존 지도 그대로) --- */
+MAP_BASE.kr=function(){
   var d='M 17.1 89.5 L 75.5 43 L 120 32.2 L 147.5 39.4 L 181.8 3.6 L 226.4 7.2 L 209.2 46.5 L 195.5 75.2 '
        +'L 185.2 103.8 L 178.4 125.3 L 168.1 139.6 L 150.9 150.4 L 157.8 164.7 L 168.1 179 L 174.9 196.9 '
        +'L 183.5 214.8 L 185.2 232.7 L 188.6 247 L 181.8 257.8 L 171.5 263.1 L 161.2 268.5 L 150.9 264.9 '
@@ -1853,7 +2189,106 @@ function buildMap(){
   +'</g></g>'
   /* 대마도 섬 (지도 좌표계 바깥 = 화면 좌표) */
   +'<ellipse cx="188" cy="281" rx="7.5" ry="3.2" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".6" stroke-opacity=".45" transform="rotate(16 188 281)"/>';
+  return html;
+};
+/* --- 일본 열도 --- */
+MAP_BASE.jp=function(){
+  var html=''
+  +'<defs>'
+    +'<linearGradient id="jpSea" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#0e4264"/><stop offset=".55" stop-color="#072739"/><stop offset="1" stop-color="#041a27"/></linearGradient>'
+    +'<linearGradient id="landG" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#3a6a46"/><stop offset=".5" stop-color="#2a5333"/><stop offset="1" stop-color="#1d3d26"/></linearGradient>'
+    +'<radialGradient id="mkG"><stop offset="0" stop-color="#f6c35c" stop-opacity=".55"/><stop offset="1" stop-color="#f6c35c" stop-opacity="0"/></radialGradient>'
+  +'</defs>'
+  +'<rect width="240" height="340" fill="url(#jpSea)"/>'
+  +'<g stroke="#12405a" stroke-width=".4" opacity=".38">'+mapGrid(240,340,30)+'</g>'
+  /* 홋카이도 */
+  +'<path d="M158 34 Q176 20 206 26 Q226 32 228 52 Q222 70 204 76 Q186 80 174 70 Q160 58 158 34 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".8" stroke-opacity=".4"/>'
+  /* 혼슈 */
+  +'<path d="M214 88 Q204 106 186 112 Q168 118 158 132 Q146 148 140 164 Q132 182 116 196 Q102 204 92 198 Q102 180 116 162 Q130 142 146 126 Q162 112 182 100 Q198 90 214 88 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".8" stroke-opacity=".4"/>'
+  /* 시코쿠 */
+  +'<path d="M128 186 Q140 178 156 182 Q160 190 150 196 Q136 198 128 186 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".8" stroke-opacity=".4"/>'
+  /* 규슈 */
+  +'<path d="M86 200 Q100 192 112 202 Q118 216 110 232 Q100 244 88 236 Q78 222 86 200 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".8" stroke-opacity=".4"/>'
+  /* 대마도 */
+  +'<ellipse cx="122" cy="222" rx="6" ry="2.8" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".6" stroke-opacity=".45" transform="rotate(24 122 222)"/>'
+  /* 오키나와 열도 */
+  +'<g fill="url(#landG)" stroke="#a6d8ab" stroke-width=".5" stroke-opacity=".4">'
+    +'<ellipse cx="70" cy="252" rx="4.2" ry="2" transform="rotate(28 70 252)"/>'
+    +'<ellipse cx="61" cy="264" rx="4.8" ry="2.1" transform="rotate(28 61 264)"/>'
+    +'<ellipse cx="54" cy="277" rx="6.4" ry="2.5" transform="rotate(30 54 277)"/>'
+    +'<ellipse cx="45" cy="292" rx="4" ry="1.8" transform="rotate(30 45 292)"/>'
+    +'<ellipse cx="37" cy="303" rx="3" ry="1.5" transform="rotate(30 37 303)"/>'
+  +'</g>'
+  /* 오가사와라 */
+  +'<g fill="#517f65" opacity=".8"><circle cx="138" cy="296" r="1.6"/><circle cx="143" cy="304" r="1.3"/><circle cx="136" cy="311" r="1.1"/><circle cx="141" cy="318" r="1"/></g>'
+  +'<g fill="#9fc7d4" font-family="Jua,Pretendard,sans-serif" font-size="7.2" opacity=".72">'
+    +'<text x="168" y="52">홋카이도</text><text x="196" y="122">혼슈</text><text x="131" y="178">시코쿠</text><text x="90" y="256">규슈</text>'
+    +'<text x="22" y="282">오키나와</text><text x="148" y="298">오가사와라</text>'
+    +'<text x="30" y="120" font-size="8.4" fill="#5f93a8">동해</text><text x="182" y="226" font-size="8.4" fill="#5f93a8">태평양</text><text x="92" y="180" font-size="7.2" fill="#5f93a8">현해탄</text>'
+  +'</g>'
+  +'<path d="M122 226 Q100 250 58 277" fill="none" stroke="#2fd3c0" stroke-width=".7" stroke-dasharray="2 4" opacity=".45"/>'
+  +'<path d="M178 136 Q150 240 140 302" fill="none" stroke="#2fd3c0" stroke-width=".7" stroke-dasharray="2 4" opacity=".4"/>';
+  return html;
+};
+/* --- 전세계 --- */
+MAP_BASE.world=function(){
+  var html=''
+  +'<defs>'
+    +'<linearGradient id="wSea" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#0b3f62"/><stop offset=".55" stop-color="#062539"/><stop offset="1" stop-color="#04151f"/></linearGradient>'
+    +'<linearGradient id="landG" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#3a6a46"/><stop offset=".5" stop-color="#2a5333"/><stop offset="1" stop-color="#1d3d26"/></linearGradient>'
+    +'<radialGradient id="mkG"><stop offset="0" stop-color="#f6c35c" stop-opacity=".55"/><stop offset="1" stop-color="#f6c35c" stop-opacity="0"/></radialGradient>'
+  +'</defs>'
+  +'<rect width="340" height="240" fill="url(#wSea)"/>'
+  +'<g stroke="#12405a" stroke-width=".4" opacity=".38">'+mapGrid(340,240,30)+'</g>'
+  +'<path d="M10 34 Q30 16 66 20 Q94 24 100 44 Q96 62 84 72 Q76 82 78 96 Q70 104 60 100 Q52 88 44 84 Q32 78 24 64 Q12 52 10 34 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".7" stroke-opacity=".35"/>'
+  +'<path d="M78 108 Q94 104 104 116 Q112 132 104 156 Q96 182 86 204 Q78 200 74 182 Q66 156 68 134 Q70 118 78 108 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".7" stroke-opacity=".35"/>'
+  +'<path d="M154 34 Q172 22 192 30 Q202 40 194 56 Q182 66 168 62 Q154 54 154 34 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".7" stroke-opacity=".35"/>'
+  +'<path d="M158 78 Q178 68 198 80 Q208 100 200 128 Q192 156 178 176 Q166 170 160 150 Q150 122 152 100 Q152 86 158 78 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".7" stroke-opacity=".35"/>'
+  +'<path d="M196 34 Q226 18 262 24 Q300 28 318 52 Q322 76 306 92 Q292 104 276 100 Q262 112 248 104 Q236 92 222 86 Q206 76 198 58 Q192 44 196 34 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".7" stroke-opacity=".35"/>'
+  +'<path d="M262 122 Q276 118 286 126 Q282 136 268 136 Q260 130 262 122 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".6" stroke-opacity=".35"/>'
+  +'<path d="M286 166 Q308 158 324 168 Q330 182 314 194 Q294 200 282 188 Q276 176 286 166 Z" fill="url(#landG)" stroke="#a6d8ab" stroke-width=".7" stroke-opacity=".35"/>'
+  +'<ellipse cx="118" cy="20" rx="10" ry="6" fill="url(#landG)" opacity=".7" transform="rotate(-14 118 20)"/>'
+  +'<g fill="#9fc7d4" font-family="Jua,Pretendard,sans-serif" font-size="7.2" opacity=".72">'
+    +'<text x="12" y="118">북아메리카</text><text x="78" y="148">남아메리카</text><text x="160" y="42">유럽</text><text x="168" y="126">아프리카</text><text x="236" y="60">아시아</text><text x="294" y="188">호주</text>'
+    +'<text x="140" y="222" font-size="8.2" fill="#5f93a8">태평양</text><text x="116" y="126" font-size="7.6" fill="#5f93a8">대서양</text><text x="236" y="202" font-size="7.6" fill="#5f93a8">인도양</text>'
+  +'</g>'
+  +'<path d="M32 46 Q80 100 92 124 Q100 150 106 180" fill="none" stroke="#2fd3c0" stroke-width=".7" stroke-dasharray="2 4" opacity=".5"/>'
+  +'<path d="M106 180 Q180 224 272 154" fill="none" stroke="#2fd3c0" stroke-width=".7" stroke-dasharray="2 4" opacity=".5"/>'
+  +'<path d="M92 124 Q180 82 272 154" fill="none" stroke="#f6c35c" stroke-width=".6" stroke-dasharray="2 5" opacity=".35"/>';
+  return html;
+};
+/* --- 잃어버린 고대 해역 --- */
+MAP_BASE.ancient=function(){
+  var html=''
+  +'<defs>'
+    +'<radialGradient id="anSea" cx=".5" cy=".45" r=".8"><stop offset="0" stop-color="#2a1f55"/><stop offset=".55" stop-color="#140f30"/><stop offset="1" stop-color="#06040f"/></radialGradient>'
+    +'<linearGradient id="anLand" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#4a3f7a"/><stop offset="1" stop-color="#1b1638"/></linearGradient>'
+    +'<radialGradient id="mkG"><stop offset="0" stop-color="#f6c35c" stop-opacity=".55"/><stop offset="1" stop-color="#f6c35c" stop-opacity="0"/></radialGradient>'
+  +'</defs>'
+  +'<rect width="240" height="340" fill="url(#anSea)"/>'
+  +'<g stroke="#3a2f6a" stroke-width=".4" opacity=".45">'+mapGrid(240,340,30)+'</g>'
+  +'<g fill="#d5c2ff" opacity=".55"><circle cx="30" cy="40" r="1"/><circle cx="200" cy="60" r="1.3"/><circle cx="60" cy="300" r="1"/><circle cx="210" cy="280" r="1.2"/><circle cx="120" cy="20" r="1"/><circle cx="170" cy="180" r=".9"/></g>'
+  +'<path d="M24 60 Q80 30 150 44 Q196 56 196 96 Q190 130 150 138 Q110 144 80 128 Q44 110 24 60 Z" fill="url(#anLand)" stroke="#b79df0" stroke-width=".8" stroke-opacity=".45"/>'
+  +'<path d="M40 76 Q90 56 140 66 M60 104 Q104 92 156 102" fill="none" stroke="#b79df0" stroke-width=".6" opacity=".35"/>'
+  +'<path d="M20 200 Q70 180 120 210 Q170 240 220 220" fill="none" stroke="#ff6b57" stroke-width="2.2" opacity=".55"/>'
+  +'<path d="M20 200 Q70 180 120 210 Q170 240 220 220" fill="none" stroke="#ffb29f" stroke-width=".8" opacity=".8"/>'
+  +'<path d="M110 310 Q140 280 172 300 Q196 314 214 306" fill="none" stroke="#f6c35c" stroke-width="1.6" opacity=".5"/>'
+  +'<g fill="#ffd98a" opacity=".6"><circle cx="70" cy="200" r="1.6"/><circle cx="190" cy="260" r="1.6"/><circle cx="100" cy="270" r="1.3"/><circle cx="140" cy="120" r="1.3"/></g>'
+  +'<g fill="#c9b3ff" font-family="Jua,Pretendard,sans-serif" font-size="8" opacity=".75">'
+    +'<text x="22" y="196">쥐라기 잃어버린 해역</text><text x="170" y="272">시생의 심연</text><text x="132" y="106" font-size="7">고대 대륙</text>'
+  +'</g>';
+  return html;
+};
+
+var mapRegion='kr';
+function buildMap(){
+  var svg=$('mapSvg'); if(!svg) return;
+  var R=REGIONMAP[mapRegion]||REGIONS[0];
+  svg.setAttribute('viewBox',R.vb);
+  svg.style.aspectRatio=R.aspect;
+  var html=(MAP_BASE[R.id]||MAP_BASE.kr)();
   POINTS.forEach(function(p){
+    if(regionOf(p)!==R.id) return;
     var un=S.unlocked.indexOf(p.id)>=0, on=p.id===S.point;
     var col= on? '#2fd3c0' : un? '#f6c35c' : '#667f8c';
     var lx=p.mapx+(p.la==='end'?-9:9);
@@ -1865,6 +2300,7 @@ function buildMap(){
       +(un?''
         :'<rect x="'+(p.mapx-1.5)+'" y="'+(p.mapy-0.3)+'" width="3" height="2.4" rx=".5" fill="#04121d"/>'
          +'<path d="M'+(p.mapx-0.9)+' '+(p.mapy-0.5)+' a0.9 0.9 0 0 1 1.8 0" fill="none" stroke="#04121d" stroke-width=".55"/>')
+      +(p.boss?'<circle cx="'+(p.mapx+4.6)+'" cy="'+(p.mapy-4.6)+'" r="2.6" fill="#ff6b57" stroke="#04121d" stroke-width=".8"/>':'')
       +'<text x="'+lx+'" y="'+(p.mapy+2.5)+'" font-size="6.8" font-family="Jua,Pretendard,sans-serif" '
         +'text-anchor="'+p.la+'" fill="'+(on?'#9dffe0':un?'#eaf5f9':'#8aa2ae')+'" '
         +'stroke="#04121d" stroke-width="1.8" stroke-opacity=".85" paint-order="stroke">'+esc(p.short)+'</text>'
@@ -1873,6 +2309,19 @@ function buildMap(){
   svg.innerHTML=html;
   Array.prototype.forEach.call(svg.querySelectorAll('[data-map]'),function(g){
     g.addEventListener('click',function(){ selectPoint(g.getAttribute('data-map')); });
+  });
+}
+function renderMapRegions(){
+  var el=$('mapRegions'); if(!el) return;
+  var html='';
+  REGIONS.forEach(function(r){
+    var list=POINTS.filter(function(p){ return regionOf(p)===r.id; });
+    var un=list.filter(function(p){ return S.unlocked.indexOf(p.id)>=0; }).length;
+    html+='<button class="fchip'+(mapRegion===r.id?' on':'')+'" data-reg="'+r.id+'">'+r.name+' <em>'+un+'/'+list.length+'</em></button>';
+  });
+  el.innerHTML=html;
+  Array.prototype.forEach.call(el.querySelectorAll('[data-reg]'),function(b){
+    b.addEventListener('click',function(){ mapRegion=b.getAttribute('data-reg'); renderMapRegions(); buildMap(); });
   });
 }
 /* 지도 좌표 (id 기준) */
@@ -1886,31 +2335,102 @@ PMAP.gonghyeonjin.mapx=172; PMAP.gonghyeonjin.mapy=142; PMAP.gonghyeonjin.la='st
 PMAP.chuja.mapx=72; PMAP.chuja.mapy=282; PMAP.chuja.la='end';
 PMAP.yeoseodo.mapx=98; PMAP.yeoseodo.mapy=280; PMAP.yeoseodo.la='start';
 PMAP.daemado.mapx=188; PMAP.daemado.mapy=280; PMAP.daemado.la='start';
+/* 일본 */
+PMAP.kanmon.mapx=122; PMAP.kanmon.mapy=224; PMAP.kanmon.la='end';
+PMAP.okinawa.mapx=54; PMAP.okinawa.mapy=277; PMAP.okinawa.la='end';
+PMAP.suruga.mapx=178; PMAP.suruga.mapy=136; PMAP.suruga.la='start';
+PMAP.ogasawara.mapx=141; PMAP.ogasawara.mapy=304; PMAP.ogasawara.la='start';
+/* 전세계 */
+PMAP.bering.mapx=32; PMAP.bering.mapy=42; PMAP.bering.la='start';
+PMAP.caribbean.mapx=92; PMAP.caribbean.mapy=122; PMAP.caribbean.la='end';
+PMAP.amazon.mapx=106; PMAP.amazon.mapy=180; PMAP.amazon.la='start';
+PMAP.mariana.mapx=272; PMAP.mariana.mapy=152; PMAP.mariana.la='start';
+/* 고대 해역 */
+PMAP.jurassic.mapx=82; PMAP.jurassic.mapy=146; PMAP.jurassic.la='end';
+PMAP.primordial.mapx=158; PMAP.primordial.mapy=282; PMAP.primordial.la='start';
 var mapSel='yeongheung';
 function selectPoint(id){
   if(!PMAP[id]) return;
   mapSel=id;
+  mapRegion=regionOf(PMAP[id]);
+  renderMapRegions();
   renderPtCard(); buildMap();
   if($('ptCardWrap')) $('ptCardWrap').scrollIntoView({block:'nearest'});
+}
+function gearReqTxt(p){
+  var g=p.gearReq; if(!g) return '';
+  return Object.keys(g).map(function(k){ var gg=GMAT[k]; return (gg?gg.name:k)+' Lv'+g[k]; }).join(' · ');
+}
+function reqCheck(p){
+  var lvOk=S.level>=p.req, goldOk=S.gold>=p.cost, gearOk=true, miss=[];
+  if(p.gearReq){ Object.keys(p.gearReq).forEach(function(k){ if(gv(k)<p.gearReq[k]){ gearOk=false; var gg=GMAT[k]; miss.push((gg?gg.name:k)+' Lv'+gv(k)+'/'+p.gearReq[k]); } }); }
+  return {lvOk:lvOk, goldOk:goldOk, gearOk:gearOk, ok:lvOk&&goldOk&&gearOk, miss:miss};
 }
 function renderPtCard(){
   var el=$('ptCardWrap'); if(!el) return;
   var p=PMAP[mapSel]||curPoint();
   var un=S.unlocked.indexOf(p.id)>=0, on=p.id===S.point;
+  var rc=reqCheck(p);
   var names=p.fish.map(function(f){ return SPMAP[f]?SPMAP[f].name:f; });
+  var boss=p.boss?SPMAP[p.boss]:null;
   var chips=names.map(function(n){ return '<span>'+n+'</span>'; }).join('');
+  if(boss) chips+='<span class="bch">👹 '+esc(boss.name)+'</span>';
   var btn;
   if(on) btn='<div class="go lock" style="background:#07231f;border-color:#1f5b57;color:#a9f2e6">지금 이 배에 타고 있어요 ⚓</div>';
   else if(un) btn='<button class="go" data-goto="'+p.id+'">이 배로 출조하기</button>';
-  else btn='<button class="go lock" data-unlock="'+p.id+'">Lv '+p.req+' · '+nf(p.cost)+'G 해금</button>';
+  else btn='<button class="go lock" data-unlock="'+p.id+'">Lv '+p.req+' · '+nf(p.cost)+'G 해금'+(p.gearReq?' · '+gearReqTxt(p):'')+'</button>';
+  var rn=REGIONMAP[regionOf(p)];
+  var cd=curDiff();
   el.innerHTML='<div class="ptcard">'
     +'<div class="pc1"><div><h3>'+p.name+'</h3><span>'+p.boat+' · '+p.sub+'</span></div>'
       +'<div class="lvl'+(un?'':' no')+'">'+(un?'출조 가능':'잠김 Lv '+p.req)+'</div></div>'
+    +'<div class="ptmeta"><span>🌏 '+(rn?rn.name:'한국 근해')+'</span><span>🌊 수심 '+depthTxt(p.depth||45)+'</span><span>🎚️ '+(cd.icon+' '+cd.name)+'</span></div>'
+    +(p.gearReq?'<div class="ptmeta gear">🛠️ 필요 장비: '+(rc.gearOk?'<b class="ok">충족</b>':'<b class="no">'+gearReqTxt(p)+'</b>')+' · 현재 '+Object.keys(p.gearReq).map(function(k){ return (GMAT[k]?GMAT[k].name:k)+' Lv'+gv(k); }).join(', ')+'</div>':'')
+    +(boss?'<div class="ptmeta"><span class="bossm">👹 네임드 보스: '+esc(boss.name)+'</span></div>':'')
     +'<div class="fishchips">'+chips+'</div>'+btn+'</div>';
   var g=el.querySelector('[data-goto]');
   if(g) g.addEventListener('click',function(){ onPointTap(p.id,true); });
   var u=el.querySelector('[data-unlock]');
   if(u) u.addEventListener('click',function(){ onPointTap(p.id,false); });
+}
+
+/* ---------- 난이도 설정 ---------- */
+function renderDiff(){
+  var cd=curDiff();
+  var row=$('diffRow');
+  if(row){
+    var h='';
+    DIFFS.forEach(function(d){
+      h+='<button class="dchip'+(d.id===cd.id?' on':'')+'" data-diff="'+d.id+'"><b>'+d.icon+' '+d.name+'</b><span>'+d.short+'</span></button>';
+    });
+    row.innerHTML=h;
+    Array.prototype.forEach.call(row.querySelectorAll('[data-diff]'),function(b){
+      b.addEventListener('click',function(){ askDiff(b.getAttribute('data-diff')); });
+    });
+  }
+  var w=$('diffWrap');
+  if(w){
+    var info='<div class="diffnow '+cd.id+'"><b>'+cd.icon+' 현재 난이도: '+cd.name+'</b><span>'+cd.desc+'<br>'+cd.detail+'</span></div>';
+    var bh='';
+    DIFFS.forEach(function(d){
+      bh+='<button class="dopt'+(d.id===cd.id?' on':'')+'" data-dopt="'+d.id+'"><b>'+d.icon+' '+d.name+'</b><span>'+d.desc+'</span></button>';
+    });
+    w.innerHTML=info+bh+'<div class="tip">난이도는 <b>언제든</b> 바꿀 수 있어요. 높을수록 어종 체력·텐션 상승·입질 반응 시간이 빡빡해지지만 <b>희귀·네임드·공룡 확률과 골드·경험치 보상</b>이 커져요. 텐션이 100%에 닿으면 <b>라인 브레이크</b>로 물고기를 놓쳐요.</div>';
+    Array.prototype.forEach.call(w.querySelectorAll('[data-dopt]'),function(b){
+      b.addEventListener('click',function(){ askDiff(b.getAttribute('data-dopt')); });
+    });
+  }
+}
+function askDiff(id){
+  var d=DIFFMAP[id]; if(!d) return;
+  if(id===S.diff){ toast('지금 '+d.name+' 난이도로 낚시 중이에요'); return; }
+  openModal(
+    '<h3 class="mtitle">🎚️ 난이도 변경 · '+d.icon+' '+d.name+'</h3>'
+    +'<div class="mbody">'+d.desc+'</div>'
+    +'<div class="mbody" style="margin-top:8px;font-size:11.5px;color:#9fc7d4">'+d.detail+'</div>',
+    '이 난이도로 변경','취소',
+    function(){ S.diff=id; save('diff'); renderDiff(); renderHud(); renderPtCard(); renderMe(); toast('🎚️ 난이도 → '+d.icon+' '+d.name); }
+  );
 }
 
 /* ---------- 미션 ---------- */
@@ -1945,7 +2465,8 @@ function renderMissions(){
 function newMission(i){
   var used=S.miss.map(function(m,j){ return j===i?-1:m.k; });
   var pool=[];
-  MISSION_POOL.forEach(function(d,k){ if(used.indexOf(k)<0) pool.push(k); });
+  MISSION_POOL.forEach(function(d,k){ if(used.indexOf(k)<0 && (!d.lv || S.level>=d.lv-1)) pool.push(k); });
+  if(!pool.length) MISSION_POOL.forEach(function(d,k){ if(used.indexOf(k)<0) pool.push(k); });
   var pick=pool[Math.floor(Math.random()*pool.length)];
   S.miss[i]={k:pick,base:S.mcount[MISSION_POOL[pick].sp]||0};
   save('miss');
@@ -1979,6 +2500,9 @@ function effText(id,lv){
   if(id==='castrod') return d?('대삼치·부시리·삼치 +'+Math.round(d*6)+'%'):'기본 성능';
   if(id==='jigrod') return d?('부시리·방어·다금바리 +'+Math.round(d*6)+'%'):'기본 성능';
   if(id==='egingrod') return d?('무늬오징어·한치 +'+Math.round(d*6)+'%'):'기본 성능';
+  if(id==='titanrod') return d?('대물·보스 +'+Math.round(d*5)+'% · 챔질 +'+Math.round(d*12)+'%'):'기본 성능';
+  if(id==='braidline') return '텐션 저항 +'+Math.round(tensionResist()*100)+'%';
+  if(id==='deepreel') return d?('릴링 +'+Math.round(d*14)+'% · 심해 +'+Math.round(d*4)+'%'):'기본 성능';
   return '';
 }
 function renderShop(){
@@ -1996,7 +2520,7 @@ function renderShop(){
         +'<div class="gmid"><div class="t">'+r.name+(eq?' <em>사용 중</em>':'')+'</div>'
           +'<div class="d">'+r.desc+'</div></div>'+btn+'</div>';
     });
-    html+='<div class="tip">채비마다 잘 물리는 어종이 달라요. <b>에기</b>는 쭈갑, <b>타이라바</b>는 참돔·부시리, <b>대삼치 캐스팅 세트</b>는 대삼치, <b>에깅·팁런 세트</b>는 무늬오징어, <b>이카메탈</b>은 한치, <b>빅게임 지깅·파핑 세트</b>는 부시리·방어에 강해요.</div>';
+    html+='<div class="tip">채비마다 잘 물리는 어종이 달라요. <b>에기</b>는 쭈갑, <b>타이라바</b>는 참돔·부시리, <b>대삼치 캐스팅 세트</b>는 대삼치, <b>에깅·팁런 세트</b>는 무늬오징어, <b>이카메탈</b>은 한치, <b>빅게임 지깅·파핑 세트</b>는 부시리·방어에 강해요. 일본~전세계 채비(<b>사비키·열대·심해·빅튜나·통발·타폰·민물 괴물 세트</b>)와 <b>고대 화석 미끼·폭군의 살점 미끼</b>는 공룡과 네임드 보스를 불러 모아요.</div>';
     el.innerHTML=html;
     Array.prototype.forEach.call(el.querySelectorAll('[data-buy]'),function(b){ b.addEventListener('click',function(){ buyRig(b.getAttribute('data-buy')); }); });
     Array.prototype.forEach.call(el.querySelectorAll('[data-eq]'),function(b){ b.addEventListener('click',function(){ equipRig(b.getAttribute('data-eq')); }); });
@@ -2027,18 +2551,21 @@ function renderShop(){
 }
 var SLOTS=[{id:'rod',icon:'🎣',name:'낚싯대'},{id:'reel',icon:'🌀',name:'릴'},{id:'line',icon:'🧵',name:'PE라인'},
            {id:'lamp',icon:'💡',name:'집어등'},{id:'net',icon:'🥅',name:'뜰채'},{id:'knife',icon:'🔪',name:'피빼기'},
-           {id:'castrod',icon:'🎯',name:'캐스팅 로드'},{id:'jigrod',icon:'🪝',name:'지깅 로드'},{id:'egingrod',icon:'🦑',name:'에깅·팁런 로드'}];
+           {id:'castrod',icon:'🎯',name:'캐스팅 로드'},{id:'jigrod',icon:'🪝',name:'지깅 로드'},{id:'egingrod',icon:'🦑',name:'에깅·팁런 로드'},
+           {id:'titanrod',icon:'🛡️',name:'티타늄 로드'},{id:'braidline',icon:'🧶',name:'브레이드 PE'},{id:'deepreel',icon:'⚙️',name:'심해 전동릴'}];
+function trophyCount(){ var n=0; if(S.trophies) Object.keys(S.trophies).forEach(function(k){ n+=Number(S.trophies[k])||0; }); return n; }
 function renderMe(){
   var el=$('meCard'); if(!el) return;
   var rig=rigOf(S.rig);
   el.innerHTML='<div class="mycard">'
     +'<div class="r1"><div class="ava">🎣</div>'
-      +'<div class="who"><b id="meNick">'+esc(S.nick)+'</b><span>'+titleOf(S.level)+' · Lv '+S.level+' · '+vesselName()+'</span></div>'
+      +'<div class="who"><b id="meNick">'+esc(S.nick)+'</b><span>'+titleOf(S.level)+' · Lv '+S.level+' · '+vesselName()+' · '+curDiff().icon+' '+curDiff().name+'</span></div>'
       +'<span class="rk">'+myRank()+'위</span></div>'
     +'<div class="stats">'
       +'<div><em>최대어</em><b>'+(S.stats.best?S.stats.best.toFixed(1):'-')+'<small>cm</small></b></div>'
       +'<div><em>총 어획</em><b>'+nf(S.stats.catch)+'<small>마리</small></b></div>'
       +'<div><em>누적 골드</em><b>'+nf(S.stats.earned)+'</b></div>'
+      +'<div><em>트로피</em><b>'+nf(trophyCount())+'<small>개</small></b></div>'
     +'</div>'
     +'<div class="nickrow"><input id="nickIn" maxlength="16" placeholder="닉네임" value="'+esc(S.nick)+'"><button id="nickSave">저장</button></div>'
     +'</div>';
@@ -2221,13 +2748,14 @@ function renderDex(){
 }
 function dexCard(sp){
   var d=S.dex[sp.id], rc=RARITY[sp.r];
+  var tr=(S.trophies&&S.trophies[sp.id])||0;
   if(d){
-    return '<div class="dcard"><div>'+fishArt(sp)+'</div>'
-      +'<div class="nm"><span>'+sp.name+'</span>'
+    return '<div class="dcard'+(sp.r==='named'?' boss':'')+'" title="'+esc(sp.name)+'"><div>'+fishArt(sp)+'</div>'
+      +'<div class="nm"><span>'+esc(sp.name)+'</span>'
       +'<span class="rt" style="color:'+rc.color+';background:'+shade(rc.color,-0.78)+'">'+rc.label+'</span></div>'
-      +'<div class="mt">최대 '+d.m.toFixed(1)+'cm · '+d.c+'회</div></div>';
+      +'<div class="mt">최대 '+d.m.toFixed(1)+'cm · '+d.c+'회'+(tr?' · 🏆'+tr:'')+'</div></div>';
   }
-  return '<div class="dcard locked"><div>'+fishArt(sp)+'</div>'
+  return '<div class="dcard locked'+(sp.r==='named'?' boss':'')+'"><div>'+fishArt(sp)+'</div>'
     +'<div class="nm"><span>???</span>'
     +'<span class="rt" style="color:#5d7c8c;background:#0d2b36">'+rc.label+'</span></div>'
     +'<div class="mt">미등록</div></div>';
@@ -2252,18 +2780,19 @@ function renderFeed(){
 
 function renderFishTab(){ renderHud(); renderPoints(); renderCooler(); renderFeed(); }
 function renderAll(){
-  renderHeader(); renderFishTab(); buildMap(); renderPtCard(); renderMissions();
-  renderShop(); renderMe(); renderAcct(); renderAqua(); renderDex();
+  renderHeader(); renderFishTab(); renderMapRegions(); buildMap(); renderPtCard(); renderMissions();
+  renderDiff(); renderShop(); renderMe(); renderAcct(); renderAqua(); renderDex();
 }
 
 /* =====================================================================
-   10. 루프
+   10. 루프 · 파이팅(텐션)
    ===================================================================== */
 var phase='cast', t0=0, rafId=null, paused=true, cardTimer=null, hookMode='';
+var FIGHT=null;                       /* 진행 중인 파이팅(일반 어종 또는 네임드 보스) */
 function startLoop(){
   if(S.cooler.length>=capacity()) autoSell();
   if(S.cooler.length>=capacity()){ paused=true; updateGauge(performance.now()); return; }
-  paused=false; phase='cast'; t0=performance.now(); setHook('none');
+  paused=false; phase='cast'; t0=performance.now(); FIGHT=null; hideBossBanner(); setHook('none');
   if(rafId==null) rafId=requestAnimationFrame(tick);
 }
 function stopLoop(){ paused=true; if(rafId!=null){ cancelAnimationFrame(rafId); rafId=null; } }
@@ -2273,11 +2802,49 @@ function setStatus(html){
   lastStTxt=html;
   var st=$('stTxt'); if(st) st.innerHTML=html;
 }
+function updateFightUI(){
+  if(!FIGHT) return;
+  var hpR=Math.max(0,FIGHT.hp/FIGHT.hpMax), ten=clamp(FIGHT.tension,0,100);
+  var hg=$('hGauge'), hf=$('hFill');
+  if(hg) hg.classList.add('on');
+  if(hf) hf.style.width=(hpR*100).toFixed(1)+'%';
+  var fill=$('gFill'), label=$('gLabel'), note=$('gNote');
+  if(!fill) return;
+  fill.style.width=ten.toFixed(1)+'%';
+  var gauge=fill.parentNode;
+  if(gauge&&gauge.classList){ gauge.classList.toggle('danger',ten>=80); gauge.classList.toggle('bossg',!!FIGHT.boss); }
+  label.textContent=(FIGHT.boss?'👹 ':'🎣 ')+FIGHT.sp.name+' '+(FIGHT.cm.toFixed(0))+'cm';
+  note.textContent='텐션 '+Math.round(ten)+'% · HP '+Math.round(hpR*100)+'%';
+  if(FIGHT.boss){
+    if($('bbHp')) $('bbHp').style.width=(hpR*100).toFixed(1)+'%';
+    if($('bbTen')) $('bbTen').style.width=ten.toFixed(1)+'%';
+  }
+  setStatus((FIGHT.boss?'<b style="color:#ff9a8a">👹 네임드 보스와 사투 중</b> · ':'<b>⚡ 릴링</b> 중 · ')+FIGHT.sp.name+' · 텐션 <b>'+Math.round(ten)+'%</b>');
+}
 function updateGauge(now){
   var fill=$('gFill'), label=$('gLabel'), note=$('gNote');
   var card=$('seaCard');
   var cond=COND||refreshCond();
-  if(phase==='bite'&&!paused){
+  var hg=$('hGauge');
+  if(paused){
+    if(hg) hg.classList.remove('on');
+    if(fill.parentNode&&fill.parentNode.classList){ fill.parentNode.classList.remove('danger'); fill.parentNode.classList.remove('bossg'); }
+    label.textContent='쿨러 가득';
+    note.textContent='정리하면 자동 낚시가 다시 돌아가요';
+    fill.style.width='100%';
+    card.classList.remove('bite');
+    setHook('full');
+    setStatus('쿨러가 가득 찼어요 · <b>정리하면 다시 돌아가요</b>');
+    return;
+  }
+  if(phase==='fight'||phase==='boss'){
+    card.classList.remove('bite');
+    updateFightUI();
+    return;
+  }
+  if(hg) hg.classList.remove('on');
+  if(fill.parentNode&&fill.parentNode.classList){ fill.parentNode.classList.remove('danger'); fill.parentNode.classList.remove('bossg'); }
+  if(phase==='bite'){
     card.classList.add('bite');
     label.textContent='입질!';
     note.textContent='지금 챔질하면 보너스';
@@ -2295,14 +2862,6 @@ function updateGauge(now){
     if(phase==='reel') setStatus('회수 중 · <b>쿨러에 담는 중</b>');
     else setStatus('입질 기다리는 중 · <b>'+cond.bite+'</b>');
   }
-  if(paused){
-    label.textContent='쿨러 가득';
-    note.textContent='정리하면 자동 낚시가 다시 돌아가요';
-    fill.style.width='100%';
-    card.classList.remove('bite');
-    setHook('full');
-    setStatus('쿨러가 가득 찼어요 · <b>정리하면 다시 돌아가요</b>');
-  }
 }
 function tick(now){
   rafId=null;
@@ -2310,8 +2869,9 @@ function tick(now){
   var dt=now-t0;
   if(phase==='cast'&&dt>=CAST_MS){ phase='search'; t0=now; setHook('none'); }
   else if(phase==='search'&&dt>=cycleMs()){ phase='bite'; t0=now; setHook('live'); }
-  else if(phase==='bite'&&dt>=BITE_MS){ setHook('none'); doCatch('auto'); }
+  else if(phase==='bite'&&dt>=biteMs()){ setHook('none'); doCatch('auto'); }
   else if(phase==='reel'&&dt>=REEL_MS){ phase='cast'; t0=now; }
+  else if((phase==='fight'||phase==='boss')&&FIGHT){ stepFight(now); }
   updateGauge(now);
   rafId=requestAnimationFrame(tick);
 }
@@ -2321,21 +2881,97 @@ function setHook(mode){
   var b=$('hookBtn'); if(!b) return;
   if(mode==='live'){ b.className='hook live'; b.innerHTML='<b>지금!</b><span>보너스 챔질</span>'; }
   else if(mode==='full'){ b.className='hook full'; b.innerHTML='<b>정리</b><span>쿨러 비우기</span>'; }
+  else if(mode==='reel'){ b.className='hook reel'; b.innerHTML='<b>⚡ 릴링!</b><span>눌러서 당기기</span>'; }
+  else if(mode==='boss'){ b.className='hook boss'; b.innerHTML='<b>⚡ 릴링!!</b><span>보스와 사투</span>'; }
   else{ b.className='hook'; b.innerHTML='<b>⚡ 챔질</b><span>보너스</span>'; }
 }
 
 /* =====================================================================
-   11. 어획
+   11. 어획 · 파이팅
    ===================================================================== */
+function rollBoss(pt,mode){
+  if(!pt||!pt.boss||mode==='offline') return null;
+  if(S.cooler.length>=capacity()) return null;
+  var sp=SPMAP[pt.boss]; if(!sp) return null;
+  var d=curDiff(), rig=rigOf(S.rig);
+  var chance=(pt.bossRate||0.02)*d.boss*tideBonus().rare
+    *(1+0.025*(gv('rod')-1)+0.035*(gv('titanrod')-1))
+    *(mode==='perfect'?1.7:mode==='man'?1.25:1)*(rig.boss||1);
+  if(Math.random()>=chance) return null;
+  var u=Math.pow(Math.random(),0.75);
+  var cm=Math.round((sp.mn+(sp.mx-sp.mn)*u)*10)/10;
+  var tb=tideBonus(), knife=1+0.05*(gv('knife')-1);
+  var price=sp.ppc*cm*0.45*(0.95+0.10*Math.random())*tb.gold*knife*d.gold*2.6;
+  return {sp:sp,cm:cm,ratio:u,price:Math.max(100,Math.round(price/10)*10),boss:true};
+}
+function startFight(f,mode){
+  var st=fightStats(f.sp, f.ratio, mode);
+  FIGHT={sp:f.sp, cm:f.cm, price:f.price, ratio:f.ratio, mode:mode, hp:st.hpMax, hpMax:st.hpMax,
+         tension:0, rate:st.rate, dps:st.dps, tapDmg:st.tapDmg, tapT:st.tapT,
+         lastTap:0, lastT:performance.now(), taps:0, boss:!!f.boss};
+  phase=f.boss?'boss':'fight';
+  setHook(f.boss?'boss':'reel');
+  if(f.boss) showBossBanner(f.sp);
+  updateFightUI();
+}
+function stepFight(now){
+  if(!FIGHT) return;
+  var dt=Math.min(220, Math.max(0, now-FIGHT.lastT)); FIGHT.lastT=now;
+  var hpR=Math.max(0,FIGHT.hp/FIGHT.hpMax);
+  FIGHT.tension+=FIGHT.rate*(0.40+0.90*hpR)*dt/1000;
+  FIGHT.hp-=FIGHT.dps*dt/1000;
+  if(FIGHT.hp<=0){ FIGHT.hp=0; finishFight(true); return; }
+  if(FIGHT.tension>=100){ FIGHT.tension=100; finishFight(false); return; }
+  updateFightUI();
+}
 function doCatch(mode){
+  if(phase==='fight'||phase==='boss') return;
   var pt=curPoint();
+  var b=rollBoss(pt,mode);
+  if(b){ startFight(b,mode); return; }
   var f=pickFish(pt,mode);
   if(!f) return;
-  var expGain=RARITY[f.sp.r].exp+Math.floor(f.cm/12);
+  f.boss=false;
+  startFight(f,mode);
+}
+function finishFight(ok){
+  var F=FIGHT; FIGHT=null;
+  var wasBoss=!!(F&&F.boss);
+  hideBossBanner();
+  var hg=$('hGauge'); if(hg) hg.classList.remove('on');
+  var gf=$('gFill');
+  if(gf&&gf.parentNode&&gf.parentNode.classList){ gf.parentNode.classList.remove('danger'); gf.parentNode.classList.remove('bossg'); }
+  if(!F) return;
+  if(!ok){
+    S.stats.lost=(S.stats.lost||0)+1;
+    if(wasBoss) S.stats.bossFails=(S.stats.bossFails||0)+1;
+    save('stats');
+    setHook('none');
+    toast('💥 라인 브레이크! '+F.sp.name+'을(를) 놓쳤어요');
+    var sc=$('seaCard'); if(sc){ sc.classList.add('break'); setTimeout(function(){ sc.classList.remove('break'); },900); }
+    phase='cast'; t0=performance.now();
+    updateGauge(performance.now());
+    return;
+  }
+  landCatch(F);
+  if(paused) return;
+  phase='reel'; t0=performance.now();
+  setHook('none');
+}
+function landCatch(F){
+  var pt=curPoint();
+  var f={sp:F.sp, cm:F.cm, price:F.price, ratio:F.ratio};
+  var d=curDiff();
+  var expGain=Math.round((RARITY[f.sp.r].exp+Math.floor(f.cm/12))*d.exp)+(F.boss?120:0);
   var ok=tryAdd({sp:f.sp,cm:f.cm,price:f.price});
   S.seen[f.sp.id]=(S.seen[f.sp.id]||0)+1;
   S.mcount[f.sp.id]=(S.mcount[f.sp.id]||0)+1;
   save('seen'); save('mcount');
+  if(F.boss){
+    S.trophies[f.sp.id]=(S.trophies[f.sp.id]||0)+1;
+    S.stats.bossKills=(S.stats.bossKills||0)+1;
+    save('trophies'); save('stats');
+  }
   if(!ok){
     toast('🧊 쿨러가 가득 찼어요!');
     pauseFull();
@@ -2348,12 +2984,12 @@ function doCatch(mode){
   renderHeader();
   renderCooler();
   if($('tab-map')&&$('tab-map').classList.contains('on')) renderMissions();
-  showCatchCard(f,mode);
+  showCatchCard(f,F.mode,F.boss);
   pushFeed({
     n:S.nick, pt:pt.short, s:f.sp.id, cm:f.cm, mine:true,
     big:(RARITY[f.sp.r].w<=6||f.cm>f.sp.mx*0.85)
   });
-  phase='reel'; t0=performance.now();
+  if(F.boss) renderDex();
   if(S.cooler.length>=capacity()) autoSell();
   if(S.cooler.length>=capacity()) pauseFull();
 }
@@ -2367,27 +3003,56 @@ function resumeLoop(){
   if(S.cooler.length>=capacity()) return;
   startLoop();
 }
-function showCatchCard(f,mode){
+function showCatchCard(f,mode,isBoss){
   var sp=f.sp, rc=RARITY[sp.r];
   $('ccArt').innerHTML=fishArt(sp);
-  $('ccName').innerHTML=sp.name+' <span class="tag" style="color:'+rc.color+';background:'+shade(rc.color,-0.78)+'">'+rc.label+'</span>';
-  $('ccSub').textContent=f.cm.toFixed(1)+'cm · '+nf(f.price)+'G'+(mode==='perfect'?' · 명챔질!':mode==='man'?' · 챔질 보너스':'');
+  $('ccName').innerHTML=(isBoss?'👹 ':'')+esc(sp.name)+' <span class="tag" style="color:'+rc.color+';background:'+shade(rc.color,-0.78)+'">'+rc.label+'</span>';
+  $('ccSub').textContent=f.cm.toFixed(1)+'cm · '+nf(f.price)+'G'+(isBoss?' · 🏆 트로피 +1':(mode==='perfect'?' · 명챔질!':mode==='man'?' · 챔질 보너스':''));
   var tag=$('ccTag');
   if(S.cooler.length>=capacity()){ tag.className='cc-tag warn'; tag.textContent='쿨러 가득'; }
+  else if(isBoss){ tag.className='cc-tag boss'; tag.textContent='🏆 트로피'; }
   else{ tag.className='cc-tag'; tag.textContent='쿨러 담김'; }
-  var c=$('catchCard'); c.classList.add('on');
+  var c=$('catchCard');
+  c.classList.toggle('boss',!!isBoss);
+  c.classList.add('on');
   if(cardTimer) clearTimeout(cardTimer);
-  cardTimer=setTimeout(function(){ c.classList.remove('on'); },3200);
+  cardTimer=setTimeout(function(){ c.classList.remove('on'); },isBoss?4200:3200);
+}
+function showBossBanner(sp){
+  var el=$('bossBan'); if(!el) return;
+  if($('bbName')) $('bbName').textContent=sp.name;
+  if($('bbHp')) $('bbHp').style.width='100%';
+  if($('bbTen')) $('bbTen').style.width='0%';
+  el.classList.add('on');
+}
+function hideBossBanner(){
+  var el=$('bossBan'); if(el) el.classList.remove('on');
 }
 
 /* =====================================================================
    12. 조작
+   ===================================================================== *//* =====================================================================
+   12. 조작
    ===================================================================== */
 function onHookTap(){
   if(paused){ onSellAll(); return; }
+  if(phase==='fight'||phase==='boss'){
+    if(!FIGHT) return;
+    var now=performance.now();
+    if(now-FIGHT.lastTap<230) return;
+    FIGHT.lastTap=now;
+    FIGHT.taps++;
+    FIGHT.hp-=FIGHT.tapDmg;
+    FIGHT.tension+=FIGHT.tapT;
+    FIGHT.lastT=now;
+    if(FIGHT.hp<=0){ FIGHT.hp=0; finishFight(true); return; }
+    if(FIGHT.tension>=100){ FIGHT.tension=100; finishFight(false); return; }
+    updateFightUI();
+    return;
+  }
   if(phase!=='bite'){ toast('아직 입질 전이에요 · 자동으로 잡아 줘요'); return; }
   var dt=performance.now()-t0;
-  var win=420+40*(gv('net')-1);
+  var win=Math.max(140, Math.round((420+40*(gv('net')-1))*curDiff().bite));
   var mode=dt<win?'perfect':'man';
   setHook('none');
   doCatch(mode);
@@ -2396,28 +3061,38 @@ function onPointTap(id,goOnly){
   var p=pointById(id); if(!p) return;
   if(S.unlocked.indexOf(id)>=0){
     if(S.point!==id){ S.point=id; save('point'); }
-    renderFishTab(); buildMap(); renderPtCard();
+    mapSel=id; mapRegion=regionOf(p);
+    FIGHT=null; hideBossBanner(); setHook('none');
+    renderMapRegions(); renderPtCard(); buildMap(); renderFishTab(); buildScene();
     phase='cast'; t0=performance.now();
     if(paused) resumeLoop();
     toast('📍 '+p.name+'로 출조했어요');
     if(goOnly) switchTab('fish');
     return;
   }
-  var enoughLv=S.level>=p.req, enoughGold=S.gold>=p.cost;
+  var rc=reqCheck(p), can=rc.ok;
   var names=p.fish.map(function(f){ return SPMAP[f]?SPMAP[f].name:f; });
+  var boss=p.boss?SPMAP[p.boss]:null;
+  var need=[];
+  if(!rc.lvOk) need.push('레벨이 부족해요(Lv '+p.req+')');
+  if(!rc.goldOk) need.push('골드가 부족해요('+nf(p.cost-S.gold)+'G 부족)');
+  if(!rc.gearOk) need.push('장비가 부족해요('+rc.miss.join(', ')+')');
   openModal(
     '<h3 class="mtitle">📍 '+p.name+' 해금</h3>'
-    +'<div class="mbody">필요 조건 <span class="tl">Lv '+p.req+'</span> · 배 삯 <span class="hl">'+nf(p.cost)+'G</span><br>'
-    +'현재 Lv '+S.level+' · 보유 '+nf(S.gold)+'G · 타는 배 '+vesselName()+'</div>'
+    +'<div class="mbody">필요 조건 <span class="tl">Lv '+p.req+'</span> · 배 삯 <span class="hl">'+nf(p.cost)+'G</span>'+(p.gearReq?' · <span class="tl">'+gearReqTxt(p)+'</span>':'')+'<br>'
+    +'현재 Lv '+S.level+' · 보유 '+nf(S.gold)+'G · 타는 배 '+vesselName()+' · 수심 '+depthTxt(p.depth||45)+'</div>'
+    +(boss?'<div class="mbody" style="margin-top:6px">👹 네임드 보스: <span class="hl">'+esc(boss.name)+'</span></div>':'')
     +'<div class="mlist"><span>'+names.join('</span><span>')+'</span></div>'
-    +(enoughLv&&enoughGold?'':'<div class="mbody" style="margin-top:9px;color:#ff9f8f">'+(enoughLv?'':'레벨이 부족해요. ')+(enoughGold?'':'골드가 부족해요.')+'</div>'),
-    enoughLv&&enoughGold?'해금하기':'닫기',
-    enoughLv&&enoughGold?'취소':null,
-    enoughLv&&enoughGold?function(){
+    +(can?'':'<div class="mbody" style="margin-top:9px;color:#ff9f8f">'+need.join(' · ')+'</div>'),
+    can?'해금하기':'닫기',
+    can?'취소':null,
+    can?function(){
       S.gold-=p.cost; save('gold');
       S.unlocked.push(id); save('unlocked');
       S.point=id; save('point');
-      renderAll(); buildMap();
+      mapSel=id; mapRegion=regionOf(p);
+      FIGHT=null; hideBossBanner(); setHook('none');
+      renderAll(); renderMapRegions(); buildMap(); buildScene();
       phase='cast'; t0=performance.now(); if(paused) resumeLoop();
       toast('🎉 '+p.name+' 해금!');
     }:null
@@ -2583,16 +3258,20 @@ function fmtGap(ms){
 }
 function settle(gap){
   var capped=Math.min(gap,12*3600*1000);
-  var per=CAST_MS+cycleMs()+BITE_MS+REEL_MS;
+  var per=CAST_MS+cycleMs()+biteMs()+REEL_MS+1600;
   var n=Math.floor(capped/per*sonarEff());
   n=Math.min(n,capacity()*3);
   if(n<=0){ S.lastSeen=Date.now(); save('lastSeen'); startLoop(); return; }
   var pt=curPoint();
-  var before=S.gold, soldBefore=S.stats.sold, bySp={}, added=0, lost=0;
+  var before=S.gold, soldBefore=S.stats.sold, bySp={}, added=0, lost=0, broke=0;
   BATCH=true;
   for(var i=0;i<n;i++){
     var f=pickFish(pt,'offline');
     if(!f) break;
+    var st=fightStats(f.sp,f.ratio,'offline');
+    var tt=fightTensionTotal(st);
+    var odds=(tt>=100)?Math.max(0.05,Math.pow(100/tt,1.6)*0.9):1;
+    if(odds<1&&Math.random()>odds){ broke++; S.stats.lost=(S.stats.lost||0)+1; continue; }
     if(tryAdd({sp:f.sp,cm:f.cm,price:f.price})){
       S.seen[f.sp.id]=(S.seen[f.sp.id]||0)+1;
       S.mcount[f.sp.id]=(S.mcount[f.sp.id]||0)+1;
@@ -2611,9 +3290,10 @@ function settle(gap){
   var kept=S.cooler.length;
   var body='<h3 class="mtitle">🌙 자리 비운 사이 · '+fmtGap(capped)+'</h3>'
     +'<div class="mbody">'+pt.name+'에서 배가 계속 돌았어요.<br>'
-    +'<span class="tl">'+(added+lost)+'마리</span>를 잡았어요'
+    +'<span class="tl">'+added+'마리</span>를 건졌어요'
     +(soldN>0?' · 급처 '+soldN+'마리 <span class="hl">+'+nf(soldG)+'G</span>':'' )
     +'<br>쿨러에 <span class="tl">'+kept+'마리</span> 담겨 있어요'
+    +(broke>0?'<br><span style="color:#ff9f8f">💥 라인 브레이크로 '+broke+'마리를 놓쳤어요</span>':'' )
     +(lost>0?'<br><span style="color:#ff9f8f">쿨러가 가득 차 '+lost+'마리는 놓쳤어요</span>':'' )
     +'</div>'+(chips?'<div class="mlist">'+chips+'</div>':'');
   renderHeader(); renderCooler(); renderRank(); renderMissions();
@@ -2812,7 +3492,7 @@ function switchTab(name){
     b.classList.toggle('on', b.getAttribute('data-tab')===name);
   });
   if(name==='fish') renderFishTab();
-  if(name==='map'){ buildMap(); renderPtCard(); renderMissions(); }
+  if(name==='map'){ renderMapRegions(); buildMap(); renderPtCard(); renderMissions(); }
   if(name==='cooler') renderCooler();
   if(name==='shop') renderShop();
   if(name==='me') renderMe();
@@ -2834,6 +3514,7 @@ function startGame(noIntro){
   var firstRun=!noIntro && (function(){ try{ return !(store.read('lastSeen',0)>0); }catch(e){ return false; } })();
   refreshTide();
   refreshCond();
+  mapSel=S.point; mapRegion=regionOf(curPoint());
   buildScene();
   seedFeed();
   seedChat();
