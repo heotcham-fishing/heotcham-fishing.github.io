@@ -528,6 +528,22 @@ body.auth .app,body.auth .tabbar,body.auth .fab,body.auth .chat{display:none}
 .acctbtns button{flex:1;padding:9px 6px;border-radius:11px;font-size:11.5px;font-weight:700;background:#0a2233;border:1px solid var(--line2);color:#bcd8e3}
 .acctbtns button.pw{background:#07231f;border-color:#1f5b57;color:#a9f2e6}
 .acctbtns button:active{transform:scale(.98)}
+/* ---------- 저장 코드 백업 · 서버 세이브 ---------- */
+.bcard{padding:11px 12px;border-radius:14px;background:linear-gradient(180deg,#0e2c3f,#0a2233);border:1px solid var(--line2)}
+.bcard-tip{font-size:11px;color:#9fc7d4;line-height:1.55;margin-bottom:9px}
+.bcard-tip b{color:#d9f2f8}
+.bbtns{display:flex;gap:6px;margin-top:6px}
+.bk{flex:1;padding:10px 6px;border-radius:11px;font-size:11.5px;font-weight:700;background:#0a2233;border:1px solid var(--line2);color:#bcd8e3}
+.bk.primary{background:#07231f;border-color:#1f5b57;color:#a9f2e6}
+.bk.cloud{background:#0c2740;border-color:#2b5c86;color:#bfe2ff}
+.bk:active{transform:scale(.98)}
+.bk[disabled]{opacity:.55}
+.bstat{margin-top:8px;font-size:10.5px;color:#8fb9c6;line-height:1.45}
+.bstat.ok{color:#8ff0dc}
+.bstat.err{color:#ffb09e}
+textarea.bcode{display:block;width:100%;box-sizing:border-box;margin-top:9px;padding:9px 10px;border-radius:10px;
+  background:#0a2233;border:1px solid #2b7c86;color:#d9f2f8;font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  line-height:1.45;resize:vertical;word-break:break-all}
 
 /* ---------- 난이도 · 파이팅 · 네임드 보스 · 확장 해역 ---------- */
 .diffpill{font-size:10px;font-weight:700;color:#dff6ff;background:rgba(6,30,42,.82);border:1px solid #2a7c72;padding:3px 8px;border-radius:9px;white-space:nowrap;backdrop-filter:blur(4px)}
@@ -756,6 +772,10 @@ body.auth .app,body.auth .tabbar,body.auth .fab,body.auth .chat{display:none}
     <!-- ================= 내정보 ================= -->
     <section id="tab-me" class="tab">
       <div class="sec" id="acctWrap"></div>
+      <div class="sec">
+        <div class="sechead"><h2>💾 저장 데이터 백업 · 옮기기</h2><em>기기 바꿀 때도 이어서</em></div>
+        <div id="backupWrap"></div>
+      </div>
       <div class="sec">
         <div id="meCard"></div>
         <div class="sechead" style="margin-top:11px"><h2>🎣 장착 장비</h2><em>상점에서 강화</em></div>
@@ -1172,7 +1192,7 @@ function resetState(){
   mapSel=S.point; mapRegion=regionOf(curPoint());
 }
 
-function save(k){ store.write(k, S[k]); }
+function save(k){ store.write(k, S[k]); if(curAcct.k) cloudSchedule(); }
 
 /* =====================================================================
    2-B. 계정 · 로그인 (기존 진행 데이터는 그대로 보존하며 계정별로 분리 저장)
@@ -1313,6 +1333,7 @@ function renderAuthGate(){
   });
 }
 function onAuthSubmit(){
+  if(authPending) return;
   var nick=normNick(($('authNick')||{}).value||'');
   var pw=($('authPw')||{}).value||'';
   var pw2=($('authPw2')||{}).value||'';
@@ -1336,9 +1357,41 @@ function onAuthSubmit(){
       enterAccount(k);
     });
   }else{
-    if(pw.length<4){ authErr('새 계정 비밀번호는 4자 이상으로 정해 주세요'); return; }
-    if(pw!==pw2){ authErr('비밀번호 확인이 서로 달라요'); return; }
-    createAccount(nick,pw).then(function(){ enterAccount(k); },function(err){ authErr(err.message||'계정을 만들지 못했어요'); });
+    if(pw2 && pw!==pw2){ authErr('비밀번호 확인이 서로 달라요'); return; }
+    if(pw2 && pw.length<4){ authErr('새 계정 비밀번호는 4자 이상으로 정해 주세요'); return; }
+    authBusy(true,'서버에 저장된 내 기록이 있는지 확인하는 중…');
+    cloudLoadGame(k).then(function(res){
+      authBusy(false);
+      if(res && res.found){
+        if(!res.hash || !res.salt){ authErr('서버 저장을 확인할 수 없어요. 잠시 후 다시 시도해 주세요'); return; }
+        hashForStored(res.hash, pw, res.salt).then(function(h){
+          if(h!==res.hash){ authErr('비밀번호가 맞지 않아요'); return; }
+          adoptServerSave(k, nick, res).then(function(){
+            touchAccount(k);
+            enterAccount(k);
+            toast('☁️ 서버에 저장된 기록을 불러왔어요');
+          });
+        });
+        return;
+      }
+      /* 서버에 없는 닉네임 → 새 계정 생성 */
+      if(!pw2){ authErr('처음 쓰는 닉네임이에요. 새 계정이면 비밀번호(확인 칸)를 한 번 더 입력해 주세요'); return; }
+      if(pw!==pw2){ authErr('비밀번호 확인이 서로 달라요'); return; }
+      if(pw.length<4){ authErr('새 계정 비밀번호는 4자 이상으로 정해 주세요'); return; }
+      createAccount(nick,pw).then(function(){ enterAccount(k); },function(err){ authErr(err.message||'계정을 만들지 못했어요'); });
+    },function(){
+      authBusy(false);
+      if(pw2){
+        if(pw!==pw2){ authErr('비밀번호 확인이 서로 달라요'); return; }
+        if(pw.length<4){ authErr('새 계정 비밀번호는 4자 이상으로 정해 주세요'); return; }
+        createAccount(nick,pw).then(function(){
+          enterAccount(k);
+          toast('오프라인 상태예요 · 서버 저장은 연결되면 자동으로 다시 시도해요');
+        },function(err){ authErr(err.message||'계정을 만들지 못했어요'); });
+      }else{
+        authErr('서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요. (처음 쓰는 닉네임이면 비밀번호 확인 칸도 채워 주세요)');
+      }
+    });
   }
 }
 var gameStarted=false;
@@ -1348,9 +1401,11 @@ function enterAccount(k,noIntro){
   resetState();
   if(!gameStarted){ gameStarted=true; startGame(noIntro); }
   else { renderAll(); startLoop(); }
+  cloudSchedule(0);
 }
 function onLogout(){
   try{ stopLoop(); S.lastSeen=Date.now(); save('lastSeen'); }catch(e){}
+  try{ cloudPushNow({keepalive:true}); }catch(e){}
   writeSession(null);
   curAcct={k:'',nick:''};
   try{ location.reload(); }catch(e){ authMode='login'; showAuthGate(); }
@@ -1383,7 +1438,9 @@ function submitPwChange(){
     return hashPw(nw,salt).then(function(nh){
       var acc2=readAccounts(); if(!acc2[k]){ fail('계정을 찾을 수 없어요'); return; }
       acc2[k].salt=salt; acc2[k].hash=nh; acc2[k].updated=Date.now(); writeAccounts(acc2);
+      writeCloudJson(CLOUD_PW_KEY, {k:k, prevHash:a.hash, newSalt:salt, newHash:nh});
       closeModal(); toast('🔑 비밀번호를 바꿨어요');
+      cloudPushNow();
     });
   });
 }
@@ -1397,6 +1454,331 @@ function renderAcct(){
   var lb=$('btnLogout'); if(lb) lb.addEventListener('click',function(){
     openModal('<h3 class="mtitle">↩️ 계정 전환</h3><div class="mbody">로그아웃하고 다른 닉네임으로 로그인해요.<br>지금 계정의 진행 데이터는 이 기기에 그대로 남아 있어요.</div>',
       '로그아웃','취소', onLogout);
+  });
+}
+
+/* =====================================================================
+   2-C. 저장 코드 백업 · 불러오기 + 서버(클라우드) 세이브
+   ===================================================================== */
+var GAME_API='https://script.google.com/macros/s/AKfycbyi0y1-pmJB34xsOAFIqB3HvjvFxuqZSHl0yfu8xcE5mw7krUgfdSHcmckc7zLoZizr/exec';
+var BACKUP_PREFIX='HCG1:';
+var CLOUD_DEBOUNCE_MS=8000;
+var CLOUD_META_KEY='hcg1:cloudMeta';
+var CLOUD_PW_KEY='hcg1:cloudPwPending';
+var FIELD_TYPES={gold:'number',level:'number',exp:'number',lastSeen:'number',point:'string',nick:'string',rig:'string',aquaTheme:'string',diff:'string',autoOn:'boolean',unlocked:'array',cooler:'array',rigs:'array',aqua:'array',miss:'array',gear:'object',dex:'object',seen:'object',stats:'object',mcount:'object',trophies:'object'};
+var authPending=false;
+function authBusy(on,msg){
+  authPending=!!on;
+  var go=$('authGo');
+  if(go){
+    go.disabled=!!on;
+    go.textContent=on?'확인 중…':(authMode==='claim'?'비밀번호 설정하고 이어하기':'로그인 · 출항하기');
+  }
+  if(on) authErr(msg||'');
+}
+function fieldTypeOk(f,v){
+  var t=FIELD_TYPES[f]; if(!t) return true;
+  if(f==='miss' && v===null) return true;
+  if(t==='number') return typeof v==='number' && isFinite(v);
+  if(t==='array') return Array.isArray(v);
+  if(t==='object') return !!v && typeof v==='object' && !Array.isArray(v);
+  if(t==='boolean') return typeof v==='boolean';
+  return typeof v===t;
+}
+function b64Encode(s){
+  var bin='', i;
+  try{
+    var bytes=new TextEncoder().encode(s);
+    for(i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }catch(e){}
+  return btoa(unescape(encodeURIComponent(s)));
+}
+function b64Decode(b64){
+  var bin=atob(b64);
+  try{
+    var bytes=new Uint8Array(bin.length), i;
+    for(i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }catch(e){}
+  return decodeURIComponent(escape(bin));
+}
+function collectSaveData(){
+  var data={}, i;
+  for(i=0;i<FIELDS.length;i++){
+    var f=FIELDS[i], raw=null;
+    try{ raw=localStorage.getItem(PRE+f); }catch(e){}
+    if(raw!=null){ try{ data[f]=JSON.parse(raw); }catch(e){} }
+    if(Object.prototype.hasOwnProperty.call(S,f) && S[f]!==undefined) data[f]=S[f];
+  }
+  data.nick=S.nick||data.nick||curAcct.nick||'';
+  return data;
+}
+function buildSaveCode(){
+  var data=collectSaveData();
+  var payload={v:1, app:'heotcham-fishing', nick:curAcct.nick||data.nick||'', at:Date.now(), data:data};
+  return BACKUP_PREFIX+b64Encode(JSON.stringify(payload));
+}
+function parseSaveCode(raw){
+  var code=String(raw||'').replace(/\s+/g,'');
+  if(!code) throw new Error('저장 코드를 붙여넣어 주세요');
+  var at=code.toUpperCase().indexOf(BACKUP_PREFIX);
+  if(at>0) code=code.slice(at);
+  if(code.indexOf(BACKUP_PREFIX)!==0) throw new Error('저장 코드가 아니에요 (HCG1: 로 시작해야 해요)');
+  var json;
+  try{ json=b64Decode(code.slice(BACKUP_PREFIX.length)); }catch(e){ throw new Error('저장 코드가 깨져 있어요 (일부가 빠졌을 수 있어요)'); }
+  var obj;
+  try{ obj=JSON.parse(json); }catch(e){ throw new Error('저장 코드 내용이 올바르지 않아요'); }
+  if(!obj||typeof obj!=='object'||!obj.data||typeof obj.data!=='object') throw new Error('저장 코드 형식이 맞지 않아요');
+  var data={}, count=0, i;
+  for(i=0;i<FIELDS.length;i++){
+    var f=FIELDS[i];
+    if(!Object.prototype.hasOwnProperty.call(obj.data,f)) continue;
+    var v=obj.data[f];
+    if(!fieldTypeOk(f,v)) throw new Error('저장 코드의 값이 올바르지 않아요 ('+f+')');
+    data[f]=v; count++;
+  }
+  if(!count) throw new Error('불러올 게임 데이터가 없어요');
+  return { nick:String(obj.nick||obj.data.nick||''), at:Number(obj.at)||0, data:data, fields:count };
+}
+function backupSummary(data){
+  var lv=Number(data.level)||1, gold=Number(data.gold)||0;
+  var dexN=(data.dex&&typeof data.dex==='object')?Object.keys(data.dex).length:0;
+  var ct=(data.stats&&Number(data.stats.catch))||0;
+  return 'Lv '+lv+' · 코인 '+Number(gold).toLocaleString('ko-KR')+'G · 도감 '+dexN+'종 · 총 어획 '+Number(ct).toLocaleString('ko-KR')+'마리';
+}
+function applySaveData(data){
+  var i;
+  for(i=0;i<FIELDS.length;i++){
+    var f=FIELDS[i];
+    if(Object.prototype.hasOwnProperty.call(data,f)) store.write(f, data[f]);
+  }
+  resetState();
+  renderAll();
+  if(cloudState.timer){ clearTimeout(cloudState.timer); cloudState.timer=null; }
+  cloudPushNow();
+}
+function showSaveCodeModal(code){
+  openModal('<h3 class="mtitle">📋 내 저장 코드</h3>'
+    +'<div class="mbody">아래 코드를 <span class="tl">길게 눌러 전체 복사</span>한 뒤 메모·카톡 나에게 보내기 등에 보관하세요.</div>'
+    +'<textarea class="bcode" id="saveCodeTa" rows="4" readonly>'+esc(code)+'</textarea>'
+    +'<div class="mbody" style="margin-top:8px;font-size:11px;color:#8fb9c6">'+code.length+'자 · 다른 기기에서 <b>📥 저장 코드 불러오기</b>에 붙여넣으면 이어서 할 수 있어요.</div>',
+    '확인',null,null);
+  var ta=$('saveCodeTa');
+  if(ta){ try{ ta.focus(); ta.select(); ta.setSelectionRange(0,ta.value.length); }catch(e){} }
+}
+function onCopySaveCode(){
+  if(!curAcct.k){ toast('먼저 로그인해 주세요'); return; }
+  var code=buildSaveCode();
+  function done(){ toast('📋 저장 코드를 복사했어요 ('+code.length+'자)'); }
+  var nav=window.navigator;
+  if(nav && nav.clipboard && typeof nav.clipboard.writeText==='function'){
+    try{
+      nav.clipboard.writeText(code).then(done,function(){ showSaveCodeModal(code); });
+      return;
+    }catch(e){}
+  }
+  var ok=false, ta=document.createElement('textarea');
+  ta.value=code; ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+  document.body.appendChild(ta);
+  try{ ta.select(); ta.setSelectionRange(0,code.length); ok=document.execCommand('copy'); }catch(e){ ok=false; }
+  document.body.removeChild(ta);
+  if(ok) done(); else showSaveCodeModal(code);
+}
+function onOpenImportModal(){
+  if(!curAcct.k){ toast('먼저 로그인해 주세요'); return; }
+  var m=$('modal');
+  m.innerHTML='<h3 class="mtitle">📥 저장 코드 불러오기</h3>'
+    +'<div class="mbody">복사해 둔 <span class="tl">HCG1:</span> 저장 코드를 붙여넣으세요. 지금 계정의 진행 데이터가 이 코드 내용으로 바뀌어요.</div>'
+    +'<textarea class="bcode" id="importCodeTa" rows="4" placeholder="HCG1:..." autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>'
+    +'<div class="autherr" id="importErr"></div>'
+    +'<div class="mrow"><button class="mbtn no" data-im="no">취소</button><button class="mbtn go" data-im="ok">불러오기</button></div>';
+  $('layer').classList.add('on');
+  modalOk=null;
+  Array.prototype.forEach.call(m.querySelectorAll('[data-im]'),function(b){
+    b.addEventListener('click',function(){
+      if(b.getAttribute('data-im')==='no'){ closeModal(); return; }
+      var err=$('importErr');
+      var parsed;
+      try{ parsed=parseSaveCode(($('importCodeTa')||{}).value||''); }
+      catch(e){ if(err) err.textContent=(e&&e.message)||'저장 코드를 읽지 못했어요'; return; }
+      openModal('<h3 class="mtitle">📥 이 저장으로 바꿀까요?</h3>'
+        +'<div class="mbody">'
+          +(parsed.nick?'<b class="hl">'+esc(parsed.nick)+'</b><br>':'')
+          +esc(backupSummary(parsed.data))
+          +(parsed.at?'<br><span style="color:#8fb9c6">저장 시각: '+esc(new Date(parsed.at).toLocaleString('ko-KR'))+'</span>':'')
+          +'<br><br>지금 계정 데이터가 위 내용으로 <span class="tl">바뀌어요</span>. 되돌릴 수 없어요.</div>',
+        '이 코드로 바꾸기','취소',function(){
+          applySaveData(parsed.data);
+          toast('📥 저장 코드를 불러왔어요');
+        });
+    });
+  });
+}
+
+/* ---------- 서버(클라우드) 세이브 ---------- */
+var cloudState={busy:false, timer:null, again:false, againOpts:null, lastAt:0, lastOk:null, lastMsg:'', failCount:0};
+function cloudClock(ts){
+  try{
+    var d=new Date(ts), now=new Date();
+    var t=pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+    if(d.getFullYear()!==now.getFullYear()||d.getMonth()!==now.getMonth()||d.getDate()!==now.getDate()) return (d.getMonth()+1)+'/'+d.getDate()+' '+t;
+    return t;
+  }catch(e){ return ''; }
+}
+function readCloudJson(key){ try{ return JSON.parse(localStorage.getItem(key)||'null'); }catch(e){ return null; } }
+function writeCloudJson(key,val){ try{ if(val==null) localStorage.removeItem(key); else localStorage.setItem(key,JSON.stringify(val)); }catch(e){} }
+function cloudFetch(opts, ms, url){
+  return new Promise(function(resolve,reject){
+    var done=false;
+    var ac=(typeof AbortController!=='undefined')? new AbortController() : null;
+    if(ac && !opts.keepalive) opts.signal=ac.signal;
+    var timer=setTimeout(function(){
+      if(done) return; done=true;
+      try{ if(ac) ac.abort(); }catch(e){}
+      reject(new Error('timeout'));
+    }, ms||12000);
+    fetch(url||GAME_API, opts).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(j){
+      if(done) return; done=true; clearTimeout(timer); resolve(j);
+    },function(e){
+      if(done) return; done=true; clearTimeout(timer); reject(e);
+    });
+  });
+}
+function cloudLoadGame(nickKey){
+  var url=GAME_API+'?action=loadGame&nickKey='+encodeURIComponent(nickKey)+'&_='+Date.now();
+  return cloudFetch({method:'GET', cache:'no-store'}, 15000, url).then(function(json){
+    if(!json || json.ok===false) throw new Error((json&&json.error)||'서버 응답 오류');
+    return json;
+  });
+}
+function cloudSchedule(delay){
+  if(!curAcct.k) return;
+  if(cloudState.timer) clearTimeout(cloudState.timer);
+  cloudState.timer=setTimeout(function(){
+    cloudState.timer=null;
+    cloudPushNow();
+  }, delay==null?CLOUD_DEBOUNCE_MS:delay);
+}
+function cloudPushNow(opts){
+  opts=opts||{};
+  if(!curAcct.k) return;
+  if(cloudState.busy){ cloudState.again=true; cloudState.againOpts=opts; return; }
+  var acc=readAccounts()[curAcct.k];
+  if(!acc || !acc.hash){ return; }
+  var payload={
+    action:'saveGame',
+    nickKey:curAcct.k,
+    nick:acc.nick,
+    salt:acc.salt||'',
+    hash:acc.hash,
+    saveJson:JSON.stringify(collectSaveData())
+  };
+  /* 비밀번호를 바꾼 뒤 서버 해시 교체가 아직 안 됐으면 기존 해시로 확인 + 새 해시 전달 */
+  var pend=readCloudJson(CLOUD_PW_KEY);
+  if(pend && pend.k===curAcct.k && pend.prevHash && pend.newHash){
+    payload.hash=pend.prevHash; payload.newSalt=pend.newSalt; payload.newHash=pend.newHash;
+  }
+  cloudState.busy=true; cloudState.lastMsg='';
+  renderCloudStat();
+  var req={method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload)};
+  if(opts.keepalive) req.keepalive=true;
+  cloudFetch(req, 15000).then(function(json){
+    cloudState.busy=false;
+    if(json && json.ok!==false){
+      cloudState.lastAt=Date.now(); cloudState.lastOk=true; cloudState.lastMsg=''; cloudState.failCount=0;
+      writeCloudJson(CLOUD_META_KEY, {k:curAcct.k, at:cloudState.lastAt});
+      if(pend && pend.k===curAcct.k) writeCloudJson(CLOUD_PW_KEY, null);
+    }else{
+      cloudState.lastOk=false;
+      cloudState.lastMsg=(json&&json.error)||'서버 오류';
+      /* 비밀번호 변경분이 이미 서버에 반영돼 있었으면(응답 유실) 남은 변경 표시를 지우고 한 번 더 저장 */
+      if(pend && pend.k===curAcct.k && /비밀번호가 맞지 않아/.test(cloudState.lastMsg)){
+        writeCloudJson(CLOUD_PW_KEY, null);
+        cloudState.again=true; cloudState.againOpts={};
+      }
+    }
+    renderCloudStat();
+    if(cloudState.again){
+      cloudState.again=false;
+      var o=cloudState.againOpts||{}; cloudState.againOpts=null;
+      cloudPushNow(o);
+    }
+  },function(){
+    cloudState.busy=false;
+    cloudState.lastOk=false;
+    cloudState.lastMsg=opts.keepalive?'':(cloudState.lastMsg||'네트워크 오류');
+    cloudState.failCount++;
+    renderCloudStat();
+    if(cloudState.again){
+      cloudState.again=false;
+      var o2=cloudState.againOpts||{}; cloudState.againOpts=null;
+      cloudPushNow(o2);
+    }else if(!opts.keepalive && cloudState.failCount<=3){
+      cloudSchedule(12000*cloudState.failCount);
+    }
+  });
+}
+function cloudStatText(){
+  if(!curAcct.k) return {cls:'', text:'로그인하면 서버에 자동 저장돼요'};
+  if(cloudState.busy) return {cls:'', text:'☁️ 서버에 저장하는 중…'};
+  if(cloudState.lastOk===true) return {cls:'ok', text:'☁️ 서버 저장 완료 · '+cloudClock(cloudState.lastAt)};
+  if(cloudState.lastOk===false) return {cls:'err', text:'⚠️ 서버 저장 실패 · '+(cloudState.lastMsg||'네트워크 오류')+(cloudState.failCount?' · 잠시 후 다시 시도해요':'')};
+  var m=readCloudJson(CLOUD_META_KEY);
+  if(m && m.k===curAcct.k && m.at) return {cls:'ok', text:'☁️ 마지막 서버 저장 · '+cloudClock(m.at)};
+  return {cls:'', text:'☁️ 바뀐 내용은 몇 초 안에 자동으로 서버에 저장돼요'};
+}
+function renderCloudStat(){
+  var el=$('cloudStat'); if(!el) return;
+  var st=cloudStatText();
+  el.className='bstat'+(st.cls?' '+st.cls:'');
+  el.textContent=st.text;
+  var b=$('btnCloudSave'); if(b){ b.disabled=!!cloudState.busy; b.textContent=cloudState.busy?'☁️ 저장 중…':'☁️ 지금 서버에 저장'; }
+}
+function renderBackupCard(){
+  var el=$('backupWrap'); if(!el) return;
+  el.innerHTML='<div class="bcard">'
+    +'<div class="bcard-tip">기기를 바꾸거나 저장이 지워졌을 때 <b>같은 닉네임·비밀번호</b>로 로그인하면 서버 저장을 자동으로 불러와요. 저장 코드는 비밀번호 없이 데이터만 담은 백업이에요.</div>'
+    +'<div class="bbtns"><button class="bk primary" id="btnCopyCode">📋 내 저장 코드 복사</button><button class="bk" id="btnImportCode">📥 저장 코드 불러오기</button></div>'
+    +'<div class="bbtns"><button class="bk cloud" id="btnCloudSave">☁️ 지금 서버에 저장</button></div>'
+    +'<div class="bstat" id="cloudStat"></div>'
+    +'</div>';
+  var c=$('btnCopyCode'); if(c) c.addEventListener('click',onCopySaveCode);
+  var im=$('btnImportCode'); if(im) im.addEventListener('click',onOpenImportModal);
+  var cs=$('btnCloudSave'); if(cs) cs.addEventListener('click',function(){
+    if(!curAcct.k){ toast('먼저 로그인해 주세요'); return; }
+    cloudPushNow();
+    toast('☁️ 서버에 저장을 시작했어요');
+  });
+  renderCloudStat();
+}
+/* 서버 저장본을 이 기기 계정으로 받아들인다 (로그인 성공 후) */
+function adoptServerSave(k,nick,res){
+  return new Promise(function(resolve){
+    var obj=null;
+    try{ obj=JSON.parse(res.saveJson||'{}'); }catch(e){ obj=null; }
+    var data={};
+    if(obj && typeof obj==='object'){
+      var src=(obj.data && typeof obj.data==='object')?obj.data:obj;
+      for(var i=0;i<FIELDS.length;i++){
+        var f=FIELDS[i];
+        if(Object.prototype.hasOwnProperty.call(src,f) && fieldTypeOk(f,src[f])) data[f]=src[f];
+      }
+    }
+    var acc=readAccounts();
+    acc[k]={nick:normNick(res.nick||nick), salt:res.salt, hash:res.hash, created:Date.now(), updated:Date.now()};
+    writeAccounts(acc);
+    var pre=acctPrefix(k);
+    FIELDS.forEach(function(f){
+      if(Object.prototype.hasOwnProperty.call(data,f)){
+        try{ localStorage.setItem(pre+f, JSON.stringify(data[f])); }catch(e){}
+      }
+    });
+    resolve(data);
   });
 }
 
@@ -2591,6 +2973,7 @@ function renderMe(){
     +'<div class="slot"><div class="si">⛴️</div><div class="sn">선박</div><div class="sv">'+vesselName()+'</div></div>';
   slots.innerHTML=sh;
   renderRank();
+  renderBackupCard();
 }
 function rivalRows(){
   var best=S.stats.best, ct=S.stats.catch, lv=S.level;
@@ -3574,13 +3957,14 @@ function startGame(noIntro){
     if(document.hidden){
       stopLoop();
       S.lastSeen=Date.now(); save('lastSeen');
+      try{ cloudPushNow({keepalive:true}); }catch(e){}
     }else{
       refreshTide(); refreshCond(); renderHud();
       var g=Date.now()-(S.lastSeen||0);
       if(g>60000) settle(g); else { startLoop(); }
     }
   });
-  window.addEventListener('pagehide',function(){ S.lastSeen=Date.now(); save('lastSeen'); });
+  window.addEventListener('pagehide',function(){ S.lastSeen=Date.now(); save('lastSeen'); try{ cloudPushNow({keepalive:true}); }catch(e){} });
   setInterval(function(){
     var d=kstToday();
     if(TIDE&&TIDE.date!==d){ refreshTide(); }
