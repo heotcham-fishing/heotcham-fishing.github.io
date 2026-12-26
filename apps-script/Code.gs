@@ -1955,6 +1955,12 @@ function gameStamp_() {
   return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');
 }
 
+/* 시트가 날짜값으로 바꿔 저장한 칸(updatedAt)도 'yyyy-MM-dd HH:mm:ss' 로 돌려준다 */
+function gameStampOut_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm:ss');
+  return str(v);
+}
+
 function normGameKey_(v) {
   return String(v == null ? '' : v).trim().toLowerCase().slice(0, GAME_LIMITS.nickKey);
 }
@@ -2015,7 +2021,7 @@ function handleLoadGame_(rawKey) {
     salt: str(v[C_GAME.salt]),
     hash: str(v[C_GAME.hash]),
     saveJson: String(v[C_GAME.saveJson] == null ? '' : v[C_GAME.saveJson]),
-    updatedAt: str(v[C_GAME.updatedAt])
+    updatedAt: gameStampOut_(v[C_GAME.updatedAt])
   };
 }
 
