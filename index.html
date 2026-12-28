@@ -1121,6 +1121,103 @@
   .dex-mfoot .btn-primary { width: 100%; padding: 11px; font-size: 13.5px; }
   .dex-mfoot .btn-danger { width: 100%; padding: 9px; }
   .dex-mnote { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 8px; line-height: 1.45; }
+
+  /* ===== 🗳️ 회원 투표 (투표별 참여 명단 공개) ===== */
+  .nav-grid.compact .nav-tab.vote-tab { padding-left: 2px; padding-right: 2px; letter-spacing: -0.5px; font-size: 10.5px; }
+  .nav-tab.vote-tab { position: relative; overflow: visible; }
+  .nav-badge {
+    position: absolute; top: -6px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px;
+    border-radius: 999px; background: #e11d48; color: #fff; border: 1.5px solid #fff;
+    font-size: 9.5px; font-weight: 900; line-height: 14px; text-align: center; letter-spacing: 0;
+    box-shadow: 0 1px 3px rgba(225, 29, 72, 0.35); pointer-events: none;
+  }
+  .vote-sub { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+  .vote-empty { text-align: center; background: var(--card-soft); border: 1px dashed var(--border); border-radius: 14px; padding: 22px 14px; margin-top: 10px; }
+  .vote-empty-ico { font-size: 28px; line-height: 1; margin-bottom: 6px; }
+  .vote-empty strong { display: block; font-size: 14px; font-weight: 800; letter-spacing: -0.3px; }
+  .vote-empty p { margin: 5px 0 0; font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.5; word-break: keep-all; }
+  .vote-card {
+    border: 1px solid var(--border); border-radius: 14px; padding: 12px 12px 11px;
+    background: #fff; margin-top: 10px; min-width: 0;
+  }
+  .vote-card.open { border-color: #c9e8e3; box-shadow: 0 1px 3px rgba(15, 118, 110, 0.08); }
+  .vote-card.closed { background: var(--card-soft); }
+  .vote-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .vote-title { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.35; word-break: keep-all; min-width: 0; }
+  .vote-status { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 2px 8px; margin-top: 1px; white-space: nowrap; }
+  .vote-status.open { background: var(--badge-open-bg); color: var(--badge-open-text); }
+  .vote-status.closed { background: #e9ecef; color: #6b7582; }
+  .vote-desc { font-size: 12.5px; color: var(--pill-text); font-weight: 700; margin-top: 5px; line-height: 1.5; white-space: pre-wrap; word-break: keep-all; }
+  .vote-deadline {
+    margin-top: 9px; background: var(--card-soft); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; font-size: 11.5px; font-weight: 700; color: var(--pill-text); line-height: 1.45;
+  }
+  .vote-card.closed .vote-deadline { background: #fff; }
+  .vote-deadline b { font-weight: 800; color: var(--text); }
+  .vote-remain { display: block; margin-top: 3px; font-size: 12px; font-weight: 800; color: var(--teal-dark); font-variant-numeric: tabular-nums; }
+  .vote-remain.soon { color: #c2410c; }
+  .vote-remain.done { color: var(--muted); font-weight: 700; }
+  .vote-actions { margin-top: 10px; }
+  .vote-btn-main { width: 100%; padding: 13px 12px; font-size: 15px; border-radius: 11px; letter-spacing: -0.2px; }
+  .vote-login-hint { font-size: 10.5px; color: var(--muted); font-weight: 700; text-align: center; margin-top: 6px; line-height: 1.45; }
+  .vote-done-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #f2faf9; border: 1px solid #d5ebe7; border-radius: 11px; padding: 10px 11px;
+  }
+  .vote-done-text { font-size: 12.5px; font-weight: 800; color: #0a6b60; line-height: 1.4; min-width: 0; word-break: keep-all; }
+  .vote-done-text small { display: block; font-weight: 700; color: var(--pill-text); font-size: 10.5px; margin-top: 2px; word-break: break-all; }
+  .vote-cancel-btn { flex: 0 0 auto; white-space: nowrap; }
+  .vote-opt-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .vote-opt {
+    display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+    border: 1px solid var(--border); background: #fff; border-radius: 11px; padding: 9px 10px;
+    font-family: inherit; color: var(--text); cursor: pointer;
+  }
+  .vote-opt:active { transform: translateY(1px); }
+  .vote-opt:disabled { cursor: default; opacity: 0.9; }
+  .vote-opt.mine { border-color: var(--teal); background: #f2faf9; }
+  .vote-opt.closed { cursor: default; background: var(--card-soft); }
+  .vote-opt-main { flex: 1; min-width: 0; }
+  .vote-opt-lab { font-size: 13px; font-weight: 800; word-break: keep-all; line-height: 1.35; }
+  .vote-opt-mine { display: inline-block; font-size: 9px; font-weight: 800; color: #fff; background: var(--teal); border-radius: 5px; padding: 1px 5px; margin-left: 5px; vertical-align: 1px; }
+  .vote-opt-cnt { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--teal-dark); white-space: nowrap; }
+  .vote-bar { height: 5px; border-radius: 999px; background: #e6ecec; overflow: hidden; margin-top: 5px; }
+  .vote-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0f766e 0%, #2aa198 100%); }
+  .vote-opt-cancel { margin-top: 8px; }
+  .vote-list-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 13px; }
+  .vote-list-head h4 { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: -0.3px; }
+  .vote-list-head h4 span { color: var(--teal-dark); margin-left: 2px; }
+  .vote-list-head em { font-style: normal; font-size: 10px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .vote-list { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; }
+  .vote-row {
+    display: flex; align-items: center; gap: 7px; background: var(--card-soft);
+    border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 700; min-width: 0;
+  }
+  .vote-row.me { background: #e7f5f3; border: 1px solid #c9e8e3; }
+  .vote-no { flex: 0 0 20px; text-align: right; font-size: 10px; font-weight: 800; color: #b3bac3; }
+  .vote-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; letter-spacing: -0.2px; }
+  .vote-src { flex: 0 0 auto; font-size: 9px; font-weight: 800; color: #9a6b2f; background: #fdf6ec; border: 1px solid #f1e4cf; border-radius: 4px; padding: 0 4px; line-height: 1.5; }
+  .vote-opt-tag { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; color: var(--badge-open-text); background: var(--badge-open-bg); border-radius: 4px; padding: 0 5px; line-height: 1.5; }
+  .vote-time { flex: 0 0 auto; font-size: 9.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .vote-more { margin-top: 6px; width: 100%; }
+  .vote-list-empty { margin-top: 7px; text-align: center; background: var(--card-soft); border: 1px dashed var(--border); border-radius: 10px; padding: 12px 10px; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+  .vote-foot { margin-top: 12px; font-size: 10.5px; color: var(--muted); font-weight: 700; text-align: center; line-height: 1.55; word-break: keep-all; }
+  /* 관리자 */
+  .vote-adm { margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card-soft); padding: 0 10px; }
+  .vote-adm > summary { cursor: pointer; list-style: none; padding: 9px 0; font-size: 12px; font-weight: 800; color: var(--teal-dark); }
+  .vote-adm > summary::-webkit-details-marker { display: none; }
+  .vote-adm > summary::after { content: '▾'; float: right; color: var(--muted); }
+  .vote-adm[open] > summary::after { content: '▴'; }
+  .vote-adm-body { padding: 0 0 10px; }
+  .vote-card .vote-adm { background: #fff; }
+  .vote-adm h5 { margin: 10px 0 5px; font-size: 11px; font-weight: 800; color: var(--pill-text); }
+  .vote-adm .field-label { margin-top: 10px; font-size: 12px; }
+  .vote-adm input, .vote-adm textarea, .vote-adm select { font-size: 12.5px; padding: 8px 9px; }
+  .vote-adm-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .vote-adm-row .btn-soft, .vote-adm-row .btn-primary { padding: 7px 10px; font-size: 11.5px; }
+  .vote-adm-row select { flex: 0 1 130px; width: auto; min-width: 90px; }
+  .vote-adm-row textarea { flex: 1 1 100%; width: 100%; }
+  .vote-adm-note { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-top: 5px; line-height: 1.45; word-break: keep-all; }
 </style>
 </head>
 <body>
@@ -1194,6 +1291,7 @@
     <button class="nav-tab" data-tab="my" onclick="switchTab('my')">내 신청</button>
     <button class="nav-tab" data-tab="goods" onclick="switchTab('goods')">팀복·굿즈</button>
     <button class="nav-tab dex-tab" data-tab="dex" onclick="switchTab('dex')">🐟 낚시도감</button>
+    <button class="nav-tab vote-tab" data-tab="vote" onclick="switchTab('vote')">🗳️ 회원 투표<span class="nav-badge hidden" id="voteTabBadge">0</span></button>
     <button class="nav-tab" data-tab="kings" data-staff="1" onclick="switchTab('kings')">출조왕</button>
     <button class="nav-tab" data-tab="rules" data-staff="1" onclick="switchTab('rules')">회칙</button>
     <button class="nav-tab" data-tab="account" data-staff="1" onclick="switchTab('account')">계정</button>
@@ -1565,6 +1663,42 @@
     </div>
     <div id="dexGrid"></div>
   </section>
+
+  <section id="tab-vote" class="card hidden">
+    <div class="section-row">
+      <div>
+        <h2 class="section-title" style="margin:0;">🗳️ 회원 투표</h2>
+        <div class="vote-sub">헛챔질러 회원 누구나 참여 · 전체 투표자 명단 실시간 공개</div>
+      </div>
+      <button type="button" class="btn-soft" onclick="voteRefresh()">↻ 새로고침</button>
+    </div>
+    <div id="voteNotice" class="dex-notice hidden"></div>
+    <div id="voteList"></div>
+    <div id="voteFoot" class="vote-foot">투표는 회원 4자리 PIN으로 본인 확인 후 기록됩니다 · 참여는 취소할 수 있어요</div>
+
+    <details class="vote-adm hidden" id="voteAdminFold" ontoggle="onVoteAdminFoldToggle(this)">
+      <summary>🛠 운영진 · 새 투표 만들기 / 관리</summary>
+      <div class="vote-adm-body">
+        <form id="voteForm" onsubmit="submitVoteForm(event)">
+          <div id="voteFormModeText" class="vote-adm-note" style="margin-top:0;"></div>
+          <label class="field-label" for="vfTitle">투표 제목 *</label>
+          <input id="vfTitle" type="text" maxlength="80" placeholder="예: 9월1일 수요일 쭈꾸미 인원조사" required autocomplete="off">
+          <label class="field-label" for="vfDesc">안내 문구</label>
+          <input id="vfDesc" type="text" maxlength="200" placeholder="예: 인원만 조사입니다" autocomplete="off">
+          <label class="field-label" for="vfDeadline">마감일시 (한국 시간) *</label>
+          <input id="vfDeadline" type="datetime-local" required>
+          <label class="field-label" for="vfOptions">투표 항목 (한 줄에 하나씩 · 최대 8개)</label>
+          <textarea id="vfOptions" rows="3" placeholder="참여한다">참여한다</textarea>
+          <div class="vote-adm-note">항목이 1개면 <b>원클릭 참여 버튼</b> 하나로, 2개 이상이면 선택지 목록으로 표시됩니다. 참여·취소는 로그인한 회원 이름과 PIN으로 확인합니다.</div>
+          <div class="vote-adm-row" style="margin-top:10px;">
+            <button type="submit" class="btn-primary" id="vfSubmitBtn">투표 열기</button>
+            <button type="button" class="btn-soft hidden" id="vfCancelEditBtn" onclick="cancelVoteEdit()">수정 취소</button>
+          </div>
+        </form>
+      </div>
+    </details>
+  </section>
+
 </main>
 
 <div class="modal-backdrop" id="tripModal" onclick="if(event.target===this) closeModal('tripModal')">
@@ -2003,7 +2137,8 @@ const API_IDEMPOTENT_ACTIONS = {
   getAll: 1, getGoods: 1, applyTrip: 1, cancelTrip: 1, editParticipant: 1, updateAttendance: 1,
   editTrip: 1, deleteTrip: 1, addTrip: 1, deleteParticipant: 1, refreshAll: 1,
   upsertMember: 1, deleteMember: 1, editGoodsOrder: 1, deleteGoodsOrder: 1, updateGoodsPaid: 1,
-  getDex: 1, saveDexEntry: 1, deleteDexEntry: 1
+  getDex: 1, saveDexEntry: 1, deleteDexEntry: 1,
+  getVotes: 1, voteCast: 1, voteCancel: 1, voteEdit: 1, voteSetStatus: 1, voteAddVoters: 1
 };
 // 시트(Apps Script)로 쓰기 요청. text/plain 이어야 CORS preflight 없이 전송된다.
 // Lock timeout 이거나 잠깐 끊긴 네트워크 오류면 잠시 쉬었다가 최대 3번 다시 보낸다.
@@ -2062,6 +2197,7 @@ async function refreshData() {
   const ok = await syncFromSheet();
   syncGoods(true);
   syncDexFromSheet();
+  voteSync();
   renderAll();
   showToast(ok ? '새로고침 완료' : '시트 연동에 실패했습니다 (저장된 데이터 표시 중)');
 }
@@ -2334,6 +2470,7 @@ async function submitPinModal() {
     renderAll();
     updateGuestBar();
     if (typeof dexOnPinLogin === 'function') { try { dexOnPinLogin(loggedName, pin); } catch (e) { console.warn('dexOnPinLogin', e); } }
+    if (typeof voteOnPinLogin === 'function') { try { voteOnPinLogin(loggedName, pin); } catch (e) { console.warn('voteOnPinLogin', e); } }
     if (tripId) {
       const t = loadStore().trips.find(x => x.id === tripId);
       if (t) {
@@ -2422,13 +2559,14 @@ function switchTab(tab) {
   // 일반 회원에게는 없는 화면(출조 등록·출조왕·회칙·전체 명부)으로는 들어가지 않는다
   if (!isStaff() && MEMBER_HIDDEN_TABS.indexOf(tab) >= 0) tab = 'trips';
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  ['trips','register','my','kings','rules','account','members','goods','dex'].forEach(t => {
+  ['trips','register','my','kings','rules','account','members','goods','dex','vote'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
   });
   if (tab === 'account') renderAccount();
   if (tab === 'register') renderRegisterHeader();
   if (tab === 'goods') { renderGoodsSizeOptions(); updateGoodsPreview(); renderGoods(); syncGoods(true); }
   if (tab === 'dex') { renderDex(); dexSyncThrottled(); }
+  if (tab === 'vote') { renderVote(); voteSyncThrottled(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -5654,6 +5792,7 @@ function renderAll() {
   renderGoods();
   updateGuestBar();
   renderDex();
+  renderVote();
 }
 /* ?trip=출조ID — 공유 받은 바로가기 링크로 들어오면 그 출조 상세를 한 번만 자동으로 연다 */
 const _urlTripId = (function () {
@@ -6603,8 +6742,752 @@ async function askDeleteDexEntry() {
   }
 }
 
+/* ================================================================== */
+/* 🗳️ 회원 투표 — 투표별 참여 명단 공개                                  */
+/*   · 시트 '회원투표'(투표 정의) / '회원투표 참여'(참여 명단)            */
+/*   · Apps Script action: getVotes, voteCast, voteCancel, voteCreate, */
+/*     voteEdit, voteSetStatus, voteAddVoters                          */
+/*   · getVotes 가 아직 배포되지 않았거나 실패해도 다른 탭은 그대로 동작한다  */
+/* ================================================================== */
+const VOTE_CACHE_KEY = 'hc_votes_cache_v1';
+
+let votePolls = [];            // [{ id, title, description, deadline, status, closed, closedReason, mode, options:[{id,label}], total, createdAt, createdBy }]
+let voteBallots = [];          // [{ pollId, voterName, voterKey, optionId, optionLabel, source, votedAt }]
+let voteReady = false;         // getVotes 백엔드 사용 가능 여부
+let voteNotReady = '';         // '' | 'unreleased' | 'error'
+let voteUpdatedAt = '';
+let voteServerSkew = 0;        // 서버 시각 - 기기 시각 (남은 시간 계산용)
+let voteLastTry = 0;
+let voteLoadState = 'idle';    // idle | loading
+let voteBusy = false;          // 투표 요청 처리 중 (버튼 잠금)
+let votePinCache = { name: '', pin: '' };   // 이 페이지 세션에서만 쓰는 PIN (로그인 직후 기억)
+let votePinWaiter = null;      // PIN 확인을 기다리는 { ok, fail }
+let votePending = null;        // 로그인 후 바로 실행할 { pollId, optionId }
+let voteEditId = '';           // 수정 중인 투표 id
+let voteTickTimer = null;
+let voteExpirySyncAt = 0;
+let _voteListSig = '';
+const voteAdmOpen = {};        // 투표별 [관리자 도구] 펼침 상태
+const voteAddDrafts = {};      // 투표별 [참여자 추가] 입력 중인 글
+const voteAddOpts = {};        // 투표별 [참여자 추가] 대상 항목 선택
+
+/* ---------------- 작은 도우미 ---------------- */
+/* 회원 이름 표기가 제각각이라('이정연 82. 평택' = '이정연/82/평택') 한글 이름 + 출생연도 두 자리로 사람 키를 만든다 */
+function voteKeyOf(raw) {
+  var s = String(raw === null || raw === undefined ? '' : raw).replace(/[\u2665\u2661]/g, ' ');
+  var hm = s.match(/[가-힣]{2,6}/);
+  var name = hm ? hm[0] : s.replace(/[^A-Za-z]/g, '').toLowerCase();
+  var year = '';
+  var y4 = s.match(/(?:^|\D)(\d{4})(?=\D|$)/);
+  if (y4) {
+    year = y4[1].slice(-2);
+  } else {
+    var y2 = s.match(/(?:^|\D)(\d{2})(?=\D|$)/);
+    if (y2) year = y2[1];
+  }
+  return name + '|' + year;
+}
+function voteSameKey(a, b) {
+  if (!a || !b) return false;
+  var pa = String(a).split('|');
+  var pb = String(b).split('|');
+  if (!pa[0] || pa[0] !== pb[0]) return false;
+  if (pa[1] && pb[1]) return pa[1] === pb[1];
+  return true;
+}
+function voteDeadlineMs(p) {
+  var s = String((p && p.deadline) || '').trim().replace(' ', 'T');
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s)) return NaN;
+  var hasSec = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(s);
+  var d = new Date(s.slice(0, hasSec ? 19 : 16) + (hasSec ? '+09:00' : ':00+09:00'));
+  return d.getTime();
+}
+function voteNowMs() { return Date.now() + voteServerSkew; }
+function voteIsClosed(p) {
+  if (!p) return true;
+  if (p.closed === true || p.status === '마감') return true;
+  var dl = voteDeadlineMs(p);
+  return isFinite(dl) && voteNowMs() > dl;
+}
+function voteRemainText(ms) {
+  if (!isFinite(ms)) return '';
+  if (ms <= 0) return '마감 시간이 지났습니다';
+  var sec = Math.floor(ms / 1000);
+  var d = Math.floor(sec / 86400); sec -= d * 86400;
+  var h = Math.floor(sec / 3600); sec -= h * 3600;
+  var m = Math.floor(sec / 60); sec -= m * 60;
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  if (d > 0) return '남은 시간 ' + d + '일 ' + p2(h) + ':' + p2(m) + ':' + p2(sec);
+  return '남은 시간 ' + h + '시간 ' + p2(m) + '분 ' + p2(sec) + '초';
+}
+function voteFmtDeadline(s) {
+  var raw = String(s || '').trim();
+  var m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[T ](\d{1,2}):(\d{2})/);
+  if (!m) return raw;
+  var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]), h = Number(m[4]), mi = m[5];
+  var day = WEEKDAYS[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()];
+  return y + '년 ' + mo + '월 ' + d + '일 (' + day + ') ' + ('0' + h).slice(-2) + ':' + mi;
+}
+function voteShortTime(s) {
+  var t = String(s || '').trim();
+  var m = t.match(/^\d{4}-(\d{1,2})-(\d{1,2})[T ](\d{1,2}):(\d{2})/);
+  if (!m) return t;
+  return Number(m[1]) + '/' + Number(m[2]) + ' ' + ('0' + m[3]).slice(-2) + ':' + m[4];
+}
+function voteKstInputValue(ms) {
+  // datetime-local 입력칸에 넣을 'YYYY-MM-DDTHH:MM' (한국 시간)
+  try {
+    var parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(new Date(ms));
+    var o = {};
+    parts.forEach(function (x) { o[x.type] = x.value; });
+    if (o.year && o.month && o.day && o.hour && o.minute) return o.year + '-' + o.month + '-' + o.day + 'T' + o.hour + ':' + o.minute;
+  } catch (e) {}
+  var d = new Date(ms);
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
+function voteEscId(id) { return String(id || '').replace(/[^A-Za-z0-9_\-]/g, ''); }
+
+/* ---------------- 데이터 정리 · 캐시 ---------------- */
+function voteNormPoll(p) {
+  if (!p) return null;
+  var id = voteEscId(p.id);
+  if (!id) return null;
+  var opts = [];
+  if (Array.isArray(p.options)) {
+    p.options.forEach(function (o, i) {
+      if (typeof o === 'string') { if (o) opts.push({ id: 'o' + (i + 1), label: o }); return; }
+      if (o && o.label) opts.push({ id: String(o.id || ('o' + (i + 1))), label: String(o.label) });
+    });
+  }
+  if (!opts.length) opts = [{ id: 'o1', label: '참여한다' }];
+  return {
+    id: id,
+    title: String(p.title || ''),
+    description: String(p.description || ''),
+    deadline: String(p.deadline || ''),
+    status: (String(p.status || '').replace(/\s+/g, '') === '마감') ? '마감' : '진행중',
+    closed: !!p.closed,
+    closedReason: String(p.closedReason || ''),
+    mode: String(p.mode || '기명'),
+    options: opts,
+    createdAt: String(p.createdAt || ''),
+    createdBy: String(p.createdBy || ''),
+    updatedAt: String(p.updatedAt || '')
+  };
+}
+function voteNormBallot(b) {
+  if (!b || !b.pollId) return null;
+  var voterName = String(b.voterName || '').trim();
+  if (!voterName) return null;
+  return {
+    pollId: String(b.pollId),
+    voterName: voterName,
+    voterKey: String(b.voterKey || voteKeyOf(voterName)),
+    optionId: String(b.optionId || 'o1'),
+    optionLabel: String(b.optionLabel || ''),
+    source: String(b.source || '사이트'),
+    votedAt: String(b.votedAt || '')
+  };
+}
+function voteLoadCache() {
+  try {
+    var raw = lsGet(VOTE_CACHE_KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (o && Array.isArray(o.polls)) {
+      votePolls = o.polls.map(voteNormPoll).filter(Boolean);
+      voteBallots = (o.ballots || []).map(voteNormBallot).filter(Boolean);
+      voteUpdatedAt = o.updatedAt || '';
+    }
+  } catch (e) {}
+}
+function voteSaveCache() {
+  try {
+    lsSet(VOTE_CACHE_KEY, JSON.stringify({ polls: votePolls, ballots: voteBallots.slice(0, 3000), updatedAt: voteUpdatedAt, at: Date.now() }));
+  } catch (e) {}
+}
+function voteApplyPayload(res) {
+  if (res && Array.isArray(res.polls)) {
+    var prev = {};
+    votePolls.forEach(function (p) { prev[p.id] = p; });
+    votePolls = res.polls.map(voteNormPoll).filter(Boolean);
+    voteBallots = (Array.isArray(res.ballots) ? res.ballots : []).map(voteNormBallot).filter(Boolean);
+    voteUpdatedAt = res.updatedAt || '';
+    if (res.serverNow) {
+      var st = Date.parse(String(res.serverNow).replace(' ', 'T') + '+09:00');
+      if (isFinite(st)) voteServerSkew = st - Date.now();
+    }
+    voteReady = true;
+    voteNotReady = '';
+    voteSaveCache();
+  }
+  voteRenderBadge();
+}
+function votePollById(id) {
+  for (var i = 0; i < votePolls.length; i++) if (votePolls[i].id === id) return votePolls[i];
+  return null;
+}
+function voteBallotsOf(pollId) {
+  return voteBallots.filter(function (b) { return b.pollId === pollId; });
+}
+function voteFindMine(pollId, me) {
+  if (!me) return null;
+  var myKey = voteKeyOf(me);
+  var list = voteBallotsOf(pollId);
+  for (var i = 0; i < list.length; i++) {
+    if (voteSameKey(myKey, list[i].voterKey) || voteSameKey(myKey, voteKeyOf(list[i].voterName))) return list[i];
+  }
+  return null;
+}
+function voteCountsOf(p, ballots) {
+  var m = {};
+  (p.options || []).forEach(function (o) { m[o.id] = 0; });
+  (ballots || []).forEach(function (b) { if (m[b.optionId] === undefined) m[b.optionId] = 0; m[b.optionId]++; });
+  return m;
+}
+function voteSortedPolls() {
+  return votePolls.slice().sort(function (a, b) {
+    var ca = voteIsClosed(a) ? 1 : 0, cb = voteIsClosed(b) ? 1 : 0;
+    if (ca !== cb) return ca - cb;
+    if (!ca) return String(a.deadline).localeCompare(String(b.deadline));   // 진행 중: 마감 임박 순
+    return String(b.deadline).localeCompare(String(a.deadline));           // 마감: 최근 마감 순
+  });
+}
+function voteOpenCount() {
+  return votePolls.filter(function (p) { return !voteIsClosed(p); }).length;
+}
+function voteRenderBadge() {
+  var el = document.getElementById('voteTabBadge');
+  if (!el) return;
+  var n = voteOpenCount();
+  el.textContent = n > 9 ? '9+' : String(n);
+  el.classList.toggle('hidden', n <= 0);
+}
+
+/* ---------------- 불러오기 ---------------- */
+async function voteSync() {
+  var url = getApiUrl();
+  voteLastTry = Date.now();
+  if (!url) { voteReady = false; voteNotReady = 'error'; renderVote(); return false; }
+  voteLoadState = 'loading';
+  try {
+    var res = await fetch(url + '?action=getVotes', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var json = await res.json();
+    if (json && json.ok !== false && Array.isArray(json.polls)) {
+      voteApplyPayload(json);
+      voteLoadState = 'idle';
+      renderVote();
+      return true;
+    }
+    voteReady = false;
+    voteNotReady = (json && Array.isArray(json.trips)) ? 'unreleased' : 'error';
+  } catch (e) {
+    console.warn('투표 불러오기 실패:', e);
+    voteReady = false;
+    voteNotReady = 'error';
+  }
+  voteLoadState = 'idle';
+  renderVote();
+  return false;
+}
+function voteSyncThrottled() {
+  if (voteLoadState === 'loading') return;
+  if (voteLastTry && Date.now() - voteLastTry < 6000) return;
+  voteSync();
+}
+function voteRefresh() {
+  if (voteLoadState === 'loading') { showToast('투표를 불러오는 중이에요…'); return; }
+  voteSync().then(function (ok) { showToast(ok ? '투표 현황을 새로 불러왔어요' : '투표를 불러오지 못했어요'); });
+}
+function voteBoot() {
+  voteLoadCache();
+  voteRenderBadge();
+  renderVote();
+  voteInitTimer();
+  voteSync();
+}
+
+/* 초마다: 남은 시간 갱신, 투표 탭이 보일 때만 10초 이상 지났으면 새로 불러오기(실시간 명단) */
+function voteInitTimer() {
+  if (voteTickTimer) return;
+  voteTickTimer = setInterval(function () {
+    voteTick();
+    try {
+      var sec = document.getElementById('tab-vote');
+      if (!sec || sec.classList.contains('hidden')) return;
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      if (voteLoadState === 'loading' || voteBusy || votePinWaiter) return;
+      if (voteLastTry && Date.now() - voteLastTry < 10000) return;
+      voteSync();
+    } catch (e) {}
+  }, 1000);
+}
+function voteTick() {
+  var els = document.querySelectorAll('#voteList [data-dl]');
+  if (!els.length) return;
+  var now = voteNowMs();
+  var anyExpired = false;
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i];
+    if (el.getAttribute('data-closed') === '1') continue;
+    var dl = Number(el.getAttribute('data-dl'));
+    if (!isFinite(dl)) continue;
+    var left = dl - now;
+    if (left <= 0) {
+      anyExpired = true;
+      el.classList.add('done');
+      el.textContent = '⏰ 마감 시간이 지났습니다';
+    } else {
+      el.textContent = '⏳ ' + voteRemainText(left);
+      el.classList.toggle('soon', left < 6 * 3600 * 1000);
+    }
+  }
+  if (anyExpired && Date.now() - voteExpirySyncAt > 15000) {
+    voteExpirySyncAt = Date.now();
+    setTimeout(function () { voteSync(); }, 600);
+  }
+}
+
+/* ---------------- PIN 본인 확인 (기존 PIN 모달 재사용) ---------------- */
+function voteHandleError(err) {
+  var msg = String((err && err.message) || err || '투표 처리에 실패했습니다');
+  if (/PIN/i.test(msg)) votePinCache = { name: '', pin: '' };
+  if (/알 수 없는 action|HTTP 404|투표 조회를 지원/.test(msg)) { voteReady = false; voteNotReady = 'error'; }
+  showToast(msg);
+  console.warn('회원 투표 API 오류:', err);
+}
+function voteEnsurePin() {
+  return new Promise(function (resolve, reject) {
+    var me = profileName();
+    if (!me) { reject(new Error('먼저 4자리 PIN으로 로그인해 주세요')); return; }
+    if (votePinCache.name && sameMember(votePinCache.name, me) && /^\d{4}$/.test(votePinCache.pin)) {
+      resolve(votePinCache.pin); return;
+    }
+    var done = false;
+    function finish(isOk, val) {
+      if (done) return;
+      done = true;
+      if (votePinWaiter) votePinWaiter = null;
+      if (isOk) resolve(val); else reject(new Error(val));
+    }
+    votePinWaiter = { ok: function (pin) { finish(true, pin); }, fail: function (msg) { finish(false, msg || 'PIN 확인이 취소되었습니다'); } };
+    openPinModal(me);
+    var opened = false;
+    var iv = setInterval(function () {
+      if (done) { clearInterval(iv); return; }
+      var el = document.getElementById('pinModal');
+      var isOpen = !!(el && el.classList.contains('open'));
+      if (isOpen) { opened = true; return; }
+      if (opened) { clearInterval(iv); finish(false, 'PIN 확인이 취소되었습니다'); }
+    }, 350);
+  });
+}
+/* submitPinModal 이 PIN 인증에 성공하면 호출하는 연결고리 (build_vote.py 가 심는 1줄 훅이 부른다) */
+function voteOnPinLogin(name, pin) {
+  var nm = String(name || '').trim();
+  var pn = String(pin || '');
+  if (!nm || !/^\d{4}$/.test(pn)) return;
+  votePinCache = { name: nm, pin: pn };
+  if (votePinWaiter) { var w = votePinWaiter; votePinWaiter = null; w.ok(pn); return; }
+  if (votePending) {
+    var pd = votePending; votePending = null;
+    setTimeout(function () { voteDoCast(pd.pollId, pd.optionId); }, 200);
+    return;
+  }
+  renderVote();
+}
+
+/* ---------------- 참여 · 취소 ---------------- */
+function voteClickCast(pollId, optionId) {
+  if (voteBusy) return;
+  var p = votePollById(pollId);
+  if (!p) return;
+  if (voteIsClosed(p)) { showToast('마감된 투표입니다'); return; }
+  if (!voteReady && !votePolls.length) { showToast('투표 저장소가 아직 준비 중이에요'); return; }
+  var optId = optionId || (p.options[0] && p.options[0].id) || 'o1';
+  var me = profileName();
+  if (!me) {
+    // 로그인(PIN) 후 누른 버튼을 그대로 이어서 참여한다
+    votePending = { pollId: pollId, optionId: optId };
+    openNickPick(null);
+    return;
+  }
+  voteDoCast(pollId, optId);
+}
+async function voteDoCast(pollId, optionId) {
+  if (voteBusy) return;
+  var p = votePollById(pollId);
+  if (!p) return;
+  if (voteIsClosed(p)) { showToast('마감된 투표입니다'); return; }
+  voteBusy = true; renderVote();
+  try {
+    var me = profileName();
+    var pin = await voteEnsurePin();
+    var res = await apiPost('voteCast', { pollId: pollId, optionId: optionId, name: me, pin: pin });
+    voteApplyPayload(res);
+    if (res && res.mode === 'already') showToast('이미 참여한 투표예요 ✓');
+    else if (res && res.mode === 'update') showToast('선택을 바꿨어요');
+    else showToast('✓ ' + (p.title || '투표') + ' 참여 완료!');
+  } catch (err) {
+    voteHandleError(err);
+  } finally {
+    voteBusy = false; renderVote();
+  }
+}
+async function voteAskCancel(pollId) {
+  if (voteBusy) return;
+  var p = votePollById(pollId);
+  if (!p) return;
+  if (voteIsClosed(p)) { showToast('마감된 투표는 취소할 수 없습니다'); return; }
+  if (!confirm('「' + p.title + '」 참여를 취소할까요?')) return;
+  voteBusy = true; renderVote();
+  try {
+    var me = profileName();
+    var pin = await voteEnsurePin();
+    var res = await apiPost('voteCancel', { pollId: pollId, name: me, pin: pin });
+    voteApplyPayload(res);
+    showToast(res && res.mode === 'none' ? '참여 기록이 없었어요' : '참여를 취소했어요');
+  } catch (err) {
+    voteHandleError(err);
+  } finally {
+    voteBusy = false; renderVote();
+  }
+}
+
+/* ---------------- 관리자 (운영진) ---------------- */
+function voteAdmToggle(pollId, open) {
+  voteAdmOpen[pollId] = !!open;
+}
+function voteDraftAdd(pollId, val) {
+  voteAddDrafts[pollId] = String(val || '');
+}
+function voteAddOptSet(pollId, val) {
+  voteAddOpts[pollId] = String(val || '');
+}
+function onVoteAdminFoldToggle(el) {
+  if (!el || !el.open) return;
+  var dl = document.getElementById('vfDeadline');
+  if (dl && !dl.value && !voteEditId) dl.value = voteKstInputValue(Date.now() + 7 * 86400000);
+}
+function updateVoteFormUI() {
+  var fold = document.getElementById('voteAdminFold');
+  if (!fold) return;
+  var t = document.getElementById('voteFormModeText');
+  var btn = document.getElementById('vfSubmitBtn');
+  var cancel = document.getElementById('vfCancelEditBtn');
+  if (voteEditId) {
+    if (t) t.textContent = '✏️ 투표 수정 중 — 제목·안내·마감시간을 고칠 수 있어요. 참여자가 이미 있으면 항목은 바꿀 수 없습니다.';
+    if (btn) btn.textContent = '수정 저장';
+    if (cancel) cancel.classList.remove('hidden');
+  } else {
+    if (t) t.textContent = '투표를 열면 회원 화면의 [🗳️ 회원 투표] 탭에 바로 표시됩니다.';
+    if (btn) btn.textContent = '투표 열기';
+    if (cancel) cancel.classList.add('hidden');
+  }
+}
+function voteResetForm(keepOpen) {
+  voteEditId = '';
+  var t = document.getElementById('vfTitle'); if (t) t.value = '';
+  var d = document.getElementById('vfDesc'); if (d) d.value = '';
+  var o = document.getElementById('vfOptions'); if (o) o.value = '참여한다';
+  var dl = document.getElementById('vfDeadline');
+  if (dl) dl.value = voteKstInputValue(Date.now() + 7 * 86400000);
+  updateVoteFormUI();
+  var fold = document.getElementById('voteAdminFold');
+  if (fold && keepOpen) fold.open = true;
+}
+function cancelVoteEdit() {
+  voteResetForm(true);
+  showToast('수정을 취소했어요');
+}
+function voteAdminEdit(pollId) {
+  var p = votePollById(pollId);
+  if (!p) return;
+  if (!isStaff()) { showToast('운영진만 수정할 수 있습니다'); return; }
+  voteEditId = pollId;
+  var t = document.getElementById('vfTitle'); if (t) t.value = p.title || '';
+  var d = document.getElementById('vfDesc'); if (d) d.value = p.description || '';
+  var o = document.getElementById('vfOptions'); if (o) o.value = (p.options || []).map(function (x) { return x.label; }).join('\n');
+  var dl = document.getElementById('vfDeadline');
+  if (dl) dl.value = String(p.deadline || '').replace(' ', 'T').slice(0, 16);
+  var fold = document.getElementById('voteAdminFold');
+  if (fold) fold.open = true;
+  updateVoteFormUI();
+  try { fold.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  if (t) setTimeout(function () { try { t.focus(); } catch (e) {} }, 300);
+  showToast('아래 [운영진 · 새 투표 만들기] 칸에서 고친 뒤 저장하세요');
+}
+async function submitVoteForm(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  if (voteBusy) return;
+  var me = profileName();
+  if (!me) { showToast('운영진 PIN으로 로그인해 주세요'); openNickPick(null); return; }
+  if (!isStaff()) { showToast('운영진만 투표를 만들 수 있습니다'); return; }
+  var title = String((document.getElementById('vfTitle') || {}).value || '').trim();
+  var desc = String((document.getElementById('vfDesc') || {}).value || '').trim();
+  var dlRaw = String((document.getElementById('vfDeadline') || {}).value || '').trim();
+  var optsRaw = String((document.getElementById('vfOptions') || {}).value || '');
+  if (!title) { showToast('투표 제목을 입력해 주세요'); return; }
+  if (!dlRaw) { showToast('마감일시를 정해 주세요'); return; }
+  var opts = optsRaw.split(/\n+/).map(function (s) { return s.replace(/\s+/g, ' ').trim(); }).filter(function (s) { return !!s; });
+  if (!opts.length) opts = ['참여한다'];
+  if (opts.length > 8) { showToast('항목은 최대 8개까지 넣을 수 있어요'); return; }
+  var deadline = dlRaw.replace('T', ' ').slice(0, 16);
+  var editing = voteEditId;
+  var btn = document.getElementById('vfSubmitBtn');
+  var oldLabel = btn ? btn.textContent : '';
+  voteBusy = true;
+  if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+  try {
+    var pin = await voteEnsurePin();
+    var payload = { name: me, pin: pin, poll: { title: title, description: desc, deadline: deadline, options: opts } };
+    var res;
+    if (editing) { payload.pollId = editing; res = await apiPost('voteEdit', payload); }
+    else { res = await apiPost('voteCreate', payload); }
+    voteApplyPayload(res);
+    voteResetForm(true);
+    if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
+    showToast(editing ? '투표를 수정했어요' : '🗳️ 새 투표를 열었어요');
+  } catch (err) {
+    voteHandleError(err);
+    if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
+  } finally {
+    voteBusy = false;
+    updateVoteFormUI();
+    renderVote();
+  }
+}
+async function voteAdminSetStatus(pollId, status) {
+  if (voteBusy) return;
+  var p = votePollById(pollId);
+  if (!p) return;
+  var me = profileName();
+  if (!me) { showToast('운영진 PIN으로 로그인해 주세요'); openNickPick(null); return; }
+  var toClose = status === '마감';
+  var msg = toClose
+    ? '「' + p.title + '」 투표를 마감할까요?\n마감하면 참여·취소가 막힙니다.'
+    : '「' + p.title + '」 투표를 다시 열까요?';
+  if (!confirm(msg)) return;
+  voteBusy = true; renderVote();
+  try {
+    var pin = await voteEnsurePin();
+    var res = await apiPost('voteSetStatus', { name: me, pin: pin, pollId: pollId, status: status });
+    voteApplyPayload(res);
+    showToast(toClose ? '투표를 마감했어요' : '투표를 다시 열었어요');
+  } catch (err) {
+    voteHandleError(err);
+  } finally {
+    voteBusy = false; renderVote();
+  }
+}
+async function voteAdminAddVoters(pollId) {
+  if (voteBusy) return;
+  var p = votePollById(pollId);
+  if (!p) return;
+  var me = profileName();
+  if (!me) { showToast('운영진 PIN으로 로그인해 주세요'); openNickPick(null); return; }
+  var names = String(voteAddDrafts[pollId] || '').split(/[\n,]+/).map(function (s) { return s.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  if (!names.length) { showToast('추가할 이름을 입력해 주세요'); return; }
+  var sel = document.getElementById('voteAddOpt_' + pollId);
+  var optionId = (sel && sel.value) || voteAddOpts[pollId] || 'o1';
+  voteBusy = true; renderVote();
+  try {
+    var pin = await voteEnsurePin();
+    var res = await apiPost('voteAddVoters', { name: me, pin: pin, pollId: pollId, optionId: optionId, names: names });
+    voteAddDrafts[pollId] = '';
+    voteApplyPayload(res);
+    var added = res && typeof res.added === 'number' ? res.added : 0;
+    var skipped = res && typeof res.skipped === 'number' ? res.skipped : 0;
+    showToast('명단에 ' + added + '명 추가' + (skipped ? ' (이미 있던 ' + skipped + '명 제외)' : ''));
+  } catch (err) {
+    voteHandleError(err);
+  } finally {
+    voteBusy = false; renderVote();
+  }
+}
+
+/* ---------------- 그리기 ---------------- */
+function renderVoteNotice() {
+  var el = document.getElementById('voteNotice');
+  if (!el) return;
+  if (voteReady) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+  var msg;
+  if (voteNotReady === 'unreleased') msg = '🗳️ 투표 저장소가 아직 열리지 않았어요. 운영진이 서버를 업데이트하면 자동으로 연결됩니다.';
+  else if (voteLoadState === 'loading' || voteNotReady === '') msg = '투표를 불러오는 중이에요…';
+  else msg = '투표를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+  el.innerHTML = '<span>' + msg + '</span><button type="button" class="btn-soft" onclick="voteRefresh()">다시 시도</button>';
+  el.classList.remove('hidden');
+}
+function voteListRowHtml(b, idx, me, showOptLabel) {
+  var mine = me && (voteSameKey(voteKeyOf(me), b.voterKey) || voteSameKey(voteKeyOf(me), voteKeyOf(b.voterName)));
+  var src = (b.source && b.source !== '사이트') ? '<span class="vote-src">' + escapeHtml(b.source) + '</span>' : '';
+  var opt = showOptLabel ? '<span class="vote-opt-tag">' + escapeHtml(b.optionLabel || '') + '</span>' : '';
+  var tm = (b.source && b.source !== '사이트') ? '' : '<span class="vote-time">' + escapeHtml(voteShortTime(b.votedAt)) + '</span>';
+  return '<div class="vote-row' + (mine ? ' me' : '') + '">' +
+    '<span class="vote-no">' + (idx + 1) + '</span>' +
+    '<span class="vote-name">' + escapeHtml(b.voterName) + (mine ? ' <small style="color:var(--teal-dark);font-weight:800;">(나)</small>' : '') + '</span>' +
+    src + opt + tm +
+    '</div>';
+}
+function voteCardHtml(p, me) {
+  var closed = voteIsClosed(p);
+  var ballots = voteBallotsOf(p.id);
+  var mine = voteFindMine(p.id, me);
+  var opts = p.options || [];
+  var single = opts.length === 1;
+  var total = ballots.length;
+  var dlMs = voteDeadlineMs(p);
+  var counts = voteCountsOf(p, ballots);
+  var staff = isStaff();
+  var pid = escapeHtml(p.id);
+  var h = '';
+
+  h += '<div class="vote-card ' + (closed ? 'closed' : 'open') + '" data-vote-card="' + pid + '">';
+  h += '<div class="vote-top"><h3 class="vote-title">' + escapeHtml(p.title) + '</h3>' +
+       '<span class="vote-status ' + (closed ? 'closed' : 'open') + '">' + (closed ? '마감' : '진행 중') + '</span></div>';
+  if (p.description) h += '<div class="vote-desc">' + escapeHtml(p.description) + '</div>';
+
+  h += '<div class="vote-deadline">🕒 마감 <b>' + escapeHtml(voteFmtDeadline(p.deadline)) + '</b>';
+  if (!closed && isFinite(dlMs)) {
+    h += '<span class="vote-remain" data-dl="' + dlMs + '" data-closed="0">⏳ ' + escapeHtml(voteRemainText(dlMs - voteNowMs())) + '</span>';
+  } else {
+    var why = (p.status === '마감') ? '운영진이 마감한 투표입니다' : '마감 시간이 지났습니다';
+    if (p.closed && p.closedReason && p.closedReason !== '운영진 마감' && p.closedReason !== '마감 시간 경과') why = p.closedReason;
+    h += '<span class="vote-remain done" data-closed="1">' + escapeHtml(why) + '</span>';
+  }
+  h += '</div>';
+
+  /* 투표 버튼 / 결과 */
+  if (single) {
+    var o = opts[0];
+    var cnt = counts[o.id] || 0;
+    if (!closed) {
+      if (mine) {
+        h += '<div class="vote-actions"><div class="vote-done-box">' +
+          '<div class="vote-done-text">✓ 참여 완료<small>' + escapeHtml(mine.voterName) + ' 님</small></div>' +
+          '<button type="button" class="btn-soft vote-cancel-btn" onclick="voteAskCancel(\'' + pid + '\')"' + (voteBusy ? ' disabled' : '') + '>참여 취소</button>' +
+          '</div></div>';
+      } else {
+        h += '<div class="vote-actions">' +
+          '<button type="button" class="btn-primary vote-btn-main" onclick="voteClickCast(\'' + pid + '\', \'' + escapeHtml(o.id) + '\')"' + (voteBusy ? ' disabled' : '') + '>' + escapeHtml(o.label) + '</button>' +
+          (me ? '<div class="vote-login-hint">' + escapeHtml(me) + ' 님으로 1초 참여 · 누르면 바로 기록됩니다</div>'
+              : '<div class="vote-login-hint">이름을 누르고 4자리 PIN으로 확인하면 바로 참여됩니다</div>') +
+          '</div>';
+      }
+    } else {
+      h += '<div class="vote-actions"><div class="vote-done-box">' +
+        '<div class="vote-done-text">' + (mine ? '✓ 나도 참여했어요' : '이 투표는 마감됐어요') +
+        '<small>' + (mine ? escapeHtml(mine.voterName) + ' · ' + escapeHtml(mine.optionLabel || o.label) : '참여 ' + total + '명') + '</small></div>' +
+        '</div></div>';
+    }
+  } else {
+    // 항목이 여러 개인 투표: 선택지 목록 + 득표 막대
+    h += '<div class="vote-opt-list">';
+    opts.forEach(function (op) {
+      var c = counts[op.id] || 0;
+      var pct = total > 0 ? Math.round(c * 100 / total) : 0;
+      var isMine = mine && mine.optionId === op.id;
+      var attrs = closed
+        ? ' disabled class="vote-opt closed' + (isMine ? ' mine' : '') + '"'
+        : ' onclick="voteClickCast(\'' + pid + '\', \'' + escapeHtml(op.id) + '\')"' + (voteBusy ? ' disabled' : '') + ' class="vote-opt' + (isMine ? ' mine' : '') + '"';
+      h += '<button type="button"' + attrs + '>' +
+        '<span class="vote-opt-main"><span class="vote-opt-lab">' + escapeHtml(op.label) + (isMine ? '<span class="vote-opt-mine">내 선택</span>' : '') + '</span>' +
+        '<span class="vote-bar"><span class="vote-bar-fill" style="display:block;width:' + pct + '%"></span></span></span>' +
+        '<span class="vote-opt-cnt">' + c + '표</span></button>';
+    });
+    h += '</div>';
+    if (!closed && mine) {
+      h += '<div class="vote-opt-cancel"><button type="button" class="btn-soft" onclick="voteAskCancel(\'' + pid + '\')"' + (voteBusy ? ' disabled' : '') + '>내 참여 취소</button></div>';
+    } else if (!closed && !me) {
+      h += '<div class="vote-login-hint">이름을 누르고 4자리 PIN으로 확인하면 바로 참여됩니다</div>';
+    }
+  }
+
+  /* 전체 투표자 명단 (실시간 공개) */
+  if (single) {
+    h += '<div class="vote-list-head"><h4>참여 명단<span>' + total + '명</span></h4><em>실시간 공개</em></div>';
+    if (!total) {
+      h += '<div class="vote-list-empty">' + (closed ? '참여한 회원이 없습니다' : '아직 참여한 회원이 없어요. 첫 번째로 참여해 보세요!') + '</div>';
+    } else {
+      h += '<div class="vote-list">' + ballots.map(function (b, i) { return voteListRowHtml(b, i, me, false); }).join('') + '</div>';
+    }
+  } else {
+    h += '<div class="vote-list-head"><h4>투표자 명단<span>' + total + '명</span></h4><em>실시간 공개</em></div>';
+    if (!total) {
+      h += '<div class="vote-list-empty">' + (closed ? '참여한 회원이 없습니다' : '아직 참여한 회원이 없어요.') + '</div>';
+    } else {
+      h += '<div class="vote-list">' + ballots.map(function (b, i) { return voteListRowHtml(b, i, me, true); }).join('') + '</div>';
+    }
+  }
+
+  /* 운영진 도구 */
+  if (staff) {
+    var openAttr = voteAdmOpen[p.id] ? ' open' : '';
+    h += '<details class="vote-adm vote-adm-in"' + openAttr + ' ontoggle="voteAdmToggle(\'' + pid + '\', this.open)">' +
+      '<summary>🛠 운영진 도구</summary><div class="vote-adm-body">' +
+      '<div class="vote-adm-row">' +
+        '<button type="button" class="btn-soft" onclick="voteAdminSetStatus(\'' + pid + '\', \'' + (closed ? '진행중' : '마감') + '\')"' + (voteBusy ? ' disabled' : '') + '>' + (closed ? '다시 열기' : '마감하기') + '</button>' +
+        '<button type="button" class="btn-soft" onclick="voteAdminEdit(\'' + pid + '\')">내용 수정</button>' +
+      '</div>' +
+      '<h5>카톡 등으로 받은 참여자 추가</h5>' +
+      (opts.length > 1 ? '<div class="vote-adm-row"><select id="voteAddOpt_' + pid + '" onchange="voteAddOptSet(\'' + pid + '\', this.value)">' + opts.map(function (op) { return '<option value="' + escapeHtml(op.id) + '"' + (voteAddOpts[p.id] === op.id ? ' selected' : '') + '>' + escapeHtml(op.label) + '</option>'; }).join('') + '</select></div>' : '') +
+      '<div class="vote-adm-row" style="margin-top:5px;">' +
+        '<textarea rows="2" placeholder="이름을 한 줄에 하나씩 (예: 홍길동/85/평택)" oninput="voteDraftAdd(\'' + pid + '\', this.value)">' + escapeHtml(voteAddDrafts[p.id] || '') + '</textarea>' +
+        '<button type="button" class="btn-soft" onclick="voteAdminAddVoters(\'' + pid + '\')"' + (voteBusy ? ' disabled' : '') + '>명단에 추가</button>' +
+      '</div>' +
+      '<div class="vote-adm-note">이미 같은 분이 있으면(이름+출생연도 기준) 중복으로 넣지 않습니다.</div>' +
+      '</div></details>';
+  }
+
+  h += '</div>';
+  return h;
+}
+function renderVote() {
+  var box = document.getElementById('voteList');
+  if (!box) return;
+  var me = profileName();
+  var staff = isStaff();
+  renderVoteNotice();
+  voteRenderBadge();
+  var fold = document.getElementById('voteAdminFold');
+  if (fold) {
+    fold.classList.toggle('hidden', !staff);
+    if (!staff) fold.open = false;
+  }
+  updateVoteFormUI();
+
+  var polls = voteSortedPolls();
+  var html;
+  if (!polls.length) {
+    if (!voteReady && (voteLoadState === 'loading' || voteNotReady === '')) {
+      html = '<div class="vote-empty"><div class="vote-empty-ico">⏳</div><strong>투표를 불러오는 중이에요…</strong></div>';
+    } else {
+      html = '<div class="vote-empty"><div class="vote-empty-ico">🗳️</div><strong>진행 중인 투표가 없어요</strong><p>' +
+        (staff ? '아래 [운영진 · 새 투표 만들기]에서 새 투표를 열어 보세요.' : '운영진이 새 투표를 열면 여기에 표시됩니다.') + '</p></div>';
+    }
+  } else {
+    html = polls.map(function (p) { return voteCardHtml(p, me); }).join('');
+  }
+  // 내용이 그대로면 DOM을 다시 그리지 않는다 (관리자 입력칸에 타이핑 중에 새로고침이 덮어쓰지 않게)
+  var sig = JSON.stringify({
+    r: voteReady, nr: voteNotReady, b: voteBusy, me: me, st: staff,
+    p: polls.map(function (p) { return [p.id, p.title, p.description, p.deadline, p.status, voteIsClosed(p), p.closedReason, p.options.map(function (o) { return o.id + ':' + o.label; }).join('|')]; }),
+    v: voteBallots, d: voteAddDrafts, o: voteAddOpts
+  });
+  if (sig !== _voteListSig) {
+    box.innerHTML = html;
+    _voteListSig = sig;
+    voteTick();
+  }
+}
+
 ensureMemberId();
-const APP_BUILD_VERSION = '20261226_1130';
+const APP_BUILD_VERSION = '20261228_2100';
 function checkAppVersionNeedsReload() {
   try {
     const cur = localStorage.getItem('hc_app_build');
@@ -6636,6 +7519,7 @@ if (!checkAppVersionNeedsReload()) {
   syncFromSheet().then(function () { openTripFromUrl(); });
   syncGoods(true);
   dexBoot();
+  voteBoot();
 }
 </script>
 
