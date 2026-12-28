@@ -74,6 +74,10 @@ function doGet(e) {
     if (action === 'getDex') {
       return jsonOut(handleGetDex_());
     }
+    // 회원 투표 (code_gs_vote_patch.js)
+    if (action === 'getVotes') {
+      return jsonOut(handleGetVotes_());
+    }
     // 선상낚시 게임 서버 세이브 (게임세이브 시트)
     if (action === 'loadGame') {
       return jsonOut(handleLoadGame_(e && e.parameter ? e.parameter.nickKey : ''));
@@ -156,6 +160,15 @@ function handleAction(body) {
   if (action === 'deleteDexEntry') {
     return handleDeleteDexEntry_(body);
   }
+
+  // 회원 투표 (code_gs_vote_patch.js) — voteCreate·voteEdit·voteSetStatus·voteAddVoters 는 운영진 PIN 확인
+  if (action === 'getVotes')      return handleGetVotes_();
+  if (action === 'voteCast')      return handleVoteCast_(body);
+  if (action === 'voteCancel')    return handleVoteCancel_(body);
+  if (action === 'voteCreate')    return handleVoteCreate_(body);
+  if (action === 'voteEdit')      return handleVoteEdit_(body);
+  if (action === 'voteSetStatus') return handleVoteSetStatus_(body);
+  if (action === 'voteAddVoters') return handleVoteAddVoters_(body);
 
   // 선상낚시 게임 서버 세이브 (게임세이브 시트)
   if (action === 'loadGame') {
@@ -2084,4 +2097,702 @@ function handleSaveGame_(body) {
 
   sheet.getRange(row, 1, 1, GAME_HEADERS.length).setValues([[key, nick, nextSalt, nextHash, saveJson, stamp]]);
   return { ok: true, action: 'saveGame', created: false, nick: nick, updatedAt: stamp };
+}
+
+/**
+ * 헛챔질러 통합 출조 일정표 — 회원 투표 API 추가분 (v1 · 2026-12-28)
+ * 시트: 1cO4Si_g42tIHqTEuzKM4om4AUdfNvqGC9SMyLzl0jl4
+ *   · 탭 '회원투표'      — 투표 정의 (A1:J1 머리말)   sheetId 178680586
+ *   · 탭 '회원투표 참여' — 투표별 참여 명단 (A1:I1 머리말) sheetId 480817475
+ *
+ * ─────────────────────────────────────────────────────────────────────
+ * ① 이 파일은 앱스 스크립트 프로젝트(joungyoen1@gmail.com)의 Code.gs 맨 아래에
+ *    "그대로 붙여넣기"만 하면 되는 추가 코드다. (Code.gs 기존 코드는 고치지 않는다)
+ *
+ * ② 단, 아래 두 곳에 라우팅 8줄을 넣어 주어야 동작한다.
+ *    (정확한 위치는 README_카리나_투표배포.md 의 'Code.gs 병합' 참고)
+ *
+ *    [doGet]  getDex 블록 바로 아래에:
+ *        if (action === 'getVotes') {
+ *          return jsonOut(handleGetVotes_());
+ *        }
+ *
+ *    [handleAction]  deleteDexEntry 블록 바로 아래, var ctx = openContext(); 위에:
+ *        if (action === 'getVotes')     return handleGetVotes_();
+ *        if (action === 'voteCast')     return handleVoteCast_(body);
+ *        if (action === 'voteCancel')   return handleVoteCancel_(body);
+ *        if (action === 'voteCreate')   return handleVoteCreate_(body);
+ *        if (action === 'voteEdit')     return handleVoteEdit_(body);
+ *        if (action === 'voteSetStatus') return handleVoteSetStatus_(body);
+ *        if (action === 'voteAddVoters') return handleVoteAddVoters_(body);
+ *
+ * ③ GET  ?action=getVotes
+ *         -> { ok:true, action:'getVotes', polls:[…], ballots:[…], serverNow, updatedAt }
+ *    POST { action:'voteCast',      pollId, optionId, name, pin }     // 참여 (같은 항목이면 이미 참여)
+ *         { action:'voteCancel',    pollId, name, pin }               // 참여 취소
+ *         { action:'voteCreate',    name, pin, poll:{ title, description, deadline, options:[…] } }  // 운영진
+ *         { action:'voteEdit',      name, pin, pollId, poll:{ … } }   // 운영진 (참여자가 있으면 항목은 못 바꿈)
+ *         { action:'voteSetStatus', name, pin, pollId, status:'마감'|'진행중' }  // 운영진
+ *         { action:'voteAddVoters', name, pin, pollId, optionId, names:[…], source? }  // 운영진 (카톡 참여자 일괄 추가)
+ *         -> 위 POST 응답은 모두 최신 { ok:true, action, polls, ballots, serverNow, updatedAt, … } 를 함께 돌려준다.
+ *
+ * ④ PIN 검증은 기존 loginWithPin·낚시도감(saveDexEntry) 과 똑같은 방식이다.
+ *    (기존 Code.gs 의 findMemberRecord → pinLockLeftMs → pinMatches → pinFailAdd/pinFailClear)
+ *    · '전체 회원 명부' F열(PIN)에 'h1:sha256hex' 로 저장된 해시를 pinMatches() 로 비교
+ *    · 5회 연속 틀리면 10분 잠금 (PIN_MAX_FAILS / PIN_LOCK_MS, 로그인·도감과 잠금 카운터 공유)
+ *    · 운영진 동작(voteCreate/voteEdit/voteSetStatus/voteAddVoters)은 isStaffRole(역할) 까지 확인
+ *    · 응답에는 PIN 값·해시를 절대 내려보내지 않는다
+ *
+ * ⑤ '회원투표' 탭이 아예 없으면 이 코드가 새로 만들고, 그때만 첫 투표(9월1일 쭈꾸미 인원조사)와
+ *    카톡 참여자 13명을 초기 등록한다. 탭이 이미 있으면(이 작업에서 2026-12-28 에 만들어 둠)
+ *    시트 내용은 건드리지 않는다.
+ *
+ * ⑥ 중복 집계 방지 — 회원 이름은 표기가 제각각이라('이정연 82. 평택' = '이정연/82/평택' = '이정연82평택')
+ *    이름의 한글 부분 + 출생연도 두 자리로 사람 키(voterKey, 예: '이정연|82')를 만든다.
+ *    한쪽에 출생연도가 없으면 이름이 같을 때 같은 사람으로 본다 (예: '백민경' = '백민경/81/경기').
+ *    같은 투표에서 같은 키는 한 표로만 센다.
+ * ─────────────────────────────────────────────────────────────────────
+ */
+
+/* ------------------------------------------------------------------ */
+/* 회원 투표 — 상수                                                    */
+/* ------------------------------------------------------------------ */
+
+const SHEET_VOTE_POLLS = '회원투표';
+const SHEET_VOTE_BALLOTS = '회원투표 참여';
+
+/* 시트 1행 머리말과 같은 순서 */
+const VOTE_POLL_HEADERS = ['id', 'title', 'description', 'deadline', 'status', 'mode', 'options', 'createdAt', 'createdBy', 'updatedAt'];
+const VOTE_BALLOT_HEADERS = ['pollId', 'pollTitle', 'voterName', 'voterKey', 'optionId', 'optionLabel', 'source', 'votedAt', 'memo'];
+
+/* 열 위치(0부터) — 머리말과 같은 순서 */
+const C_VOTE_POLL = { id: 0, title: 1, description: 2, deadline: 3, status: 4, mode: 5, options: 6, createdAt: 7, createdBy: 8, updatedAt: 9 };
+const C_VOTE_BALLOT = { pollId: 0, pollTitle: 1, voterName: 2, voterKey: 3, optionId: 4, optionLabel: 5, source: 6, votedAt: 7, memo: 8 };
+
+const VOTE_MAX_OPTIONS = 8;
+const VOTE_OPTION_SEP = ' | ';
+
+/* 첫 투표 — '회원투표' 탭을 새로 만들 때만 이 값으로 채운다 */
+const VOTE_SEED_POLL = {
+  id: 'p_20261228_jukkumi0901',
+  title: '9월1일 수요일 쭈꾸미 인원조사',
+  description: '인원만 조사입니다',
+  deadline: '2027-01-02 23:55',
+  status: '진행중',
+  mode: '기명',
+  options: ['참여한다']
+};
+
+/* 기존 카톡 투표 참여자 13명 (초기 반영) */
+const VOTE_SEED_VOTERS = [
+  '김영배/81/공도',
+  '김요한/79/서울',
+  '김준혁/93/평택고덕',
+  '김현회/73/평택',
+  '박선우/72/죽백동',
+  '박태민/86/죽백동',
+  '배승한/95/공도',
+  '백민경/81/경기',
+  '염인호/87/평택',
+  '이윤미/77/안성',
+  '이정연/82/평택',
+  '장민영/79/평택팽성',
+  '최현/76/당진'
+];
+
+/* ------------------------------------------------------------------ */
+/* 회원 투표 — 작은 도우미                                             */
+/* ------------------------------------------------------------------ */
+
+function voteStamp_() {
+  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');
+}
+
+function voteMinute_() {
+  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+}
+
+function newVotePollId_() {
+  return 'p_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmmss') + '_' + Math.floor(Math.random() * 9000 + 1000);
+}
+
+/* 한 줄 문자열로 정리하고 길이를 자른다 (줄바꿈은 공백으로) */
+function voteClean_(v, maxLen) {
+  var s = str(v).replace(/\s+/g, ' ').trim();
+  if (maxLen && s.length > maxLen) s = s.slice(0, maxLen);
+  return s;
+}
+
+/* 시트 칸의 날짜/시간 값 → 'yyyy-MM-dd HH:mm:ss' 문자열 */
+function voteStampFromCell_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime())) {
+    return Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm:ss');
+  }
+  return str(v);
+}
+
+/* 마감일시 정리: 'YYYY-MM-DD HH:MM' (또는 datetime-local 의 'YYYY-MM-DDTHH:MM') → 'YYYY-MM-DD HH:MM' */
+function voteNormalizeDeadline_(raw) {
+  var s = str(raw).replace('T', ' ').trim();
+  var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})/);
+  if (!m) return '';
+  var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]), h = Number(m[4]), mi = Number(m[5]);
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59) return '';
+  var dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return '';
+  return ('0000' + y).slice(-4) + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2) + ' ' + ('0' + h).slice(-2) + ':' + ('0' + mi).slice(-2);
+}
+
+/* 시트의 마감일시 칸 → 'YYYY-MM-DD HH:MM' */
+function voteDeadlineFromCell_(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime())) {
+    return Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm');
+  }
+  return voteNormalizeDeadline_(str(v)) || str(v).trim();
+}
+
+/* 사람 키: 이름의 한글 부분 + 출생연도 두 자리  (예: '이정연 82. 평택' → '이정연|82') */
+function voteKey_(rawName) {
+  var s = String(rawName === null || rawName === undefined ? '' : rawName).replace(/[\u2665\u2661]/g, ' ');
+  var hm = s.match(/[가-힣]{2,6}/);
+  var name = hm ? hm[0] : s.replace(/[^A-Za-z]/g, '').toLowerCase();
+  var year = '';
+  var y4 = s.match(/(?:^|\D)(\d{4})(?=\D|$)/);
+  if (y4) {
+    year = y4[1].slice(-2);
+  } else {
+    var y2 = s.match(/(?:^|\D)(\d{2})(?=\D|$)/);
+    if (y2) year = y2[1];
+  }
+  return name + '|' + year;
+}
+
+/* 같은 사람인가 — 이름이 같고, 양쪽 다 출생연도가 있으면 연도까지 같아야 한다 */
+function voteSameVoter_(a, b) {
+  if (!a || !b) return false;
+  var pa = String(a).split('|');
+  var pb = String(b).split('|');
+  if (!pa[0] || pa[0] !== pb[0]) return false;
+  if (pa[1] && pb[1]) return pa[1] === pb[1];
+  return true;
+}
+
+/* 항목 목록 → 시트 한 칸 문자열 ('참여한다' / '참여한다 | 불참한다') */
+function voteEncodeOptions_(labels) {
+  return labels.join(VOTE_OPTION_SEP);
+}
+
+/* 항목 라벨 목록 정리 (1~8개, 각 40자, 중복 제거, '|' 는 '/' 로) */
+function voteOptionLabels_(raw) {
+  var arr;
+  if (Object.prototype.toString.call(raw) === '[object Array]') arr = raw;
+  else arr = str(raw).split(/[\n|]+/);
+  var out = [];
+  for (var i = 0; i < arr.length; i++) {
+    var s = voteClean_(str(arr[i]).replace(/\|/g, '/'), 40);
+    if (s && out.indexOf(s) < 0) out.push(s);
+    if (out.length >= VOTE_MAX_OPTIONS) break;
+  }
+  if (!out.length) out.push('참여한다');
+  return out;
+}
+
+/* 시트 한 칸 문자열 → [{ id:'o1', label:'참여한다' }, …] — 항목 id 는 순서(o1, o2 …) */
+function voteDecodeOptions_(raw) {
+  var s = str(raw);
+  var parts = s ? s.split(/\s*[|\n]\s*/) : [];
+  var out = [];
+  for (var i = 0; i < parts.length; i++) {
+    var label = voteClean_(parts[i], 40);
+    if (label) out.push({ id: 'o' + (out.length + 1), label: label });
+    if (out.length >= VOTE_MAX_OPTIONS) break;
+  }
+  if (!out.length) out.push({ id: 'o1', label: '참여한다' });
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* 시트 열기 / 읽기                                                    */
+/* ------------------------------------------------------------------ */
+
+/* 탭을 열고(없으면 만들고) 머리말(1행)을 채운다. 새로 만든 탭이면 created:true */
+function voteOpenSheet_(ss, name, headers) {
+  var sheet = ss.getSheetByName(name);
+  var madeNew = false;
+  if (!sheet) {
+    try {
+      sheet = ss.insertSheet(name);
+      madeNew = true;
+    } catch (e) {
+      sheet = ss.getSheetByName(name);
+    }
+  }
+  if (!sheet) throw new Error(name + ' 시트를 열 수 없습니다.');
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers])
+      .setFontWeight('bold').setFontColor('#ffffff').setBackground('#0e5c54');
+    try { sheet.setFrozenRows(1); } catch (ignore) {}
+  } else {
+    // 1행 머리말 중 비어 있는 칸만 채운다 (기존 값은 그대로 둔다)
+    ensureSheetHeaders(sheet, headers);
+  }
+  return { sheet: sheet, created: madeNew };
+}
+
+/* 두 탭을 준비한다. '회원투표' 탭을 이번에 새로 만들었고 allowSeed 이면 첫 투표·카톡 13명을 채운다 */
+function ensureVoteSheets_(ss, allowSeed) {
+  var p = voteOpenSheet_(ss, SHEET_VOTE_POLLS, VOTE_POLL_HEADERS);
+  var b = voteOpenSheet_(ss, SHEET_VOTE_BALLOTS, VOTE_BALLOT_HEADERS);
+  var pollSheet = p.sheet;
+  var ballotSheet = b.sheet;
+  if (allowSeed && p.created) {
+    var now = voteStamp_();
+    pollSheet.appendRow([
+      VOTE_SEED_POLL.id, VOTE_SEED_POLL.title, VOTE_SEED_POLL.description, VOTE_SEED_POLL.deadline,
+      VOTE_SEED_POLL.status, VOTE_SEED_POLL.mode, voteEncodeOptions_(VOTE_SEED_POLL.options),
+      now, '운영진(초기 등록)', now
+    ]);
+    for (var i = 0; i < VOTE_SEED_VOTERS.length; i++) {
+      var nm = VOTE_SEED_VOTERS[i];
+      ballotSheet.appendRow([
+        VOTE_SEED_POLL.id, VOTE_SEED_POLL.title, nm, voteKey_(nm), 'o1', VOTE_SEED_POLL.options[0],
+        '카톡', now, '카톡 투표 초기 반영'
+      ]);
+    }
+  }
+  return { pollSheet: pollSheet, ballotSheet: ballotSheet };
+}
+
+/* 시트 2행~끝을 { row, values } 목록으로 (한 번에 읽는다) */
+function voteSheetRows_(sheet, width) {
+  var last = sheet.getLastRow();
+  if (last < 2) return [];
+  var values = sheet.getRange(2, 1, last - 1, width).getValues();
+  var out = [];
+  for (var i = 0; i < values.length; i++) out.push({ row: i + 2, values: values[i] });
+  return out;
+}
+
+function votePollFromRow_(v) {
+  var statusRaw = str(v[C_VOTE_POLL.status]).replace(/\s+/g, '');
+  return {
+    id: str(v[C_VOTE_POLL.id]),
+    title: str(v[C_VOTE_POLL.title]),
+    description: str(v[C_VOTE_POLL.description]),
+    deadline: voteDeadlineFromCell_(v[C_VOTE_POLL.deadline]),
+    status: (statusRaw === '마감' || statusRaw === '종료') ? '마감' : '진행중',
+    mode: str(v[C_VOTE_POLL.mode]) || '기명',
+    options: voteDecodeOptions_(v[C_VOTE_POLL.options]),
+    createdAt: voteStampFromCell_(v[C_VOTE_POLL.createdAt]),
+    createdBy: str(v[C_VOTE_POLL.createdBy]),
+    updatedAt: voteStampFromCell_(v[C_VOTE_POLL.updatedAt])
+  };
+}
+
+function voteBallotFromRow_(v) {
+  var voterName = str(v[C_VOTE_BALLOT.voterName]);
+  return {
+    pollId: str(v[C_VOTE_BALLOT.pollId]),
+    pollTitle: str(v[C_VOTE_BALLOT.pollTitle]),
+    voterName: voterName,
+    voterKey: str(v[C_VOTE_BALLOT.voterKey]) || voteKey_(voterName),
+    optionId: str(v[C_VOTE_BALLOT.optionId]) || 'o1',
+    optionLabel: str(v[C_VOTE_BALLOT.optionLabel]),
+    source: str(v[C_VOTE_BALLOT.source]) || '사이트',
+    votedAt: voteStampFromCell_(v[C_VOTE_BALLOT.votedAt]),
+    memo: str(v[C_VOTE_BALLOT.memo])
+  };
+}
+
+/* 같은 투표·같은 사람(키)은 한 표만 남긴다 (시트를 손으로 고쳐 중복 행이 생겨도 두 번 세지 않음) */
+function voteDedupeBallots_(ballots) {
+  var out = [];
+  for (var i = 0; i < ballots.length; i++) {
+    var b = ballots[i];
+    var dup = false;
+    for (var j = 0; j < out.length; j++) {
+      if (out[j].pollId === b.pollId && voteSameVoter_(out[j].voterKey, b.voterKey)) { dup = true; break; }
+    }
+    if (!dup) out.push(b);
+  }
+  return out;
+}
+
+/* 두 시트 → 응답 본문 { ok, action, polls, ballots, serverNow, updatedAt } */
+function voteBuildPayload_(sh) {
+  var pollRows = voteSheetRows_(sh.pollSheet, VOTE_POLL_HEADERS.length);
+  var ballotRows = voteSheetRows_(sh.ballotSheet, VOTE_BALLOT_HEADERS.length);
+  var nowMin = voteMinute_();
+  var nowStamp = voteStamp_();
+
+  var polls = [];
+  var byId = {};
+  for (var i = 0; i < pollRows.length; i++) {
+    var v = pollRows[i].values;
+    if (!str(v[C_VOTE_POLL.id]) && !str(v[C_VOTE_POLL.title])) continue;
+    var p = votePollFromRow_(v);
+    if (!p.id) continue;
+    var timeClosed = !!p.deadline && nowMin > p.deadline;
+    p.closed = (p.status === '마감') || timeClosed;
+    p.closedReason = (p.status === '마감') ? '운영진 마감' : (timeClosed ? '마감 시간 경과' : '');
+    p.counts = {};
+    for (var o = 0; o < p.options.length; o++) p.counts[p.options[o].id] = 0;
+    p.total = 0;
+    polls.push(p);
+    byId[p.id] = p;
+  }
+
+  var raw = [];
+  for (var j = 0; j < ballotRows.length; j++) {
+    var bv = ballotRows[j].values;
+    if (!str(bv[C_VOTE_BALLOT.pollId]) && !str(bv[C_VOTE_BALLOT.voterName])) continue;
+    var b = voteBallotFromRow_(bv);
+    if (!byId[b.pollId]) continue;   // 정의가 없는 투표의 참여 행은 무시
+    raw.push(b);
+  }
+  var uniq = voteDedupeBallots_(raw);
+  var ballots = [];
+  for (var k = 0; k < uniq.length; k++) {
+    var x = uniq[k];
+    var pp = byId[x.pollId];
+    if (pp.counts[x.optionId] === undefined) pp.counts[x.optionId] = 0;
+    pp.counts[x.optionId]++;
+    pp.total++;
+    ballots.push({
+      pollId: x.pollId,
+      voterName: x.voterName,
+      voterKey: x.voterKey,
+      optionId: x.optionId,
+      optionLabel: x.optionLabel,
+      source: x.source,
+      votedAt: x.votedAt
+    });
+  }
+
+  return {
+    ok: true,
+    action: 'getVotes',
+    polls: polls,
+    ballots: ballots,
+    serverNow: nowStamp,
+    updatedAt: nowStamp
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* GET ?action=getVotes                                               */
+/* ------------------------------------------------------------------ */
+
+function handleGetVotes_() {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  var sh = ensureVoteSheets_(ss, true);
+  return voteBuildPayload_(sh);
+}
+
+/* ------------------------------------------------------------------ */
+/* PIN 본인 확인 (loginWithPin 과 같은 방식·같은 잠금 카운터)           */
+/* ------------------------------------------------------------------ */
+
+function verifyVotePin_(ctx, rawName, rawPin) {
+  var name = str(rawName);
+  var pin = normalizePin(rawPin);
+  if (!name) throw new Error('로그인이 필요합니다. 4자리 PIN으로 다시 로그인해 주세요.');
+  if (!pin) throw new Error('본인 확인을 위해 4자리 PIN을 입력해 주세요.');
+
+  var rec = findMemberRecord(ctx.members, name);
+  if (!rec) throw new Error('회원 명부에서 닉네임을 찾을 수 없습니다: ' + name);
+  if (!rec.hasPin) throw new Error('아직 PIN이 설정되지 않았습니다. 먼저 4자리 PIN으로 로그인해 주세요.');
+
+  var left = pinLockLeftMs(rec.name);
+  if (left > 0) {
+    throw new Error('PIN을 여러 번 잘못 입력해 잠시 잠겼습니다. ' + Math.max(1, Math.ceil(left / 60000)) + '분 뒤 다시 시도해 주세요.');
+  }
+  if (!pinMatches(rec.pinRaw, rec.name, pin)) {
+    pinFailAdd(rec.name);
+    throw new Error('PIN 번호가 일치하지 않습니다.');
+  }
+  pinFailClear(rec.name);
+  return rec;   // name 은 명부의 정식 표기
+}
+
+/* 운영진 확인 — PIN 이 맞고 역할이 운영진/부매니저/매니저여야 한다 */
+function verifyVoteStaffPin_(ctx, rawName, rawPin) {
+  var rec = verifyVotePin_(ctx, rawName, rawPin);
+  if (!isStaffRole(rec.role)) throw new Error('운영진만 할 수 있습니다.');
+  return rec;
+}
+
+/* 투표 행 찾기: { row, poll } 또는 null */
+function voteFindPollRow_(sheet, pollId) {
+  var rows = voteSheetRows_(sheet, VOTE_POLL_HEADERS.length);
+  for (var i = 0; i < rows.length; i++) {
+    if (str(rows[i].values[C_VOTE_POLL.id]) === pollId) {
+      return { row: rows[i].row, poll: votePollFromRow_(rows[i].values) };
+    }
+  }
+  return null;
+}
+
+function voteOptionOf_(poll, optionId) {
+  for (var i = 0; i < poll.options.length; i++) {
+    if (poll.options[i].id === optionId) return poll.options[i];
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* POST action=voteCast   (참여하기 · 같은 항목을 다시 누르면 '이미 참여')  */
+/* ------------------------------------------------------------------ */
+
+function handleVoteCast_(body) {
+  body = body || {};
+  var ctx = openContext();
+  var rec = verifyVotePin_(ctx, body.name || body.memberName, body.pin);
+  var sh = ensureVoteSheets_(ctx.ss, false);
+
+  var pollId = str(body.pollId);
+  var hit = voteFindPollRow_(sh.pollSheet, pollId);
+  if (!hit) throw new Error('투표를 찾을 수 없습니다.');
+  var poll = hit.poll;
+  if (poll.status === '마감') throw new Error('운영진이 마감한 투표입니다.');
+  if (poll.deadline && voteMinute_() > poll.deadline) throw new Error('마감 시간이 지난 투표입니다.');
+
+  var optionId = str(body.optionId) || 'o1';
+  var opt = voteOptionOf_(poll, optionId);
+  if (!opt) throw new Error('투표 항목을 찾을 수 없습니다.');
+
+  var myKey = voteKey_(rec.name);
+  var rows = voteSheetRows_(sh.ballotSheet, VOTE_BALLOT_HEADERS.length);
+  var mineRow = -1;
+  var mineOptionId = '';
+  for (var i = 0; i < rows.length; i++) {
+    var v = rows[i].values;
+    if (str(v[C_VOTE_BALLOT.pollId]) !== pollId) continue;
+    var bk = str(v[C_VOTE_BALLOT.voterKey]) || voteKey_(str(v[C_VOTE_BALLOT.voterName]));
+    if (voteSameVoter_(bk, myKey)) {
+      mineRow = rows[i].row;
+      mineOptionId = str(v[C_VOTE_BALLOT.optionId]) || 'o1';
+      break;
+    }
+  }
+
+  var stamp = voteStamp_();
+  var mode = 'insert';
+  if (mineRow > 0) {
+    if (mineOptionId === optionId) {
+      mode = 'already';
+    } else {
+      // 항목이 여러 개인 투표에서 선택을 바꾸는 경우
+      sh.ballotSheet.getRange(mineRow, C_VOTE_BALLOT.optionId + 1, 1, 3).setValues([[optionId, opt.label, '사이트']]);
+      sh.ballotSheet.getRange(mineRow, C_VOTE_BALLOT.votedAt + 1).setValue(stamp);
+      mode = 'update';
+    }
+  } else {
+    sh.ballotSheet.appendRow([pollId, poll.title, rec.name, myKey, optionId, opt.label, '사이트', stamp, '']);
+  }
+
+  var out = voteBuildPayload_(sh);
+  out.action = 'voteCast';
+  out.mode = mode;
+  out.pollId = pollId;
+  out.optionId = optionId;
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* POST action=voteCancel   (본인 참여 취소)                            */
+/* ------------------------------------------------------------------ */
+
+function handleVoteCancel_(body) {
+  body = body || {};
+  var ctx = openContext();
+  var rec = verifyVotePin_(ctx, body.name || body.memberName, body.pin);
+  var sh = ensureVoteSheets_(ctx.ss, false);
+
+  var pollId = str(body.pollId);
+  var hit = voteFindPollRow_(sh.pollSheet, pollId);
+  if (!hit) throw new Error('투표를 찾을 수 없습니다.');
+  var poll = hit.poll;
+  if (poll.status === '마감') throw new Error('운영진이 마감한 투표는 취소할 수 없습니다.');
+  if (poll.deadline && voteMinute_() > poll.deadline) throw new Error('마감 시간이 지난 투표는 취소할 수 없습니다.');
+
+  var myKey = voteKey_(rec.name);
+  var rows = voteSheetRows_(sh.ballotSheet, VOTE_BALLOT_HEADERS.length);
+  var targets = [];
+  for (var i = 0; i < rows.length; i++) {
+    var v = rows[i].values;
+    if (str(v[C_VOTE_BALLOT.pollId]) !== pollId) continue;
+    var bk = str(v[C_VOTE_BALLOT.voterKey]) || voteKey_(str(v[C_VOTE_BALLOT.voterName]));
+    if (voteSameVoter_(bk, myKey)) targets.push(rows[i].row);
+  }
+  // 아래 행부터 지워야 위쪽 행 번호가 밀리지 않는다
+  for (var k = targets.length - 1; k >= 0; k--) sh.ballotSheet.deleteRow(targets[k]);
+
+  var out = voteBuildPayload_(sh);
+  out.action = 'voteCancel';
+  out.pollId = pollId;
+  out.removed = targets.length;
+  out.mode = targets.length ? 'removed' : 'none';
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* POST action=voteCreate   (운영진 · 새 투표 열기)                       */
+/* ------------------------------------------------------------------ */
+
+function handleVoteCreate_(body) {
+  body = body || {};
+  var ctx = openContext();
+  var rec = verifyVoteStaffPin_(ctx, body.name, body.pin);
+  var input = body.poll || body;
+
+  var title = voteClean_(input.title, 80);
+  if (!title) throw new Error('투표 제목을 입력해 주세요.');
+  var desc = voteClean_(input.description, 200);
+  var deadline = voteNormalizeDeadline_(input.deadline);
+  if (!deadline) throw new Error('마감일시를 YYYY-MM-DD HH:MM 형식으로 정해 주세요.');
+  if (deadline < voteMinute_()) throw new Error('마감일시가 지금보다 빠릅니다.');
+  var labels = voteOptionLabels_(input.options);
+
+  var sh = ensureVoteSheets_(ctx.ss, false);
+  var id = newVotePollId_();
+  while (voteFindPollRow_(sh.pollSheet, id)) id = newVotePollId_();
+  var now = voteStamp_();
+  sh.pollSheet.appendRow([id, title, desc, deadline, '진행중', '기명', voteEncodeOptions_(labels), now, rec.name, now]);
+
+  var out = voteBuildPayload_(sh);
+  out.action = 'voteCreate';
+  out.pollId = id;
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* POST action=voteEdit   (운영진 · 제목·안내·마감·항목 수정)             */
+/* ------------------------------------------------------------------ */
+
+function handleVoteEdit_(body) {
+  body = body || {};
+  var ctx = openContext();
+  verifyVoteStaffPin_(ctx, body.name, body.pin);
+  var sh = ensureVoteSheets_(ctx.ss, false);
+
+  var pollId = str(body.pollId);
+  var hit = voteFindPollRow_(sh.pollSheet, pollId);
+  if (!hit) throw new Error('투표를 찾을 수 없습니다.');
+  var old = hit.poll;
+  var input = body.poll || body;
+
+  var title = voteClean_(input.title, 80);
+  if (!title) throw new Error('투표 제목을 입력해 주세요.');
+  var desc = voteClean_(input.description, 200);
+  var deadline = voteNormalizeDeadline_(input.deadline);
+  if (!deadline) throw new Error('마감일시를 YYYY-MM-DD HH:MM 형식으로 정해 주세요.');
+  var labels = voteOptionLabels_(input.options);
+
+  // 항목 id 가 순서(o1, o2…) 기반이라, 참여자가 있는데 항목을 바꾸면 표의 의미가 달라진다 → 막는다
+  var oldLabels = voteEncodeOptions_(old.options.map(function (o) { return o.label; }));
+  var newLabels = voteEncodeOptions_(labels);
+  if (oldLabels !== newLabels) {
+    var rows = voteSheetRows_(sh.ballotSheet, VOTE_BALLOT_HEADERS.length);
+    for (var i = 0; i < rows.length; i++) {
+      if (str(rows[i].values[C_VOTE_BALLOT.pollId]) === pollId) {
+        throw new Error('이미 참여한 회원이 있어 투표 항목은 바꿀 수 없습니다. 제목·안내·마감시간만 고칠 수 있어요.');
+      }
+    }
+  }
+
+  var now = voteStamp_();
+  sh.pollSheet.getRange(hit.row, 1, 1, VOTE_POLL_HEADERS.length).setValues([[
+    old.id, title, desc, deadline, old.status, old.mode, voteEncodeOptions_(labels), old.createdAt, old.createdBy, now
+  ]]);
+
+  var out = voteBuildPayload_(sh);
+  out.action = 'voteEdit';
+  out.pollId = pollId;
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* POST action=voteSetStatus   (운영진 · 마감 / 다시 열기)                 */
+/* ------------------------------------------------------------------ */
+
+function handleVoteSetStatus_(body) {
+  body = body || {};
+  var ctx = openContext();
+  verifyVoteStaffPin_(ctx, body.name, body.pin);
+  var sh = ensureVoteSheets_(ctx.ss, false);
+
+  var pollId = str(body.pollId);
+  var hit = voteFindPollRow_(sh.pollSheet, pollId);
+  if (!hit) throw new Error('투표를 찾을 수 없습니다.');
+  var st = str(body.status).replace(/\s+/g, '');
+  var next = '';
+  if (st === '마감' || st === '종료') next = '마감';
+  else if (st === '진행중' || st === '진행' || st === '다시열기' || st === '마감해제') next = '진행중';
+  else throw new Error('상태 값이 올바르지 않습니다.');
+
+  sh.pollSheet.getRange(hit.row, C_VOTE_POLL.status + 1).setValue(next);
+  sh.pollSheet.getRange(hit.row, C_VOTE_POLL.updatedAt + 1).setValue(voteStamp_());
+
+  var out = voteBuildPayload_(sh);
+  out.action = 'voteSetStatus';
+  out.pollId = pollId;
+  out.status = next;
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* POST action=voteAddVoters   (운영진 · 카톡 등으로 받은 참여자 일괄 추가) */
+/* ------------------------------------------------------------------ */
+
+function handleVoteAddVoters_(body) {
+  body = body || {};
+  var ctx = openContext();
+  var rec = verifyVoteStaffPin_(ctx, body.name, body.pin);
+  var sh = ensureVoteSheets_(ctx.ss, false);
+
+  var pollId = str(body.pollId);
+  var hit = voteFindPollRow_(sh.pollSheet, pollId);
+  if (!hit) throw new Error('투표를 찾을 수 없습니다.');
+  var poll = hit.poll;
+  var optionId = str(body.optionId) || 'o1';
+  var opt = voteOptionOf_(poll, optionId);
+  if (!opt) throw new Error('투표 항목을 찾을 수 없습니다.');
+
+  var rawNames;
+  if (Object.prototype.toString.call(body.names) === '[object Array]') rawNames = body.names;
+  else rawNames = str(body.names).split(/[\n,]+/);
+
+  // 이미 이 투표에 있는 사람 키 (중복 방지)
+  var keys = [];
+  var rows = voteSheetRows_(sh.ballotSheet, VOTE_BALLOT_HEADERS.length);
+  for (var i = 0; i < rows.length; i++) {
+    var v = rows[i].values;
+    if (str(v[C_VOTE_BALLOT.pollId]) !== pollId) continue;
+    keys.push(str(v[C_VOTE_BALLOT.voterKey]) || voteKey_(str(v[C_VOTE_BALLOT.voterName])));
+  }
+
+  var source = voteClean_(body.source || '카톡', 20);
+  var stamp = voteStamp_();
+  var added = 0, skipped = 0;
+  for (var n = 0; n < rawNames.length; n++) {
+    var nm = voteClean_(str(rawNames[n]), 40);
+    if (!nm) continue;
+    var key = voteKey_(nm);
+    var dup = false;
+    for (var k = 0; k < keys.length; k++) {
+      if (voteSameVoter_(keys[k], key)) { dup = true; break; }
+    }
+    if (dup) { skipped++; continue; }
+    sh.ballotSheet.appendRow([pollId, poll.title, nm, key, optionId, opt.label, source, stamp, '관리자 추가(' + rec.name + ')']);
+    keys.push(key);
+    added++;
+  }
+
+  var out = voteBuildPayload_(sh);
+  out.action = 'voteAddVoters';
+  out.pollId = pollId;
+  out.added = added;
+  out.skipped = skipped;
+  return out;
 }
